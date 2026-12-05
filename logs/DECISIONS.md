@@ -180,3 +180,11 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - BOLD: DNA barcodes, which also serve the Trust's bioprospecting interest.
 - **Dropped from the homepage:** USGS Nonindigenous Aquatic Species. Invasive species
   stay reachable through the «especies invasoras» search example and the flag filters.
+
+## 2026-12-05 14:50 AST — Homepage design signed off (for now)
+
+- **Signed off by the user:** concept «Índice», as in
+  `logs/design/2026-12-05_concept_indice.html` (commit 5c63ad3). Minor edits will come later.
+- **Pending minor edit:** add «y más…» under the featured-sources list, to make clear it
+  is only a sample.
+- **Next:** map design.
