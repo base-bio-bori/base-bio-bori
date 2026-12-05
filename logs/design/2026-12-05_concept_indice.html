@@ -81,6 +81,8 @@
   li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
   li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 7%, white), transparent); }
   li strong { font-weight: 500; font-size: 18px; line-height: 1.3; }
+  /* the unit sits under each number, because sources count different things */
+  li .n small { display: block; font-size: 13px; color: var(--soft); line-height: 1.3; }
   li .n { font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
   li p { grid-column: 1 / -1; font-size: 15px; color: var(--soft); line-height: 1.45; }
   .get { margin-top: 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -123,16 +125,24 @@
   <div class="map">Mapa</div>
   <div>
     <h2>Algunas de las fuentes <span>que enlazamos</span></h2>
-    <!-- order: Puerto Rico publishers first, each group by number of records (largest first) -->
+    <!-- featured sources: a mix of Puerto Rico and global publishers, chosen to show a range of
+         taxa and realms. Order: Puerto Rico publishers first, then global; within each group,
+         largest count first. Counts are Phase 1 values (2026-12-05). -->
     <ol>
-      <li><strong>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico</strong><span class="n">74,892</span>
-          <p>DRNA y NOAA, publicado en OBIS. 535 taxones, de 1999 a 2020. Dominio público (CC0).</p></li>
-      <li><strong>Colección de Invertebrados, UPR Mayagüez</strong><span class="n">6,278</span>
-          <p>Universidad de Puerto Rico en Mayagüez, publicado en GBIF. Invertebrados marinos; 5,335 con coordenadas.</p></li>
-      <li><strong>iNaturalist, observaciones verificadas</strong><span class="n">314,325</span>
-          <p>Todas las especies y ambientes. 41,112 ubicaciones están ocultas para proteger especies sensibles.</p></li>
-      <li><strong>Especies acuáticas no nativas</strong><span class="n">3,160</span>
-          <p>USGS. 137 especies introducidas, con la precisión de cada ubicación.</p></li>
+      <li><strong>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico</strong><span class="n">74,892<small>registros</small></span>
+          <p>DRNA y NOAA. Corales, peces e invertebrados de arrecife, de 1999 a 2020.</p></li>
+      <li><strong>Colección de Invertebrados, UPR Mayagüez</strong><span class="n">6,278<small>especímenes</small></span>
+          <p>Universidad de Puerto Rico en Mayagüez. Invertebrados marinos de colección.</p></li>
+      <li><strong>Luquillo LTER</strong><span class="n">205<small>conjuntos de datos</small></span>
+          <p>Investigación ecológica a largo plazo en El Yunque: bosque, ríos y clima.</p></li>
+      <li><strong>eBird</strong><span class="n">1,894,898<small>registros</small></span>
+          <p>Aves. Las ubicaciones de especies sensibles, como la cotorra puertorriqueña, se generalizan.</p></li>
+      <li><strong>iNaturalist, observaciones verificadas</strong><span class="n">314,325<small>observaciones</small></span>
+          <p>Todas las especies y ambientes, registradas por la comunidad.</p></li>
+      <li><strong>Herbario del Jardín Botánico de Nueva York</strong><span class="n">58,194<small>especímenes</small></span>
+          <p>Plantas y hongos de Puerto Rico; 37,010 especímenes con coordenadas.</p></li>
+      <li><strong>BOLD, códigos de barras de ADN</strong><span class="n">26,535<small>especímenes</small></span>
+          <p>Secuencias de ADN de 1,706 especies, útiles para identificación y bioprospección.</p></li>
     </ol>
     <div class="get"><a href="#">Descargar y citar</a><p>Te damos los enlaces a los datos originales, las citas y un script listo para R, Python o tu asistente de IA.</p></div>
   </div>

@@ -165,3 +165,18 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   largest first. Reason: highlight local data holders while keeping big sources such as
   iNaturalist visible. Added UPR Mayagüez Invertebrate Collection (6,278 GBIF records,
   Phase 1 count) to the homepage sample.
+
+## 2026-12-05 14:45 AST — Featured sources on the homepage
+
+- **Seven featured sources**, chosen for a mix of Puerto Rico and global publishers and
+  for a range of taxa and realms. Each shows its unit, because sources count different
+  things. Puerto Rico publishers come first, then global; each group is ordered by count:
+  - PR Coral Reef Monitoring Program (DRNA/NOAA): reef corals, fish, invertebrates.
+  - UPR Mayagüez Invertebrate Collection: marine invertebrates.
+  - Luquillo LTER: forest, streams, climate.
+  - eBird: birds.
+  - iNaturalist: all taxa, community.
+  - NYBG herbarium: plants and fungi.
+  - BOLD: DNA barcodes, which also serve the Trust's bioprospecting interest.
+- **Dropped from the homepage:** USGS Nonindigenous Aquatic Species. Invasive species
+  stay reachable through the «especies invasoras» search example and the flag filters.
