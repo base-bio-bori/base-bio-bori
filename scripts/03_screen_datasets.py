@@ -39,7 +39,8 @@
 # %% ⚙️ Settings
 # =============================================================================
 RUN_LABEL = "2026-12-05"       # which harvest snapshot to screen
-RULES_VERSION = "phase2-rules-3"   # bump when a rule below changes; stored on every entry
+RULES_VERSION = "phase2-rules-4"   # bump when a rule below changes; stored on every entry
+                                   # rules-4: bounding boxes that cross the antimeridian (iNaturalist → global)
                                    # rules-3: GBIF datasets found by coordinates in the PR zone; series_id
                                    # rules-2: GBIF scope «unknown», fossils as biodiversity, «menor» tier
 SEED = 20261205                # audit sample: fixed seed so the same sample is drawn on rerun
@@ -325,6 +326,23 @@ def matches(text: str, terms: list[str]) -> list[str]:
     return [k for k in terms if re.search(r"(?<![a-záéíóúñü])" + re.escape(k), t)]
 
 
+def box_of(r) -> tuple:
+    """Bounding box → (geometry, width in degrees of longitude, reaches outside WINDOW).
+    A west edge greater than the east edge means one of two things (19 hits, 2026-12-05):
+      - west ≥ 0 > east: the box CROSSES THE ANTIMERIDIAN and runs east from w round to e.
+        iNaturalist's GBIF box (0 → −0.0000002) is the whole globe; the US Hydrologic Units
+        (170.9 → −66.9) run from the Aleutians to Maine. Width = 360 − (w − e).
+      - both on the same side of 0: the edges were swapped by the publisher (two small Puerto
+        Rico boxes, −65.2 → −65.6). Read as min/max."""
+    s_, n_ = min(r.s, r.n), max(r.s, r.n)
+    if r.w > r.e and r.w >= 0 > r.e:
+        geom = shapely.union(shapely.box(r.w, s_, 180, n_), shapely.box(-180, s_, r.e, n_))
+        return geom, 360 - (r.w - r.e), True
+    w_, e_ = min(r.w, r.e), max(r.w, r.e)
+    geom = shapely.box(w_, s_, e_, n_) if (w_ != e_ or s_ != n_) else shapely.Point(w_, s_)
+    return geom, e_ - w_, (w_ < WINDOW["w"] or e_ > WINDOW["e"] or s_ < WINDOW["s"] or n_ > WINDOW["n"])
+
+
 def place(r) -> tuple[str, str, str]:
     """→ (decision, scope, reason). decision: in | out | borderline. scope: puerto_rico | regional | global | unknown | ''."""
     head = f"{r.title} {r.keywords}"
@@ -336,10 +354,9 @@ def place(r) -> tuple[str, str, str]:
             ([f"{int(r.pr_records):,} records with country = PR"] if pd.notna(r.pr_records) else []) +
             ([f"{int(r.pr_geo_records):,} records with coordinates in the Puerto Rico zone"] if pd.notna(r.pr_geo_records) else []))
         if pd.notna(r.w) and pd.notna(r.e) and pd.notna(r.s) and pd.notna(r.n):
-            if (max(r.w, r.e) - min(r.w, r.e)) > GLOBAL_WIDTH_DEG:
+            geom, width, box_out = box_of(r)
+            if width > GLOBAL_WIDTH_DEG:
                 return "in", "global", why + " in a global dataset"
-            geom = shapely.box(min(r.w, r.e), min(r.s, r.n), max(r.w, r.e), max(r.s, r.n)) if (r.w != r.e or r.s != r.n) else shapely.Point(r.w, r.s)
-            box_out = min(r.w, r.e) < WINDOW["w"] or max(r.w, r.e) > WINDOW["e"] or min(r.s, r.n) < WINDOW["s"] or max(r.s, r.n) > WINDOW["n"]
             return "in", "regional" if (box_out or geom.intersects(zones["usvi_zone"])) else "puerto_rico", why
         # No extent. Most of these are museum and herbarium collections from around the world
         # that hold a few Puerto Rico specimens (audit sample 2026-12-05: 14 of 40 included
@@ -348,10 +365,9 @@ def place(r) -> tuple[str, str, str]:
             return "in", "regional" if vi_any else "puerto_rico", why + f"; no extent; title/keywords name {pr_head[0]!r}"
         return "in", "unknown", why + "; no extent and no Puerto Rico place in the title, so the dataset's reach is unknown"
     if pd.notna(r.w) and pd.notna(r.e) and pd.notna(r.s) and pd.notna(r.n):
-        geom = shapely.box(min(r.w, r.e), min(r.s, r.n), max(r.w, r.e), max(r.s, r.n)) if (r.w != r.e or r.s != r.n) else shapely.Point(r.w, r.s)
+        geom, width, box_out = box_of(r)
         in_pr, in_vi, in_eez = geom.intersects(zones["pr_zone"]), geom.intersects(zones["usvi_zone"]), geom.intersects(zones["us_caribbean_eez"])
-        wide = (max(r.w, r.e) - min(r.w, r.e)) > GLOBAL_WIDTH_DEG
-        box_out = min(r.w, r.e) < WINDOW["w"] or max(r.w, r.e) > WINDOW["e"] or min(r.s, r.n) < WINDOW["s"] or max(r.s, r.n) > WINDOW["n"]
+        wide = width > GLOBAL_WIDTH_DEG
         # A global extent covers Puerto Rico trivially (e.g. PAD-US, world ocean products). From a
         # repository that is not evidence of Puerto Rico data unless the title/keywords say so.
         # OBIS is different: it was selected because it holds records in area 276.

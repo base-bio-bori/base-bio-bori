@@ -432,3 +432,21 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
     the audit found.
 - **Totals:** 1,833 entries (was 1,827). By scope: unknown 693, global 515, puerto_rico 409,
   regional 216. 659 «menor».
+
+## 2026-12-05 16:25 AST — Bounding boxes that cross the antimeridian; iNaturalist is «global» (rules phase2-rules-4)
+- **Problem:** iNaturalist Research-grade Observations was scoped «regional». Its GBIF
+  registry box runs west 0 → east −0.0000002, which is the whole globe going east round the
+  antimeridian. The rule took min/max of west and east, so it measured a width of 0°.
+- **Scale:** 19 harvested hits have west > east. Two kinds:
+  - west ≥ 0 > east: crosses the antimeridian (iNaturalist, US Hydrologic Units from the
+    Aleutians to Maine, ocean compilations).
+  - both edges on the same side of 0: edges swapped by the publisher (for example two small
+    Puerto Rico boxes, −65.2 → −65.6).
+- **Decision:** a rule, not an override, because the bug was general. Crossing boxes are read
+  as two boxes either side of 180°, with width 360 − (west − east). Swapped boxes are read as
+  min/max, as before. The rule lives in one place (`box_of`), used by both the GBIF and the
+  general place rules.
+- **Result:** iNaturalist «regional» → «global». Two Phase 4 records changed place only, not
+  their decision: Mineral Resources Data System (a narrow box at the antimeridian, before
+  misread as global) and HF radar surface velocities. Still 1,833 entries; global 516,
+  regional 215.

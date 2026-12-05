@@ -136,3 +136,8 @@ Append-only record of structural changes (created, archived, moved, renamed).
   were regenerated.
 - READMEs updated: project, `catalog/`, `D:\basebiobori_data\derived\`,
   `D:\basebiobori_data\raw\phase2_repositories\`.
+
+## 2026-12-05 16:25 AST — Antimeridian-aware bounding boxes in step 03
+- `scripts/03_screen_datasets.py`: new function `box_of`, which replaces two copies of the
+  box code in `place`; rules `phase2-rules-4`. Reran step 03: `catalog/datasets.jsonl`, the
+  report and the borderline queue were regenerated.
