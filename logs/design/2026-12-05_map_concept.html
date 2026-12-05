@@ -13,7 +13,9 @@
   MapLibre GL + self-hosted vector tiles.
   Projection: equirectangular scaled by cos(18.2°). Distortion across PR's 0.6° of latitude is
   negligible for a design mock-up; production uses Web Mercator.
-  Starts with the whole archipelago selected; drag a rectangle or click to narrow it.
+  Starts with the whole archipelago selected. Click municipios, drag to draw a lat/long box, or
+  search a point + radius (miles or km). Box and point filter records by their own coordinates,
+  not by municipio, so a box around Mona does not return Mayagüez.
   No record-density shading yet: that needs the GBIF download. Nothing here is invented.
   Serve the repo root (python -m http.server) and open this file; the fetch() calls need a server.
 -->
@@ -22,7 +24,7 @@
   @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
   @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
   @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
-  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000; --larimar:#8FD0E0; --sea-ink:#4E93A8;
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000; --larimar:#4FCFBF; --sea-ink:#2A8F84;
           --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 4vw, 64px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
@@ -52,7 +54,7 @@
   .coast { fill: none; stroke: var(--ink); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
   .lbl { font: 300 12.5px var(--sans); fill: var(--soft); pointer-events: none; }
   .lbl.sea { font-style: italic; letter-spacing: .3em; fill: var(--sea-ink); font-size: 12px; }
-  .sea { fill: var(--larimar); fill-opacity: .28; }   /* larimar, light and transparent: the only ink the sea needs */
+  .sea { fill: var(--larimar); fill-opacity: .22; }   /* Caribbean turquoise (larimar with a green hue), light and transparent: the only ink the sea needs */
   #map.all .muni { fill: color-mix(in srgb, var(--mark) 10%, white); }
   #map.all .coast { stroke: var(--mark); stroke-width: 2; }
   .dragbox { fill: color-mix(in srgb, var(--mark) 8%, transparent); stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -76,6 +78,24 @@
   .acts { display: flex; gap: 20px; font-size: 15px; }
   .acts button { all: unset; cursor: pointer; color: var(--ink); box-shadow: inset 0 -1px 0 var(--soft); }
   .acts button[hidden] { display: none; }
+  .bbox { font: 400 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; color: var(--ink); background: #F5F5F3; padding: 10px 12px; line-height: 1.6; }
+  .bbox[hidden] { display: none; }
+  .bbox .note { font-family: var(--sans); color: var(--soft); }
+  .ptform { display: flex; flex-direction: column; gap: 10px; }
+  .ptform[hidden] { display: none; }
+  .ptform label { font-size: 14px; color: var(--soft); }
+  .ptform input { font: 400 17px var(--sans); padding: 11px 13px; border: 1px solid var(--ink); border-radius: 0; width: 100%; background: #fff; color: var(--ink); }
+  .ptform input:focus { outline: 2px solid var(--mark); outline-offset: -1px; }
+  .ptrow { display: flex; gap: 10px; align-items: center; }
+  .ptrow input { width: 84px; }
+  .units { display: inline-flex; border: 1px solid var(--ink); }
+  .units button { all: unset; cursor: pointer; padding: 10px 12px; font-size: 15px; }
+  .units button.on { background: var(--ink); color: #fff; }
+  .find { all: unset; cursor: pointer; text-align: center; padding: 12px; border: 1px solid var(--ink); font-size: 16px; font-weight: 500; }
+  .find:hover { background: #F3F3F1; }
+  aside p.fmt { font-size: 13px; color: #8A8A8A; }
+  aside p.err { font-size: 14px; color: #B23A00; } aside p.err:empty { display: none; }
+  .pin { fill: var(--mark); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -90,6 +110,8 @@
     <div class="layers" role="tablist">
       <button class="on" role="tab" id="tab-all">Todo el archipiélago</button>
       <button role="tab" id="tab-muni">Municipios</button>
+      <button role="tab" id="tab-area">Dibujar un área</button>
+      <button role="tab" id="tab-point">Coordenadas</button>
       <button role="tab" disabled title="Necesita los límites de cuencas (USGS)">Cuencas</button>
       <button role="tab" disabled title="Necesita PAD-US o DRNA">Áreas protegidas</button>
       <button role="tab" disabled title="Necesita los mapas bentónicos de NOAA">Arrecifes</button>
@@ -107,6 +129,19 @@
     <h2 id="title">Todo el archipiélago</h2>
     <p id="desc"></p>
     <div class="chips" id="chips"></div>
+    <form class="ptform" id="pointform" hidden>
+      <label for="coords">Punto</label>
+      <input id="coords" type="text" autocomplete="off" spellcheck="false" placeholder="18.08, -67.89">
+      <div class="ptrow">
+        <label for="radius">Radio</label>
+        <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
+        <div class="units" role="group" aria-label="Unidad del radio"><button type="button" data-u="mi" class="on">millas</button><button type="button" data-u="km">km</button></div>
+      </div>
+      <button type="submit" class="find">Buscar</button>
+      <p class="fmt">Acepta 18.08, -67.89 · 18°04′48″N 67°53′24″O · 18 04.8 N 67 53.4 W · enlaces de Google Maps. También puedes hacer clic en el mapa.</p>
+      <p class="err" id="coorderr" role="alert"></p>
+    </form>
+    <div class="bbox" id="bbox" hidden></div>
     <div class="acts"><button id="act-all" hidden>Seleccionar todo</button><button id="act-clear">Borrar selección</button></div>
     <a class="go" id="go" href="#" aria-disabled="true">Ver conjuntos de datos</a>
     <p class="hint">Mapa de diseño. Los conteos por lugar llegarán con la descarga de GBIF.</p>
@@ -133,7 +168,9 @@ el('rect', { x: 0, y: 0, width: W, height: H, class: 'sea' }, svg);
 const gMuni = el('g', {}, svg), gSel = el('g', {}, svg), gCoast = el('g', {}, svg), gLbl = el('g', {}, svg), gDrag = el('g', {}, svg);
 const selected = new Map();   // geoid → {name, path, line}
 const munis = [];             // every municipio, with projected vertices for the drag test
-let allMode = true;           // start with everything: most users want all the data first
+let mode = 'all';             // 'all' | 'muni' | 'area' | 'point' (see Selection below)
+let area = null;              // drawn lat/long box {w, s, e, n}
+let point = null;             // point search {lat, lon, r, unit, notes}
 let dragged = false;          // true right after a drag, so the click that ends it doesn't also toggle
 const tip = document.getElementById('tip');
 
@@ -150,8 +187,8 @@ Promise.all([
     p.addEventListener('mouseleave', () => tip.style.opacity = 0);
     const rings = (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat();
     munis.push({ geoid, name: municipio, d, path: p, pts: rings.flat().map(([x, y]) => px(x, y)) });
-    p.addEventListener('click', e => { if (dragged) return; toggle(geoid, municipio, d, p, e.shiftKey); });
-    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(geoid, municipio, d, p, e.shiftKey); } });
+    p.addEventListener('click', e => { if (dragged || mode === 'point') return; toggle(geoid, e.shiftKey); });
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(geoid, e.shiftKey); } });
   }
   for (const f of coast.features) el('path', { d: geomPath(f.geometry), class: 'coast' }, gCoast);
 
@@ -186,65 +223,206 @@ Promise.all([
   render();
 });
 
+// ── Selection ─────────────────────────────────────────────────────────────────
+// One mode at a time; each is a different filter on the records:
+//   all   → the whole archipelago (the default: most users want all the data first)
+//   muni  → records in the selected municipios
+//   area  → records whose OWN coordinates fall in a drawn lat/long box
+//   point → records whose OWN coordinates fall within a radius of a point
+// Box and point filter by coordinates, not by municipio, so a box around Mona never returns Mayagüez.
+const $ = id => document.getElementById(id);
+const KM_PER_MI = 1.609344;
+let unit = 'mi';      // miles for most people; scientists switch to km
+
 function clearSel() { for (const s of selected.values()) { s.path.classList.remove('sel'); s.line.remove(); } selected.clear(); }
 function add(m) { if (!selected.has(m.geoid)) { m.path.classList.add('sel'); selected.set(m.geoid, { name: m.name, path: m.path, line: el('path', { d: m.d, class: 'selline' }, gSel) }); } }
-function selectAll() { clearSel(); allMode = true; render(); }
+function clearShapes() { gDrag.replaceChildren(); area = null; point = null; }
+function setMode(m) { if (m !== mode) { clearSel(); clearShapes(); $('coorderr').textContent = ''; } mode = m; render(); }
 
-function toggle(geoid, name, d, path, multi) {
-  allMode = false;
+function toggle(geoid, multi) {
+  if (mode !== 'muni') { clearShapes(); mode = 'muni'; }
   if (!multi) for (const [g, s] of selected) if (g !== geoid) { s.path.classList.remove('sel'); s.line.remove(); selected.delete(g); }
   if (selected.has(geoid)) { const s = selected.get(geoid); s.path.classList.remove('sel'); s.line.remove(); selected.delete(geoid); }
   else add(munis.find(m => m.geoid === geoid));
   render();
 }
 
+const hemi = (v, pos, neg, d = 4) => `${Math.abs(v).toFixed(d)}° ${v >= 0 ? pos : neg}`;
+
 function render() {
   const n = selected.size, names = [...selected.values()].map(s => s.name);
-  svg.classList.toggle('all', allMode);
-  document.getElementById('tab-all').classList.toggle('on', allMode);
-  document.getElementById('tab-muni').classList.toggle('on', !allMode);
-  document.getElementById('act-all').hidden = allMode;
-  document.getElementById('act-clear').hidden = !allMode && n === 0;
-  document.getElementById('title').textContent = allMode ? 'Todo el archipiélago' : n === 0 ? 'Selecciona un municipio' : n === 1 ? names[0] : `${n} municipios`;
-  document.getElementById('desc').textContent = allMode
-    ? 'Los 78 municipios: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos y los cayos. Para acotar, selecciona un municipio o arrastra un rectángulo sobre el mapa.'
-    : n === 0
-    ? 'Haz clic en uno, suma varios con Mayús + clic, o arrastra un rectángulo sobre el mapa.'
-    : 'Ahora elige un grupo de organismos, o mira todos los conjuntos de datos de esta selección.';
-  const chips = document.getElementById('chips'); chips.innerHTML = '';
+  svg.classList.toggle('all', mode === 'all');
+  for (const [id, m] of [['tab-all', 'all'], ['tab-muni', 'muni'], ['tab-area', 'area'], ['tab-point', 'point']]) $(id).classList.toggle('on', mode === m);
+  $('pointform').hidden = mode !== 'point';
+  const ready = mode === 'all' || (mode === 'muni' && n > 0) || !!area || !!point;
+  $('go').setAttribute('aria-disabled', !ready);
+  $('act-all').hidden = mode === 'all';
+  $('act-clear').hidden = !ready;
+
+  let title, desc, box = '';
+  if (mode === 'all') {
+    title = 'Todo el archipiélago';
+    desc = 'Los 78 municipios: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos y los cayos. Para acotar, selecciona municipios, dibuja un área o busca por coordenadas.';
+  } else if (mode === 'muni') {
+    title = n === 0 ? 'Selecciona un municipio' : n === 1 ? names[0] : `${n} municipios`;
+    desc = n === 0 ? 'Selecciona uno; suma varios con Mayús.' : 'Ahora elige un grupo de organismos, o mira todos los conjuntos de datos de esta selección.';
+  } else if (mode === 'area') {
+    if (!area) {
+      title = 'Dibuja un área';
+      desc = 'Arrastra un rectángulo sobre el mapa, en tierra o en el mar. Sirve para una isla sola, como Mona, o un tramo de costa.';
+    } else {
+      // Approximate size, for orientation only: degrees → km at the box's mid-latitude.
+      const mid = (area.s + area.n) / 2 * Math.PI / 180;
+      const kmx = (area.e - area.w) * 111.32 * Math.cos(mid), kmy = (area.n - area.s) * 110.57;
+      title = 'Área dibujada';
+      desc = `≈ ${kmx.toFixed(1)} × ${kmy.toFixed(1)} km. Se filtran los registros por sus propias coordenadas, no por municipio. Los registros sin coordenadas quedan fuera.`;
+      box = `Oeste ${hemi(area.w, 'E', 'O', 3)} · Este ${hemi(area.e, 'E', 'O', 3)}<br>Sur ${hemi(area.s, 'N', 'S', 3)} · Norte ${hemi(area.n, 'N', 'S', 3)}`;
+    }
+  } else {
+    if (!point) {
+      title = 'Busca por coordenadas';
+      desc = 'Pega un punto en el formato que tengas, o haz clic en el mapa, y elige un radio.';
+    } else {
+      const km = point.unit === 'km' ? point.r : point.r * KM_PER_MI;
+      const other = point.unit === 'km' ? `${(point.r / KM_PER_MI).toFixed(2)} millas` : `${km.toFixed(2)} km`;
+      title = 'Punto y radio';
+      desc = `Registros a menos de ${point.r} ${point.unit === 'km' ? 'km' : (point.r === 1 ? 'milla' : 'millas')} (${other}) del punto, según sus propias coordenadas. Los registros sin coordenadas quedan fuera.`;
+      box = `${hemi(point.lat, 'N', 'S')} · ${hemi(point.lon, 'E', 'O')}` + (point.notes.length ? `<br><span class="note">${point.notes.join(' ')}</span>` : '');
+    }
+  }
+  $('title').textContent = title;
+  $('desc').textContent = desc;
+  $('bbox').hidden = !box; $('bbox').innerHTML = box;
+
+  const chips = $('chips'); chips.innerHTML = '';
   for (const [g, s] of selected) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = s.name;
     const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Quitar ' + s.name);
-    x.onclick = () => toggle(g, s.name, null, s.path, true); c.appendChild(x); chips.appendChild(c); }
-  document.getElementById('go').setAttribute('aria-disabled', !allMode && n === 0);
+    x.onclick = () => toggle(g, true); c.appendChild(x); chips.appendChild(c); }
 }
 
-document.getElementById('tab-all').onclick = selectAll;
-document.getElementById('act-all').onclick = selectAll;
-document.getElementById('tab-muni').onclick = () => { if (allMode) { allMode = false; render(); } };
-document.getElementById('act-clear').onclick = () => { clearSel(); allMode = false; render(); };
+$('tab-all').onclick = () => setMode('all');
+$('act-all').onclick = () => setMode('all');
+$('tab-muni').onclick = () => setMode('muni');
+$('tab-area').onclick = () => setMode('area');
+$('tab-point').onclick = () => { setMode('point'); $('coords').focus(); };
+$('act-clear').onclick = () => { const m = mode === 'all' ? 'muni' : mode; mode = ''; setMode(m); };
 
-// Drag a rectangle to select every municipio it touches (Shift + drag adds to the selection).
+// ── Draw a lat/long box ───────────────────────────────────────────────────────
 const toSvg = e => { const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [pt.x, pt.y]; };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const toLonLat = (x, y) => [EXT.w + clamp(x, 0, W) / W * (EXT.e - EXT.w), EXT.n - clamp(y, 0, H) / H * (EXT.n - EXT.s)];   // inverse of px()
+const r3 = v => Math.round(v * 1000) / 1000;   // 3 decimals ≈ 100 m: finer than anyone can drag
 let start = null, box = null;
 svg.addEventListener('pointerdown', e => { start = toSvg(e); dragged = false; });
 svg.addEventListener('pointermove', e => {
   if (!start) return; const [x, y] = toSvg(e);
   if (!box && Math.hypot(x - start[0], y - start[1]) < 6) return;   // small movements are clicks, not drags
-  if (!box) { svg.setPointerCapture(e.pointerId); box = el('rect', { class: 'dragbox' }, gDrag); }
+  if (!box) { svg.setPointerCapture(e.pointerId); gDrag.replaceChildren(); box = el('rect', { class: 'dragbox' }, gDrag); }
   const r = { x: Math.min(x, start[0]), y: Math.min(y, start[1]), width: Math.abs(x - start[0]), height: Math.abs(y - start[1]) };
   for (const k in r) box.setAttribute(k, r[k]);
 });
 svg.addEventListener('pointerup', e => {
   if (box) {
-    const [x, y] = toSvg(e), x0 = Math.min(x, start[0]), x1 = Math.max(x, start[0]), y0 = Math.min(y, start[1]), y1 = Math.max(y, start[1]);
-    const inBox = ([vx, vy]) => vx >= x0 && vx <= x1 && vy >= y0 && vy <= y1;
-    // A municipio is touched if any of its vertices is inside the box, or the box lies inside it.
-    const centre = new DOMPoint((x0 + x1) / 2, (y0 + y1) / 2);
-    const hit = munis.filter(m => m.pts.some(inBox) || m.path.isPointInFill(centre));
-    if (hit.length) { allMode = false; if (!e.shiftKey) clearSel(); hit.forEach(add); render(); }
-    box.remove(); box = null; dragged = true; setTimeout(() => dragged = false, 0);
+    const [x, y] = toSvg(e);
+    const [w, nn] = toLonLat(Math.min(x, start[0]), Math.min(y, start[1]));
+    const [ea, s] = toLonLat(Math.max(x, start[0]), Math.max(y, start[1]));
+    clearSel(); point = null; mode = 'area';
+    area = { w: r3(w), s: r3(s), e: r3(ea), n: r3(nn) };
+    // Redraw on the rounded coordinates so what you see is exactly the filter.
+    const [ax, ay] = px(area.w, area.n), [bx, by] = px(area.e, area.s);
+    box.setAttribute('x', ax); box.setAttribute('y', ay); box.setAttribute('width', bx - ax); box.setAttribute('height', by - ay);
+    box = null; render();
+    dragged = true; setTimeout(() => dragged = false, 0);
   }
   start = null;
+});
+
+// ── Point and radius ──────────────────────────────────────────────────────────
+// Reads the formats people actually paste: decimal degrees in either order, with or without
+// N/S/E/W (or Spanish O for oeste), degrees-minutes-seconds, degrees-decimal-minutes,
+// Spanish decimal commas separated by «;», and Google/Apple Maps links.
+// Anything it had to guess is reported back to the user, never silently assumed.
+function parseCoords(raw) {
+  const notes = [];
+  let s = raw.trim();
+  if (!s) return { error: 'Escribe o pega unas coordenadas.' };
+  const link = s.match(/(?:@|[?&](?:q|ll|query)=)(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if (/^https?:|maps\./i.test(s) && link) s = `${link[1]}, ${link[2]}`;
+  s = s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')       // drop accents (LATITUD, OESTE…)
+       .replace(/[º˚]/g, '°').replace(/[′’‘´`]/g, "'").replace(/[″“”]/g, '"');
+  if (s.includes(';')) s = s.split(';').map(p => p.replace(/,/g, '.')).join(' ');   // "18,08; -67,89"
+  else if (/^\s*-?\d+,\d+\s+-?\d+,\d+\s*$/.test(s)) s = s.replace(/,/g, '.');      // "18,08 -67,89"
+  s = s.replace(/\b(NORTE|NORTH)\b/g, ' N ').replace(/\b(SUR|SOUTH)\b/g, ' S ')
+       .replace(/\b(ESTE|EAST)\b/g, ' E ').replace(/\b(OESTE|WEST)\b/g, ' W ')
+       .replace(/[A-Z]{2,}/g, ' ')                                                  // labels: LAT, LON, LNG…
+       .replace(/O/g, 'W');                                                         // a lone O is oeste
+  const tokens = s.match(/-?\d+(?:\.\d+)?|[NSEW]/g) || [];
+  const groups = []; let cur = { nums: [], hem: null };
+  for (const t of tokens) {
+    if (/[NSEW]/.test(t)) {
+      if (!cur.nums.length) cur.hem = t;                                            // leading letter: N 18.08
+      else if (!cur.hem) { cur.hem = t; groups.push(cur); cur = { nums: [], hem: null }; }   // trailing: 18.08 N
+      else { groups.push(cur); cur = { nums: [], hem: t }; }
+    } else cur.nums.push(Number(t));
+  }
+  if (cur.nums.length) groups.push(cur);
+  if (groups.length === 1 && !groups[0].hem && [2, 4, 6].includes(groups[0].nums.length)) {   // no letters: split evenly
+    const g = groups[0].nums, h = g.length / 2; groups.splice(0, 1, { nums: g.slice(0, h), hem: null }, { nums: g.slice(h), hem: null });
+  }
+  if (groups.length !== 2) return { error: 'No reconocimos dos coordenadas (latitud y longitud).' };
+  const toDeg = g => { const [d, m = 0, sec = 0] = g.nums;
+    if (g.nums.length > 3 || m < 0 || m >= 60 || sec < 0 || sec >= 60 || (g.nums.length > 1 && !Number.isInteger(d))) return NaN;
+    const neg = d < 0 || g.hem === 'S' || g.hem === 'W';
+    return (neg ? -1 : 1) * (Math.abs(d) + m / 60 + sec / 3600); };
+  let [a, b] = groups;
+  const isLat = g => g.hem === 'N' || g.hem === 'S', isLon = g => g.hem === 'E' || g.hem === 'W';
+  if (isLon(a) || isLat(b)) [a, b] = [b, a];
+  let lat = toDeg(a), lon = toDeg(b);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return { error: 'Los minutos y segundos deben ser menores de 60.' };
+  if (!a.hem && !b.hem && Math.abs(lat) > Math.abs(lon)) {
+    // In Puerto Rico latitude is about 18 and longitude about 65–68, so the larger number is the longitude.
+    [lat, lon] = [lon, lat]; [a, b] = [b, a];
+    notes.push('Venía la longitud primero; la reconocimos por su valor.');
+  }
+  if (lon > 0 && b.hem !== 'E') {
+    lon = -lon;
+    notes.push(`Leímos ${Math.abs(lon)} como longitud oeste.`);
+  }
+  // Puerto Rico and its waters (roughly the EEZ): 16.5–20.5° N, 64–69° W.
+  if (lat < 16.5 || lat > 20.5 || lon < -69 || lon > -64) return { error: `${hemi(lat, 'N', 'S')}, ${hemi(lon, 'E', 'O')} queda fuera de Puerto Rico y sus aguas.` };
+  return { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, notes };
+}
+
+function searchPoint() {
+  const p = parseCoords($('coords').value), r = Number($('radius').value);
+  if (p.error) { $('coorderr').textContent = p.error; return; }
+  if (!(r > 0 && r <= 100)) { $('coorderr').textContent = 'El radio debe estar entre 0.1 y 100.'; return; }
+  $('coorderr').textContent = '';
+  clearSel(); area = null; mode = 'point';
+  point = { ...p, r, unit };
+  // Circle on the map: radius in km → degrees (latitude 110.57 km/°; longitude shrinks with cos(lat)).
+  const km = unit === 'km' ? r : r * KM_PER_MI;
+  const [cx, cy] = px(point.lon, point.lat);
+  const rx = km / (111.32 * Math.cos(point.lat * Math.PI / 180)) / (EXT.e - EXT.w) * W, ry = km / 110.57 / (EXT.n - EXT.s) * H;
+  gDrag.replaceChildren();
+  el('ellipse', { cx, cy, rx, ry, class: 'dragbox' }, gDrag);
+  el('circle', { cx, cy, r: 3.5, class: 'pin' }, gDrag);
+  render();
+}
+
+$('pointform').addEventListener('submit', e => { e.preventDefault(); searchPoint(); });
+$('radius').addEventListener('change', () => { if (point) searchPoint(); });
+for (const btn of document.querySelectorAll('.units button')) btn.onclick = () => {
+  unit = btn.dataset.u;
+  for (const b of document.querySelectorAll('.units button')) b.classList.toggle('on', b === btn);
+  if (point) searchPoint();
+};
+// In «Coordenadas» mode a click on the map sets the point.
+svg.addEventListener('click', e => {
+  if (mode !== 'point' || dragged) return;
+  const [lon, lat] = toLonLat(...toSvg(e));
+  $('coords').value = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+  searchPoint();
 });
 </script>
 </body>

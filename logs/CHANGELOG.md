@@ -73,3 +73,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
 
 - `logs/design/2026-12-05_map_concept.html`: «Todo el archipiélago» tab, drag-rectangle
   selection, larimar sea, new panel wording.
+
+## 2026-12-05 14:37 AST — Map mock-up: coordinate filters
+
+- `logs/design/2026-12-05_map_concept.html`:
+  - added the «Dibujar un área» lat/long box and the «Coordenadas» point + radius tabs;
+  - the sea is now turquoise;
+  - the selection code was restructured.

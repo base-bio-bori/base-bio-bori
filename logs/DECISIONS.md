@@ -221,3 +221,27 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   data-ink ratio). The sea is now a flat larimar wash (#8FD0E0 at 28 % opacity), and the
   sea labels use a deeper blue (#4E93A8).
 - **Wording:** «Toca» (touch only) became «Selecciona», which works for mouse and touch.
+
+## 2026-12-05 14:37 AST — Map: filter by coordinates (box, point + radius); turquoise sea
+
+- **The drawn box is a lat/long filter, not a municipio picker (user):** selecting by
+  municipio over-reaches. A box around Mona returned all of Mayagüez.
+  - Records are now kept by their own coordinates.
+  - The panel shows the box edges (3 decimals, about 100 m) and its approximate size.
+  - It says that records without coordinates are left out.
+- **Point + radius search (user), on a new «Coordenadas» tab:**
+  - Paste a point, or click the map.
+  - The radius can be in miles (the default, for general users) or km (for scientists),
+    and the panel shows the other unit too.
+  - The parser reads:
+    - decimal degrees in either order, with or without N/S/E/W (or Spanish O);
+    - degrees-minutes-seconds and degrees-decimal-minutes;
+    - Spanish decimal commas;
+    - «Lat:/Lon:» labels;
+    - Google Maps links.
+  - Anything it has to guess (a reversed order, a positive west longitude) is shown to
+    the user. Points outside Puerto Rico and its waters (16.5–20.5° N, 64–69° W) are refused.
+- **Sea colour (user):** the larimar blue read as a typical encyclopedia atlas. It is now
+  a light Caribbean turquoise: #4FCFBF at 22 % opacity, with labels in #2A8F84.
+- **Code:** the selection logic was rewritten around a single `mode`
+  (all / muni / area / point), replacing three overlapping flags.
