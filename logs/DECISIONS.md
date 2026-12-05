@@ -152,3 +152,16 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **List heading:** «Algunas de las fuentes que enlazamos» replaces «Arrecifes y especies
   acuáticas en toda la isla». Reason: the list includes iNaturalist (all taxa), so the
   old heading was wrong.
+
+## 2026-12-05 14:20 AST — Brush-stroke accent; tagline wording; source ordering rule
+
+- **Accent:** the gap phrase gets a hand-drawn orange brush stroke (an inline SVG,
+  tapered and uneven, stretched under each line). Reason: the plain underline looked like
+  a link.
+- **Tagline (user's wording):** «Lo que sabemos sobre la biodiversidad de Puerto Rico, y
+  lo que aún nos falta por conocer.»
+- **Source ordering rule:** Puerto Rico publishers come first (e.g. DRNA/NOAA PRCRMP, UPR
+  Mayagüez), then everyone else. Within each group, sources are ordered by record count,
+  largest first. Reason: highlight local data holders while keeping big sources such as
+  iNaturalist visible. Added UPR Mayagüez Invertebrate Collection (6,278 GBIF records,
+  Phase 1 count) to the homepage sample.
