@@ -506,3 +506,16 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
     only its DataONE copy.
 - **Open:** tell OBIS-SEAMAP about its broken DOIs (the user's call); rerun the check from time
   to time; Wayback snapshots (protection E) are still to build.
+
+## 2026-12-05 17:51 AST — Wayback snapshots (protection E) shelved as a "nice to have"
+- **Decided by the project lead:** don't build Wayback snapshots now. Keep them for a later
+  version of the site; site functionality comes first (the map on the homepage, searching the
+  map by other attributes).
+- **Why:** saving every landing page through anonymous Save Page Now would take about 10
+  hours (about 35 s per capture, roughly half the working pages needing one).
+- **What was tried:** a lookup-then-save script, stopped after 7 entries (1 page captured, 1
+  existing snapshot found). The script is kept in `archive/2026-12-05/06_wayback_snapshots.py`
+  for when this comes back. Its design: look up first, save only pages that work today, and
+  never save dead or blocked pages.
+- **Status of the other protections:** A, B, C and D are in place; E is now deferred along
+  with F. The catalog field `wayback_url` stays, empty.

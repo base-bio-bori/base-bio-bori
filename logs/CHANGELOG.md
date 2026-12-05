@@ -156,3 +156,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/03_screen_datasets.py`: reads the newest link check; `link_status`, `last_checked`
   and the new `link_detail` come from it. Reran.
 - READMEs updated: project (step 5, data locations), `catalog/`, `D:\basebiobori_data\`.
+
+## 2026-12-05 17:51 AST — Wayback step archived before it was merged
+- `scripts/06_wayback_snapshots.py` → `archive/2026-12-05/06_wayback_snapshots.py` (never on main).
+  Its edits to step 03 and the READMEs were undone.
+- `D:\basebiobori_data\wayback\wayback_2026-12-05.csv` (7 rows) kept, not used.
+  `D:\basebiobori_data\README.md` says so.
