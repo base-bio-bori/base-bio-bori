@@ -1,11 +1,13 @@
-# site/data — map layers served by the site
+# site/data — files served by the site
 
-Small, derived, display-only layers. Rebuild them with `uv run scripts/01_prepare_boundaries.py`.
+Small, derived, display-only files. Rebuild the map layers with `uv run scripts/01_prepare_boundaries.py`
+and the catalog file with `uv run scripts/06_build_site_data.py`.
 
 | File | Contents | Features | CRS |
 |---|---|---|---|
 | `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (91 polygon parts) | EPSG:4326 (WGS84) |
 | `pr_costa.geojson` | Dissolved outline of the whole archipelago | 1 | EPSG:4326 |
+| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the Explorar page (see below) | 1,833 entries (2026-12-05) | boxes in EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
 | Field | Type | Meaning | Nodata |
@@ -32,3 +34,28 @@ Small, derived, display-only layers. Rebuild them with `uv run scripts/01_prepar
 6. Coordinates rounded to 5 decimals (≈1 m).
 
 **For display only.** These are not legal boundaries.
+
+## `catalog.json`
+A derived copy of the catalog, for display. The source of truth is `catalog/datasets.jsonl`
+(data dictionary in `catalog/README.md`). Written by `scripts/06_build_site_data.py`.
+
+Layout: `{"built": "<YYYY-MM-DD HH:MM:SS AST>", "rules_version": "…", "fields": [...], "entries": [[...], ...]}`.
+Each entry is an array in the order of `fields` (about half the size of objects).
+
+| Field | Type | Meaning | Missing value |
+|---|---|---|---|
+| `id` | text | `entry_id` of the catalog | never missing |
+| `title`, `url` | text | Title; DOI link or landing page | never missing |
+| `repo` | text | `home_repository` | never missing |
+| `scope` | text | `puerto_rico`, `regional`, `global`, `unknown` | never missing |
+| `box` | array | Extent `[w, s, e, n]`, decimal degrees WGS84, 3 decimals | `null` = extent unknown |
+| `place_ok` | boolean | The box is known, does not cross the antimeridian and is at most 60° wide, so it says where in Puerto Rico the data are. When a place is picked, only these entries are listed; the others still go in the download if they match the other filters | never missing |
+| `taxa`, `types`, `flags` | list | `taxon_groups`, `data_types`, `flags` of the catalog | `[]` = no tag found (not "none of these") |
+| `years` | array | `[first, last]` year of the temporal coverage; else the publication year twice | `[null, null]` = no year given |
+| `published` | integer | Publication year, for the suggested citation | `null` = not given (the citation says «s. f.») |
+| `pr_records` | integer | The larger of `pr_records_in_gbif` and `pr_georeferenced_records_in_gbif` | `null` = not in GBIF (never 0) |
+| `menor` | boolean | «Menor» tier | `null` = count unknown |
+| `licence` | text | Short licence label or verbatim text; `varias` for several | `no indicada` = none stated (not "free to use") |
+| `authors`, `keywords` | text | Trimmed to 160 and 200 characters | `""` = not given |
+| `series` | text | `series_title` | `null` = not part of a series |
+| `link` | text | `link_status` | never missing |

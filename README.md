@@ -25,7 +25,7 @@ base-bio-bori/
 
 ## Where data and outputs live
 - Raw downloads: `D:\basebiobori_data\raw\` (outside the repo; see its README).
-- Small display layers for the site: `site/data/` (see its README).
+- The website: `site/` (static: `index.html`, `app.js`, self-hosted fonts). Its small display files are in `site/data/` (see its README).
 - Derived pipeline files (rebuildable, not served): `D:\basebiobori_data\derived\` (see its README).
 - Link-check history (not rebuildable; keep every file): `D:\basebiobori_data\link_checks\`.
 
@@ -35,6 +35,14 @@ base-bio-bori/
 3. `uv run scripts/03_screen_datasets.py` applies the inclusion rules, joins duplicates and writes `catalog/datasets.jsonl`, plus a report, a borderline queue and an audit sample in `logs/phase2/`.
 4. `uv run scripts/04_fetch_licences.py` reads licences from the home metadata of DataONE and Dataverse entries (their search results carry none). **Then rerun step 3** to put them into the catalog.
 5. `uv run scripts/05_check_links.py` checks that every entry's link still works (permanence protection C) and records the result in `D:\basebiobori_data\link_checks\`. **Then rerun step 3.** Rerun the check from time to time; a dead link is recorded, never deleted.
+6. `uv run scripts/06_build_site_data.py` writes `site/data/catalog.json`, the compact copy of the catalog that the website loads. Rerun after every step-3 run.
+
+## The website (`site/`)
+Static files, no build step. The Explorar page shows the archipelago map (whole archipelago, municipios, a drawn area or a point and radius), a text search and filters by taxon group, theme and data type, a list of matching datasets, and **Descargar y citar**, a CSV of links, licences and suggested citations. To try it locally, serve the repository root (browsers block `fetch()` on `file://`) and open `http://127.0.0.1:8765/site/`:
+```
+uv run --no-project python -m http.server 8765 --bind 127.0.0.1
+```
+Items set aside until the site works are in `logs/revisit.md`.
 
 ## Key records
 - `logs/DECISIONS.md`: choices and the reasons for them.

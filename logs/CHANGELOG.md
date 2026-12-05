@@ -162,3 +162,11 @@ Append-only record of structural changes (created, archived, moved, renamed).
   Its edits to step 03 and the READMEs were undone.
 - `D:\basebiobori_data\wayback\wayback_2026-12-05.csv` (7 rows) kept, not used.
   `D:\basebiobori_data\README.md` says so.
+
+## 2026-12-05 18:07 AST — New step 06_build_site_data.py; the site's first page
+- New `scripts/06_build_site_data.py`, writing `site/data/catalog.json`.
+- New `site/index.html` and `site/app.js` (Explorar page).
+- `scripts/03_screen_datasets.py`: new stage 5c (tags `taxon_groups`, `data_types`, `flags`);
+  GBIF rows carry their taxonomic coverage. Reran; `catalog/datasets.jsonl` has the new fields.
+- New `logs/revisit.md`: items set aside until the site works.
+- READMEs updated: project (step 6, the website), `catalog/`, `site/data/`.

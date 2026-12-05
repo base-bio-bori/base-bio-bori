@@ -39,7 +39,8 @@
 # %% ⚙️ Settings
 # =============================================================================
 RUN_LABEL = "2026-12-05"       # which harvest snapshot to screen
-RULES_VERSION = "phase2-rules-4"   # bump when a rule below changes; stored on every entry
+RULES_VERSION = "phase2-rules-5"   # bump when a rule below changes; stored on every entry
+                                   # rules-5: tags for the site (taxon groups, data types, flags)
                                    # rules-4: bounding boxes that cross the antimeridian (iNaturalist → global)
                                    # rules-3: GBIF datasets found by coordinates in the PR zone; series_id
                                    # rules-2: GBIF scope «unknown», fossils as biodiversity, «menor» tier
@@ -299,6 +300,7 @@ for key in sorted(set(gbif_counts) | set(gbif_geo_counts)):
         keywords=as_text([k for kc in r.get("keywordCollections", []) for k in kc.get("keywords", [])]),
         authors=as_text([f"{c.get('firstName', '')} {c.get('lastName', '')}".strip() or c.get("organization") for c in r.get("contacts", [])[:5]]),
         subjects=as_text(r.get("type")), published=as_text(r.get("pubDate") or r.get("created"))[:10], begin="", end="",
+        taxa=as_text([c.get("scientificName") for tc in r.get("taxonomicCoverages", []) for c in tc.get("coverages", [])]),
         w=num(b.get("minLongitude")) if b else (-180 if glob_ else None), s=num(b.get("minLatitude")) if b else (-90 if glob_ else None),
         e=num(b.get("maxLongitude")) if b else (180 if glob_ else None), n=num(b.get("maxLatitude")) if b else (90 if glob_ else None),
         licence=licence_label(r.get("license")), edi_key=None, neon_key=None, neon_site=None, gbif_key=key, pr_records=count,
@@ -517,6 +519,67 @@ if LICENCES.exists():
 else:
     print(f"{now()} 📜 no step 04 licence table yet ({LICENCES.name}); DataONE/Dataverse licences stay «no indicada»")
 
+# %% 5c. Tags for the site's filters: taxon groups, data type, and «about» flags (decision 2026-12-05)
+# =============================================================================
+# Rules, not reviews. Evidence: title + keywords, and for GBIF datasets the registry's dataset type
+# and taxonomic coverage. Abstracts are NOT used: they mention too much in passing.
+# An entry no rule matches gets an EMPTY list ("sin clasificar"), never a guess.
+# Flags say what a dataset is ABOUT (from its own words), not what records it contains.
+TAXON_RULES = {   # label shown on the site → word-start stems (English, Spanish, scientific)
+    "aves": ["bird", "avian", "aves", "avifauna", "ornitholog", "warbler", "parrot", "cotorra", "seabird", "shorebird", "waterbird"],
+    "plantas": ["plant", "planta", "flora", "plantae", "tracheophyta", "magnoliopsida", "liliopsida", "pinopsida", "herbari",
+                "tree", "árbol", "seedling", "fern", "helecho", "orchid", "orquídea", "bryophyt", "moss", "musgo", "liana",
+                "vegetation", "vegetación", "leaf", "hoja", "xiloteca", "wood collection", "seagrass", "mangrove", "manglar"],
+    "corales": ["coral", "anthozoa", "scleractinia", "antipatharia", "octocoral", "gorgonian", "reef-building"],
+    "peces": ["fish", "peces", "pez", "pisces", "serranidae", "grouper", "mero", "ichthyolog", "actinopterygii", "chondrichthyes", "elasmobranch", "shark", "tiburón"],
+    "anfibios y reptiles": ["amphibia", "amphibian", "anfibio", "frog", "rana", "coquí", "coqui", "eleutherodactylus", "reptil",
+                            "lizard", "lagartij", "anolis", "snake", "turtle", "tortuga", "iguana",
+                            "herpetolog", "squamata", "testudines", "crocodyl"],
+    "mamíferos": ["mammal", "mamífer", "mammalia", "chiroptera", "bats", "murciélago", "rodent", "manatee", "manatí",
+                  "dolphin", "delfín", "whale", "ballena", "cetacea", "mammalogy"],
+    "invertebrados": ["invertebrat", "insect", "insecta", "entomolog", "arthropod", "arachnid", "spider", "araña", "mollus",
+                      "malacolog", "snail", "caracol", "crustace", "shrimp", "camarón", "crab", "cangrejo", "beetle",
+                      "coleoptera", "lepidoptera", "butterfl", "mariposa", "hymenoptera", "diptera", "mosquito", "ant ",
+                      "annelida", "polychaet", "echinoderm", "sponge", "porifera", "cnidaria", "hydrozoa", "copepod",
+                      "isopod", "ostracod", "zooplankton", "nematod", "odonata", "orthoptera", "polyneoptera", "thysanoptera", "hemiptera", "strepsiptera", "thrip", "macroinvertebrat", "benthic invertebrat", "coral", "anthozoa"],
+    "hongos": ["fungi", "fungal", "fungus", "hongo", "mycolog", "fungari", "mushroom", "lichen", "líquen", "eumycetozoa", "myxomycet"],
+    "microorganismos": ["microb", "bacteri", "archaea", "16s", "18s", "amplicon", "metagenom", "microalga", "phytoplankton",
+                        "diatom", "protist", "virus", "edna metabarcoding", "foraminifer"],
+}
+DATA_TYPE_RULES = {
+    "registros": ["occurrence", "specimen", "collection", "herbari", "museum", "voucher", "observation", "record",
+                  "registro", "colección", "iNaturalist"],
+    "listas de especies": ["checklist", "species list", "lista de especies", "inventory", "inventario", "catalogue of", "catalog of"],
+    "muestreos y monitoreo": ["monitoring", "monitoreo", "survey", "census", "censo", "abundance", "abundancia", "transect",
+                              "plot", "parcela", "time series", "long-term", "long term", "point count", "visual census", "density"],
+    "rasgos": ["trait", "rasgo", "morpholog", "functional", "leaf area", "wood density", "body size", "biomass", "root"],
+    "genética": ["genetic", "genétic", "genom", "dna", "adn", "barcod", "sequence", "secuencia", "phylogen", "filogen",
+                 "16s", "18s", "amplicon", "metabarcod", "edna", "transcriptom", "microsatellite", "rrna"],
+    "movimiento": ["tracking", "telemetry", "telemetría", "satellite tag", "migration", "migración", "movement"],
+}
+GBIF_TYPE_TO_DATA = {"OCCURRENCE": "registros", "CHECKLIST": "listas de especies", "SAMPLING_EVENT": "muestreos y monitoreo"}
+FLAG_RULES = {
+    "invasoras": ["invasive", "invasor", "invasiv", "introduced", "non-native", "nonnative", "nonindigenous", "non-indigenous",
+                  "exotic", "exótic", "alien species", "especie exótica"],
+    "amenazadas": ["threatened", "endangered", "amenazad", "en peligro", "red list", "lista roja", "conservation status",
+                   "estado de conservación", "species at risk", "esa-listed"],
+    "endémicas": ["endemic", "endémic", "endemism", "endemismo"],
+}
+
+
+def tag(r, rules: dict) -> list[str]:
+    text = f"{r.title} {r.keywords} {r.taxa if has(r.get('taxa')) else ''}"
+    return [label for label, terms in rules.items() if matches(text, [t.lower() for t in terms])]   # matches() lowercases only the text
+
+
+df["taxon_groups"] = df.apply(lambda r: tag(r, TAXON_RULES), axis=1)
+df["data_types"] = df.apply(lambda r: sorted(set(tag(r, DATA_TYPE_RULES))
+                                             | ({GBIF_TYPE_TO_DATA[r.subjects]} if r.repo == "gbif" and r.subjects in GBIF_TYPE_TO_DATA else set())), axis=1)
+df["flags"] = df.apply(lambda r: tag(r, FLAG_RULES), axis=1)
+_inc = df["group_decision"] == "included"
+print(f"{now()} 🏷️  tags on included hits: taxon group {(df.loc[_inc, 'taxon_groups'].str.len() > 0).mean():.0%}, "
+      f"data type {(df.loc[_inc, 'data_types'].str.len() > 0).mean():.0%}, a flag {(df.loc[_inc, 'flags'].str.len() > 0).mean():.0%}")
+
 # Step 05's newest link check, by entry_id. An entry not in it (new since that check) stays «sin verificar».
 links05 = {}
 _runs = sorted(LINK_CHECKS_DIR.glob("checks_*.csv")) if LINK_CHECKS_DIR.exists() else []
@@ -561,6 +624,10 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "pr_georeferenced_records_in_gbif": int(grp["pr_geo_records"].dropna().max()) if grp["pr_geo_records"].notna().any() else None,
         # «menor» tier (decision 2026-12-05): few Puerto Rico records by either GBIF count (the larger one).
         # null = count unknown (not in GBIF), never assumed small.
+        # Tags for the site's filters (stage 5c): union over every copy of the dataset. [] = not classified.
+        "taxon_groups": sorted({t for ts in grp["taxon_groups"] for t in ts}),
+        "data_types": sorted({t for ts in grp["data_types"] for t in ts}),
+        "flags": sorted({t for ts in grp["flags"] for t in ts}),
         "menor": bool(pd.concat([grp["pr_records"], grp["pr_geo_records"]]).max() <= MENOR_MAX_PR_RECORDS)
                  if (grp["pr_records"].notna().any() or grp["pr_geo_records"].notna().any()) else None,
         "in_gbif": bool((grp["repo"] == "gbif").any()),

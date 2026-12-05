@@ -519,3 +519,31 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   never save dead or blocked pages.
 - **Status of the other protections:** A, B, C and D are in place; E is now deferred along
   with F. The catalog field `wayback_url` stays, empty.
+
+## 2026-12-05 18:07 AST — The website's Explorar page: map, search, filters and download
+- **Asked by the project lead:** the map didn't load on the homepage and the map couldn't be
+  searched by other attributes. Built it as a real site in `site/` (static, no build step),
+  from the «Índice» homepage and «Carta» map mock-ups in `logs/design/`.
+- **Filters chosen by the project lead:** text search, taxon groups and data type. Themes
+  (invasive, threatened, endemic) are shown too, because the homepage already promised
+  «especies invasoras».
+- **Tags (new step 03 stage 5c):** `taxon_groups`, `data_types` and `flags` come from
+  word-start stems in the title, keywords and, for GBIF, the taxonomic coverage, plus the GBIF
+  dataset type. Keyword rules, like the screening rules: about 80% of included entries get a
+  group and a data type; 2% a theme. Untagged entries drop out when a group is chosen; the page
+  says so. Rejected for now: tagging from GBIF species lists (thousands of API calls).
+- **Place test:** catalog extents are boxes, so the test is box against box (municipio bbox,
+  drawn box) or box against circle (point and radius). A box for the whole island touches
+  every municipio, so island-wide datasets show up in each one: honest, since they cover it.
+- **Entries whose place can't be told** (no extent, wider than 60° of longitude, or crossing
+  the antimeridian: 1,333 of 1,833): decided by the project lead to hide them from the list
+  when a place is picked, but **include them in the download** when they match the other
+  filters. The page counts them under the result total. How to show them better is in
+  `logs/revisit.md`.
+- **Order:** most Puerto Rico records in GBIF first; entries not in GBIF after, by title.
+  A missing count shows as «—, no está en GBIF», never 0.
+- **Download:** a CSV made in the browser (nothing is sent anywhere): link, repository,
+  licence, link status, authors, years, record count, tags, series, why it is included (in the
+  place / place unknown) and a suggested citation, plus the catalog version to cite.
+- **Kept out for now:** a drawn area or point in the shareable address (only text and chips
+  are kept in `#…`); the other menu pages (Especies, Lugares, …) are not built.
