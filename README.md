@@ -24,7 +24,7 @@ base-bio-bori/
 ```
 
 ## Where data and outputs live
-- Raw downloads: `D:basebiobori_dataaw` (outside the repo; see its README).
+- Raw downloads: `D:\basebiobori_data\raw\` (outside the repo; see its README).
 - Small display layers for the site: `site/data/` (see its README).
 
 ## Pipeline (run in order)
