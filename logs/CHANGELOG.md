@@ -28,3 +28,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Added `logs/design/2026-12-05_style_tile.html`: three palette and type options (Bosque
   nublado, Arrecife y manglar, Karst y flamboyán), with live WCAG contrast checks. On
   branch `design/style-tile`.
+
+## 2026-12-05 15:00 AST — Style tile v1 archived; concept «Índice» added
+
+- Moved `logs/design/2026-12-05_style_tile.html` to
+  `archive/2026-12-05/style_tile_v1_rejected.html`.
+- Added `logs/design/2026-12-05_concept_indice.html` (single-concept homepage mock-up).

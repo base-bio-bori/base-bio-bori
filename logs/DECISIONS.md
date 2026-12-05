@@ -69,3 +69,18 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   AA contrast. Fonts are self-hosted from the site's own domain on Cloudflare, so there
   are no third-party font requests (fast, and consistent with the no-tracking privacy
   policy). Palette and font options are presented in a style tile for the user to choose.
+
+## 2026-12-05 15:00 AST — Rejected the first style tile; proposed concept «Índice»
+
+- **Rejected:** all three options in the first style tile (cream paper, serif display
+  type, rounded pills, earthy green and terracotta). Reason: they look like the generic
+  AI-made aesthetic.
+- **Proposed (awaiting decision):** concept «Índice». The site as a field index: part
+  herbarium label, part nautical chart. Its moves:
+  - pure white and black ink, hairline rules, square corners;
+  - IBM Plex Sans + Plex Mono;
+  - one luminous highlighter colour, used only for selection and gaps (default:
+    bioluminescent-bay cyan);
+  - an editorial headline that names the gaps: «Todo lo que sabemos sobre la vida en
+    Borikén, y dónde aún no sabemos.»;
+  - real numbers as the hero, including the 9.4 % precision gap.
