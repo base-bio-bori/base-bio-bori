@@ -1,0 +1,63 @@
+# catalog/ — the base-bio-bori catalog (metadata only, CC0 1.0)
+
+The catalog **links** to datasets in their permanent homes. It never holds the data.
+Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
+
+## Files
+| File | What | Written by |
+|---|---|---|
+| `datasets.jsonl` | One catalog entry per dataset (one JSON object per line) | `scripts/03_screen_datasets.py`; do not edit by hand |
+| `overrides.yaml` | Human rulings that win over the screening rules | people (from `logs/phase2/<date>_borderline.csv` and the audit sample) |
+
+## `datasets.jsonl`: data dictionary
+| Field | Type | Meaning | Missing value |
+|---|---|---|---|
+| `entry_id` | text | Stable id: `bbb-` + 10 hex characters (a hash of the DOI, or of repository + id) | never missing |
+| `title` | text | Title from the dataset's home repository. NEON titles have the site and date removed | never missing |
+| `doi` | text | DOI, lowercase, without `https://doi.org/` | `null` = no DOI (permanence tier 2) |
+| `url` | text | `https://doi.org/<doi>` when there is a DOI, otherwise the home landing page | never missing |
+| `home_repository` | text | Where the dataset lives: `dryad`, `zenodo`, `pangaea`, `dataverse`, `dataone (<member node>)`, `gbif` or `obis` | never missing |
+| `access_routes` | list | Every place the same dataset was found (`repository`, `id`, `url`). Fallbacks if the home goes dark | never empty |
+| `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records), `unknown` (a GBIF dataset with Puerto Rico records but no extent and no Puerto Rico place in its title: usually a collection from many regions; its reach can't be told from the metadata) | never missing |
+| `extent` | object | Bounding box `{w, s, e, n}` in decimal degrees, WGS84 (EPSG:4326) | `null` = extent unknown |
+| `extent_status` | text | `bbox` or `unknown` | never missing |
+| `neon_sites` | list | NEON site codes in Puerto Rico (GUAN, LAJA, GUIL, CUPE) | `null` = not NEON |
+| `place_reason` / `topic_reason` | text | Why the rules included it (auditable) | never missing |
+| `pr_records_in_gbif` | integer | Records with country = PR in GBIF, from the GBIF facet count | `null` = not in GBIF |
+| `menor` | boolean | «Menor» tier: `true` when the dataset has 10 or fewer Puerto Rico records in GBIF (`MENOR_MAX_PR_RECORDS` in step 03). Still real data, kept in the catalog; the site may rank it lower | `null` = record count unknown (not in GBIF), never assumed small |
+| `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
+| `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
+| `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found yet, **not** "free to use" | never missing |
+| `authors`, `published`, `temporal`, `keywords` | text / object | As given by the home repository (trimmed to 300 and 400 characters) | `null` = not given |
+| `permanence_tier` | integer | 1 = trusted repository with a DOI; 2 = stable platform URL, no DOI; 3 = web page or PDF only | never missing |
+| `link_status` | text | `sin verificar` until the link checker runs; then `activo`, `movido` or `sin acceso` | never missing |
+| `last_checked`, `wayback_url` | text | Set by the link checker and the Wayback snapshots (not built yet) | `null` = not yet |
+| `possible_duplicate_title` | boolean | Another entry has the same title: it may be the same dataset under a different id | never missing |
+| `override` | text | The human ruling applied, if any | `null` = rules only |
+| `rules_version`, `source_snapshot` | text | Which rules and which harvest produced the entry | never missing |
+
+## How entries are made (Phase 2)
+1. **Harvest:** `scripts/02_harvest_repositories.py` saves the raw search results of DataONE,
+   Harvard Dataverse, Zenodo, Dryad and PANGAEA. It also saves the GBIF and OBIS dataset
+   lists, used to spot duplicates.
+2. **Screen:** `scripts/03_screen_datasets.py` applies the rules in order.
+   - **Place:** the extent must reach Puerto Rico land + 9 nmi.
+     - Extent reaches the USVI only: excluded.
+     - Global extent: needs Puerto Rico named in the title or keywords.
+     - No extent: Puerto Rico must be named in the title or keywords.
+   - **Topic:** biodiversity goes to the catalog; environmental datasets go to the Phase 4
+     queue; other topics are excluded.
+   - **Duplicates:** copies are joined on a shared DOI, GBIF↔OBIS links, EDI package ids and
+     NEON product codes. Titles alone never merge two entries.
+   - **Overrides:** your rulings in `overrides.yaml` win over all the rules.
+3. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
+   rulings into `overrides.yaml`.
+
+## Caveats
+- **Sensitive species:** the catalog lists datasets, not records. Precise locations of
+  sensitive species are never recovered or shown; see `AGENTS.md`.
+- **Duplicate records:** counts are datasets. Records inside different datasets can still
+  overlap; record-level deduplication is a later step.
+- **Licences:** DataONE and Dataverse search results carry no licence. Those entries stay
+  «no indicada» until each dataset's own metadata is read.
+- **Keyword rules make mistakes.** The audit sample measures how often.

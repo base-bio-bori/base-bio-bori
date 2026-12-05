@@ -16,8 +16,15 @@
 #           (cb_2024_us_county_500k.shp; public domain). Puerto Rico's 78 municipios
 #           are the county-equivalents with STATEFP = "72".
 #           Raw download lives OUTSIDE the repo (see RAW_DIR below).
-# Outputs : site/data/pr_municipios.geojson  78 municipios, EPSG:4326
-#           site/data/pr_costa.geojson       dissolved archipelago outline, EPSG:4326
+#           NOAA Office of Coast Survey, US maritime limits and boundaries (lines; public
+#           domain), for the US Caribbean EEZ outline.
+# Outputs : site/data/pr_municipios.geojson  78 municipios, EPSG:4326 (for the map)
+#           site/data/pr_costa.geojson       dissolved archipelago outline, EPSG:4326 (for the map)
+#           D:\basebiobori_data\derived\boundaries\screening_zones.gpkg, EPSG:4326, used by
+#           Phase 2 screening to decide whether a dataset's extent reaches Puerto Rico:
+#             pr_zone          Puerto Rico land + ZONE_DISTANCE_NM of sea
+#             usvi_zone        US Virgin Islands land + the same distance
+#             us_caribbean_eez joint PR + USVI EEZ (NOAA draws no line between them)
 # Run     : uv run scripts/01_prepare_boundaries.py
 # =============================================================================
 
@@ -28,6 +35,9 @@ COORD_DECIMALS = 5             # 5 decimals ≈ 1 m at 18° N; enough for displa
 WORK_CRS = "EPSG:32161"        # NAD83 / Puerto Rico & Virgin Is. (metres); simplification needs a projected CRS
 WEB_CRS = "EPSG:4326"          # what MapLibre expects (GeoJSON spec)
 MIN_EXPECTED_MUNICIPIOS = 78
+ZONE_DISTANCE_NM = 9           # 9 nmi = 3 marine leagues, Puerto Rico's jurisdiction over its submerged lands (48 U.S.C. § 749; to verify). Chosen by the user over 12 nmi to limit overlap with the USVI
+NM_TO_M = 1852                 # international nautical mile
+USVI_STATEFP = "78"
 OVERWRITE = True               # False = skip if the outputs already exist
 
 # %% 📁 Paths (anchored to the project root, not the working directory)
@@ -40,6 +50,10 @@ RAW_SHP = RAW_DIR / "cb_2024_us_county_500k.shp"
 OUT_DIR = PROJECT_ROOT / "site" / "data"
 OUT_MUNI = OUT_DIR / "pr_municipios.geojson"
 OUT_COAST = OUT_DIR / "pr_costa.geojson"
+NOAA_SHP = Path(r"D:\basebiobori_data\raw\noaa_maritime_limits\unzipped\USMaritimeLimitsNBoundaries.shp")
+NOAA_REGION = "Puerto Rico and U.S. Virgin Islands"
+DERIVED_DIR = Path(r"D:\basebiobori_data\derived\boundaries")   # derived pipeline files live outside the repo
+OUT_ZONES = DERIVED_DIR / "screening_zones.gpkg"
 
 # %% 1. Load and check
 # =============================================================================
@@ -55,7 +69,7 @@ def now() -> str:
     return datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d %H:%M:%S %Z")
 
 
-if not OVERWRITE and OUT_MUNI.exists() and OUT_COAST.exists():
+if not OVERWRITE and OUT_MUNI.exists() and OUT_COAST.exists() and OUT_ZONES.exists():
     print(f"{now()} ⏭️  outputs exist and OVERWRITE=False; nothing to do")
     raise SystemExit(0)
 
@@ -126,5 +140,61 @@ for gdf, path in ((muni_web, OUT_MUNI), (coast_web, OUT_COAST)):
     gdf.to_file(tmp, driver="GeoJSON", COORDINATE_PRECISION=COORD_DECIMALS)
     os.replace(tmp, path)
     print(f"{now()} 💾 wrote {path.relative_to(PROJECT_ROOT)} ({path.stat().st_size / 1024:,.0f} KB, {len(gdf)} features)")
+
+# %% 5. Screening zones: Puerto Rico vs US Virgin Islands, by distance to land
+# =============================================================================
+# NOAA has no Puerto Rico EEZ of its own: the region is "Puerto Rico and U.S. Virgin Islands"
+# with no line between them. Rather than draw a line ourselves, Phase 2 tests a dataset's
+# extent against each island group's land + ZONE_DISTANCE_NM of sea (decision 2026-12-05).
+# Land comes from the UNsimplified Census polygons, so the zones don't inherit display shortcuts.
+dist_m = ZONE_DISTANCE_NM * NM_TO_M
+usvi = counties.loc[counties["STATEFP"] == USVI_STATEFP, ["NAME", "geometry"]].to_crs(WORK_CRS)
+print(f"{now()} 🏝️  USVI land: {len(usvi)} county-equivalents ({', '.join(sorted(usvi['NAME']))})")
+assert len(usvi) == 3, "expected St. Croix, St. John and St. Thomas"
+
+pr_zone = pr.union_all().buffer(dist_m)
+usvi_zone = usvi.union_all().buffer(dist_m)
+overlap_km2 = pr_zone.intersection(usvi_zone).area / 1e6
+print(f"{now()} 🌊 zones at {ZONE_DISTANCE_NM} nmi ({dist_m / 1000:.1f} km): PR {pr_zone.area / 1e6:,.0f} km², "
+      f"USVI {usvi_zone.area / 1e6:,.0f} km², overlap {overlap_km2:,.0f} km² (datasets there become «regional»)")
+
+# US Caribbean EEZ from NOAA's EEZ lines. They merge into ONE open line whose two ends sit east of
+# St. Thomas/St. John (~65 km apart), where NOAA switches to territorial-sea segments against the
+# BVI. We close it with a straight segment there; this is far from Puerto Rico and does not
+# affect any Puerto Rico test. Stated, not hidden.
+noaa = gpd.read_file(NOAA_SHP)
+eez_lines = noaa.loc[(noaa["REGION"] == NOAA_REGION) & (noaa["EEZ"] == 1)].to_crs(WORK_CRS)
+merged = shapely.line_merge(shapely.union_all(eez_lines.geometry.values))
+assert merged.geom_type == "LineString", f"EEZ lines no longer merge into one line ({merged.geom_type}); re-check the NOAA file"
+gap_km = shapely.Point(merged.coords[0]).distance(shapely.Point(merged.coords[-1])) / 1000
+eez = shapely.Polygon(list(merged.coords) + [merged.coords[0]])
+print(f"{now()} 🧭 EEZ: {len(eez_lines)} NOAA lines → 1 polygon, closed across a {gap_km:.0f} km gap east of St. Thomas; "
+      f"{eez.area / 1e6:,.0f} km² (includes land)")
+assert eez.is_valid and gap_km < 80, "EEZ polygon invalid or the closing gap grew; re-check"
+
+# Sanity checks, in the projected CRS: well-known places, converted from lon/lat.
+probe = gpd.GeoSeries.from_xy([-66.10, -67.94, -65.30, -64.93, -64.75], [18.45, 18.10, 18.32, 18.34, 17.75], crs=WEB_CRS).to_crs(WORK_CRS)
+san_juan, mona, culebra, st_thomas, st_croix = probe
+assert pr_zone.contains(san_juan) and pr_zone.contains(mona) and pr_zone.contains(culebra), "PR zone misses San Juan, Mona or Culebra"
+assert not usvi_zone.contains(san_juan) and not pr_zone.contains(st_croix), "zones reach the wrong island group"
+assert all(eez.contains(q) for q in probe), "EEZ polygon misses a known place"
+# Isla Monito is missing from the Census land, but it lies ~5 km from Mona, well inside the 9 nmi zone.
+
+zones = gpd.GeoDataFrame(
+    {"zone": ["pr_zone", "usvi_zone", "us_caribbean_eez"],
+     "definition": [f"Puerto Rico land (Census 2024, 1:500k) + {ZONE_DISTANCE_NM} nmi",
+                    f"US Virgin Islands land (Census 2024, 1:500k) + {ZONE_DISTANCE_NM} nmi",
+                    "NOAA EEZ lines for Puerto Rico and U.S. Virgin Islands, closed east of St. Thomas"]},
+    geometry=[pr_zone, usvi_zone, eez], crs=WORK_CRS).to_crs(WEB_CRS)
+zb = zones.total_bounds
+print(f"{now()} 🌐 zones in {WEB_CRS}; extent lon {zb[0]:.2f} to {zb[2]:.2f}, lat {zb[1]:.2f} to {zb[3]:.2f}")
+
+DERIVED_DIR.mkdir(parents=True, exist_ok=True)
+tmp = OUT_ZONES.with_suffix(".tmp.gpkg")
+tmp.unlink(missing_ok=True)
+for i, row in zones.iterrows():   # one layer per zone, so screening can read just the one it needs
+    zones.loc[[i]].to_file(tmp, layer=row["zone"], driver="GPKG")
+os.replace(tmp, OUT_ZONES)
+print(f"{now()} 💾 wrote {OUT_ZONES} ({OUT_ZONES.stat().st_size / 1024:,.0f} KB, layers: {', '.join(zones['zone'])})")
 
 print(f"{now()} ✅ done")

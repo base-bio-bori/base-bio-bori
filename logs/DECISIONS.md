@@ -245,3 +245,164 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   a light Caribbean turquoise: #4FCFBF at 22 % opacity, with labels in #2A8F84.
 - **Code:** the selection logic was rewritten around a single `mode`
   (all / muni / area / point), replacing three overlapping flags.
+
+## 2026-12-05 14:50 AST — Phase 2 scope (repositories)
+
+- Plan and live API counts are in `logs/2026-12-05_phase2_plan.md`.
+- **Geography:** Puerto Rico plus regional datasets that include Puerto Rico, flagged
+  «regional». Rejected «Puerto Rico only», because it would drop the Caribbean-wide
+  surveys that hold Puerto Rico data.
+- **Boundary for extent tests:** NOAA maritime limits (public domain), not Marine
+  Regions (CC BY). The coordinate window used for probing wrongly includes the US Virgin
+  Islands. The download is pending approval.
+- **First pass, the core five:** DataONE (3,214 hits; it federates LTER, EDI, Dryad,
+  USGS, NCEI, BCO-DMO and others), Harvard Dataverse (2,404), Zenodo (528), Dryad direct
+  (150) and PANGAEA (53). figshare, OSF and Mendeley come later.
+- Not usable directly:
+  - EDI's anonymous search returns HTTP 403; its records arrive through DataONE instead.
+  - ScienceBase answers with a bot check, which we will not get around; USGS records
+    arrive through DataONE.
+- **Topics:** biodiversity only. Environmental datasets go to a Phase 4 queue; social
+  science and similar topics are excluded.
+- **Sources going dark:** six options (A–F) are written up for the user's decision.
+
+## 2026-12-05 14:58 AST — Sources going dark: protections A–E adopted; NOAA boundaries downloaded
+
+- **Permanence (user): adopt A–E now; decide F later.** Details are in
+  `logs/2026-12-05_phase2_plan.md` §5.
+  - A: a preservation tier for every entry.
+  - B: fallback `access_routes`, ranked by permanence.
+  - C: a link checker recording `last_checked`, HTTP status and `status`.
+  - D: never delete a dark entry; list it as a gap.
+  - E: Wayback Machine snapshots of landing pages for tier 2 and 3 sources.
+  - F (rescue copies in Zenodo) is deferred until Phase 2 shows how many tier 3 sources
+    exist. It would change the link-only rule.
+- **NOAA maritime limits downloaded (user approved):** stored in
+  `D:\basebiobori_data\raw\noaa_maritime_limits\`; SHA-256 is in that folder's README.
+- **Finding:** NOAA has no Puerto Rico EEZ of its own.
+  - The region is «Puerto Rico and U.S. Virgin Islands», with no line between them.
+  - The boundary with the Dominican Republic is a unilateral US claim, not a treaty.
+  - A Puerto Rico / USVI split would therefore be a line we draw, not an official one.
+    How to handle this is put to the user.
+
+## 2026-12-05 15:03 AST — Puerto Rico vs USVI by distance to land (9 nmi); derived files location
+
+- **Method (user):** a dataset's extent is tested against Puerto Rico land + 9 nmi and
+  USVI land + 9 nmi. No line between the two is drawn, because NOAA has none.
+  - Reaches the Puerto Rico zone only: include.
+  - Reaches both zones: include, flagged «regional».
+  - Reaches the USVI zone only: exclude.
+  - Reaches neither, but inside the joint EEZ: borderline queue.
+  - Rejected: a median line, which would be our own invented boundary.
+- **Distance (user): 9 nmi** (3 marine leagues; 48 U.S.C. § 749, citation still to verify),
+  not 12 nmi. Result: the Puerto Rico zone is 22,097 km², the USVI zone 5,518 km², and they
+  overlap by 423 km² between Culebra and St. Thomas.
+- **EEZ outline:** NOAA's 11 EEZ lines merge into one open line. It was closed with a
+  straight segment across a 65 km gap east of St. Thomas, which does not affect any
+  Puerto Rico test.
+- **Derived files location (user):** `D:\basebiobori_data\derived\`, outside the repo,
+  with a README.
+- Built in `scripts/01_prepare_boundaries.py`, a boundaries step that already existed,
+  rather than a new script. All its checks passed.
+
+## 2026-12-05 15:17 AST — Phase 2 harvest method and first snapshot
+
+- **What the harvest keeps:** raw API responses only, byte for byte, as a dated snapshot.
+  Nothing is filtered in step 02; all judgement happens in step 03, so the rules can
+  change without fetching again.
+- **Extent rule** for repositories that index bounding boxes (DataONE, PANGAEA): keep a
+  dataset if it mentions "Puerto Rico", **or** if its box intersects the US Caribbean
+  window and is no larger than −100 to −40° E, −10 to 40° N.
+  - Global and ocean-basin datasets are kept only when they mention Puerto Rico.
+  - In DataONE, ≈18,900 datasets intersect the window; ≈12,000 of them are excluded by
+    the size limit.
+- **API limits found and respected:**
+  - Zenodo: at most 25 records per page anonymously, and 30 requests a minute.
+  - DataONE's index has no licence field.
+  - Dataverse search results carry no extents.
+- **Snapshot of 2026-12-05:** 13,105 search hits, all five repositories complete, no
+  repeated or missing IDs within any repository, 104 MB.
+  - DataONE 8,594, Harvard Dataverse 2,404, PANGAEA 1,429, Zenodo 528, Dryad 150.
+  - These are hits, not datasets: they include duplicates across repositories, and
+    topics that are not biodiversity.
+- **Dependency:** `tzdata` pinned, because Windows has no time-zone database.
+
+## 2026-12-05 15:52 AST — Phase 2 screening rules (phase2-rules-1) and first catalog
+
+- **GBIF and OBIS reference lists (user approved).** Dataset-level metadata only: 1,294
+  GBIF datasets with country = PR, and 138 OBIS datasets in area 276. They are used to
+  join duplicates, and they start the Phase 1 dataset-level entries.
+- **Rules,** in `scripts/03_screen_datasets.py`:
+  - **Place.**
+    - The 9 nmi zones decide whenever there is a bounding box.
+    - A global extent from a repository counts only if Puerto Rico is named in the title
+      or keywords.
+    - With no extent, Puerto Rico must be named in the title or keywords. If it is named
+      only in the abstract, the record goes to borderline.
+    - Gazetteer: "Puerto Rico" and related terms, plus unambiguous place names.
+      Ambiguous municipio names (Florida, Arroyo, Salinas, Ceiba, Dorado…) are left out
+      on purpose.
+  - **Topic.**
+    - Keyword scores for biology, environment and other topics, with title and keywords
+      counting double.
+    - Dataverse social-science subjects are excluded.
+    - A short list of known ancillary products (PAD-US, HF radar) goes straight to Phase 4.
+  - **Combining place and topic.**
+    - Environmental with place unsure: Phase 4 queue, flagged `place_unconfirmed`.
+    - Abstract-only mention with an unclear topic: excluded.
+  - **Duplicates.**
+    - Joined on a shared DOI, GBIF↔OBIS `gbif_uuid`, EDI package id (any revision), NEON
+      data product code (one entry per product, sites listed), and identifiers listed in
+      GBIF registry records.
+    - Identical titles are flagged and sent to borderline, never merged automatically.
+    - The home copy is the original publisher repository; aggregators come last.
+- **Rules tuned from trial runs, on evidence:**
+  - "population" removed from the biology terms. It let in the LTER EcoTrends human
+    socio-economic series.
+  - Cruise and ocean-physics terms added to the environmental list.
+  - Census geography terms added to the out-of-scope list.
+  - PAD-US (155 copies) and HF radar products sent to Phase 4.
+  - Borderline went from 2,425 to 363 datasets.
+- **Result:** 14,537 hits → 10,409 distinct datasets → **1,827 catalog entries**.
+  - By scope: 1,100 Puerto Rico, 213 regional, 514 global.
+  - Phase 4 queue: 3,553. Borderline: 363. Excluded: 4,738.
+  - Licence not stated (NA, never guessed): 390. Extent unknown: 813.
+- **Finding:** none of the 239 Luquillo LTER and EDI datasets are in GBIF. This catalog
+  is the only place they appear alongside GBIF data.
+- **Known issue:** iNaturalist's GBIF dataset is scoped «regional», not «global»: its GBIF
+  registry record has a small bounding box. To fix with an override or a rule.
+
+## 2026-12-05 16:04 AST — Audit sample reviewed; new scope «unknown» for GBIF datasets with no extent
+- **Audit (first pass by Claude, 60 records, seed 20261205):** no include, exclude or
+  Phase 4 decision was wrong. 14 of 40 included entries had the wrong scope; 3 need a
+  ruling from the project lead; 2 are unsure. Verdicts are in `claude_check` /
+  `claude_note` in `logs/phase2/2026-12-05_audit_sample.csv`. The human columns stay empty.
+- **Cause:** a GBIF dataset with no extent was labelled `puerto_rico` by default. Most are
+  museum and herbarium collections from around the world holding a few Puerto Rico
+  specimens (Kew, Tropicos, iBOL, university herbaria).
+- **Decision:** GBIF datasets with no extent get scope `unknown`, unless the title or
+  keywords name a Puerto Rico place (then `puerto_rico`, or `regional` if the USVI is also
+  named). GBIF datasets with an extent now use the USVI zone test, like the other repositories.
+  Rejected: inferring scope from the share of records in Puerto Rico. The harvest has
+  only the Puerto Rico count, not each dataset's total.
+- **Result:** still 1,827 entries. By scope: unknown 688, global 514, puerto_rico 409,
+  regional 216. All 14 flagged entries are fixed (13 `unknown`, 1 `regional`).
+- **Also:** step 03 no longer overwrites an existing audit sample, because it may hold a
+  person's review. The rerun had wiped the check columns; they were restored.
+- **Open, for the project lead:** a minimum Puerto Rico record count or a «menor» tier;
+  grouping split entries (supplementary files, per-species EcoTrends series); whether fossils
+  are in scope; #24 Queensland Museum Corals; #59 Fragmentation layer (Phase 4?).
+
+## 2026-12-05 16:09 AST — «Menor» tier for small datasets; fossils are in scope (rules phase2-rules-2)
+- **Decided by the project lead:** datasets with few Puerto Rico records get a «menor» tier
+  instead of being dropped. Fossils (paleontology) are in scope for biodiversity.
+- **Menor:** new field `menor` = `true` when the dataset has 10 or fewer Puerto Rico records
+  in GBIF (`MENOR_MAX_PR_RECORDS = 10`, my choice; the audit's low-value cases had 1–6).
+  `null` when the count is unknown (not in GBIF); never assumed small. Result: 657 of 1,827
+  entries are «menor».
+- **Fossils:** added fossil and paleontology stems (English and Spanish) to the biodiversity
+  terms. No decision changed: the 18 fossil datasets that reach Puerto Rico were already
+  included; the 2 excluded ones lie outside Puerto Rico. 2 more (nannofossil abundance) are
+  borderline on place.
+- Rules version bumped to `phase2-rules-2`; it also covers the 16:04 scope change.
+- Still open: grouping split entries; #24 Queensland Museum Corals; #59 Fragmentation layer.
