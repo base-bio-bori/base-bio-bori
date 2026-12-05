@@ -138,3 +138,17 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   «Borikén» stays in the project name.
 - **Front page:** removed the coordinate-precision clause from the facts sentence.
   Reason: too much detail for the front page. It belongs on Vacíos y metas.
+
+## 2026-12-05 14:10 AST — Tagline, accent treatment, list heading
+
+- **Tagline:** «Lo que sabemos sobre la biodiversidad de Puerto Rico, y lo que aún falta
+  por conocer.» It replaces «Todo lo que sabemos… y dónde aún no sabemos». Reasons:
+  - "Todo" overclaimed; the site indexes published data, not all knowledge.
+  - "dónde aún no sabemos" was vague (know what?) and implied only spatial gaps. The
+    user pointed out that gaps are about *what* (taxa, ecosystems) as much as *where*.
+- **Accent:** an orange underline (#FF6000, close to the PR Science Trust's orange)
+  replaces the highlight band. Text selection is a light 18 % tint, so copied text stays
+  readable. The review-only colour control is removed.
+- **List heading:** «Algunas de las fuentes que enlazamos» replaces «Arrecifes y especies
+  acuáticas en toda la isla». Reason: the list includes iNaturalist (all taxa), so the
+  old heading was wrong.

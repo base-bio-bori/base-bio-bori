@@ -13,7 +13,7 @@
     - One typeface (IBM Plex Sans): light weights for display, regular for reading.
     - The search is the biggest interactive object on the page.
     - Numbers are written as sentences, not dashboard tiles.
-    - One highlighter colour, used only for the gap phrase and for selection.
+    - One accent colour (orange, close to the PR Science Trust #FF6000): an underline on the gap phrase, plus light tints for selection and hover.
   Fonts are self-hosted from site/fonts/.
   Every number is real (Phase 1 checks, 2026-12-05). The map area is a placeholder.
 -->
@@ -24,13 +24,13 @@
   @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
   @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
   @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
-  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#00E0C0; --mark-ink:#00806E;
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000; --mark-ink:#D24E00;
           --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { padding: 0 var(--gut); }
   a { color: inherit; text-decoration: none; }
-  ::selection { background: var(--mark); }
+  ::selection { background: color-mix(in srgb, var(--mark) 18%, transparent); color: inherit; }
   .wrap { max-width: 1240px; margin: 0 auto; }
 
   /* header: name on the left, five words on the right */
@@ -46,21 +46,21 @@
   .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
   h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.12; letter-spacing: -.022em; max-width: 13.5em; }
   h1 b { font-weight: 600; }
-  mark { color: inherit; background: color-mix(in srgb, var(--mark) 24%, transparent); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  /* alternative treatment for review: colour the words instead of highlighting them */
-  html[data-hl="text"] mark { background: none; color: var(--mark-ink); padding: 0; }
+  /* the gap phrase: a clean orange underline that skips descenders */
+  mark { color: inherit; background: none; text-decoration: underline; text-decoration-color: var(--mark);
+         text-decoration-thickness: .055em; text-underline-offset: .14em; text-decoration-skip-ink: auto; }
   .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
 
   /* search: the obvious next step */
   form { margin-top: 48px; max-width: 920px; display: flex; border: 2px solid var(--ink); background: #fff; }
-  form:focus-within { box-shadow: 0 0 0 4px var(--mark); }
+  form:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 30%, transparent); }
   input { flex: 1; min-width: 0; border: 0; outline: 0; font: 400 clamp(19px, 1.9vw, 24px)/1 var(--sans); padding: 26px; background: transparent; color: var(--ink); }
   input::placeholder { color: #8A8A8A; }
   button { border: 0; background: var(--ink); color: #fff; font: 500 clamp(17px, 1.6vw, 20px)/1 var(--sans); padding: 0 clamp(24px, 3vw, 44px); cursor: pointer; }
   button:hover { background: #2A2A2A; }
   .try { margin-top: 18px; font-size: 17px; color: var(--soft); max-width: 920px; line-height: 1.7; }
   .try a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }
-  .try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 25%, white); }
+  .try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 12%, white); }
 
   /* the numbers, as a sentence */
   .facts { margin-top: clamp(96px, 12vw, 180px); padding-top: 40px; border-top: 1px solid var(--ink);
@@ -76,7 +76,7 @@
   h2 span { color: var(--soft); font-weight: 300; }
   ol { list-style: none; margin-top: 28px; border-top: 1px solid var(--ink); }
   li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
-  li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 14%, white), transparent); }
+  li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 7%, white), transparent); }
   li strong { font-weight: 500; font-size: 18px; line-height: 1.3; }
   li .n { font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
   li p { grid-column: 1 / -1; font-size: 15px; color: var(--soft); line-height: 1.45; }
@@ -91,9 +91,6 @@
   footer p b { color: var(--ink); font-weight: 500; }
   footer nav { font-size: 15px; gap: 24px; }
 
-  /* review-only control, not part of the design */
-  .rev { position: fixed; right: 14px; bottom: 14px; display: flex; gap: 6px; padding: 8px; background: #fff; border: 1px solid var(--hair); }
-  .rev button { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0,0,0,.15); }
 </style>
 </head>
 <body><div class="wrap">
@@ -104,7 +101,7 @@
 </header>
 
 <section class="hero">
-  <h1>Todo lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>dónde aún no sabemos.</mark></h1>
+  <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>lo que aún falta por conocer.</mark></h1>
   <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
 
   <form onsubmit="return false">
@@ -122,7 +119,7 @@
 <section class="explore">
   <div class="map">Mapa</div>
   <div>
-    <h2>Arrecifes y especies acuáticas <span>en toda la isla</span></h2>
+    <h2>Algunas de las fuentes <span>que enlazamos</span></h2>
     <ol>
       <li><strong>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico</strong><span class="n">74,892</span>
           <p>DRNA y NOAA, publicado en OBIS. 535 taxones, de 1999 a 2020. Dominio público (CC0).</p></li>
@@ -141,18 +138,5 @@
 </footer>
 
 </div>
-<div class="rev" title="Solo para revisión">
-  <!-- each swatch sets the light colour (highlight) and a darker version that passes contrast as text -->
-  <button style="background:#00E0C0" onclick="setMark('#00E0C0','#00806E')" title="Bioluminiscente"></button>
-  <button style="background:#FF6000" onclick="setMark('#FF6000','#D24E00')" title="Naranja (cercano al Fideicomiso)"></button>
-  <button style="background:#C8F03C" onclick="setMark('#C8F03C','#5A7300')" title="Lima"></button>
-  <button style="background:#FFD23F" onclick="setMark('#FFD23F','#9A6B00')" title="Sol"></button>
-  <button style="width:auto;padding:0 8px;font:500 12px/22px var(--sans);background:#fff;color:#0B0B0B" onclick="toggleHl(this)">Resaltado</button>
-</div>
-<script>
-  const root = document.documentElement;
-  function setMark(light, dark) { root.style.setProperty('--mark', light); root.style.setProperty('--mark-ink', dark); }
-  function toggleHl(b) { const t = root.dataset.hl === 'text'; root.dataset.hl = t ? '' : 'text'; b.textContent = t ? 'Resaltado' : 'Texto en color'; }
-</script>
 </body>
 </html>
