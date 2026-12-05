@@ -36,8 +36,10 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `licence_source` | text | Where the licence was read: `search results` (step 02), or `home metadata (step 04)` for DataONE and Dataverse entries, whose search results carry none | `null` = no licence found |
 | `authors`, `published`, `temporal`, `keywords` | text / object | As given by the home repository (trimmed to 300 and 400 characters) | `null` = not given |
 | `permanence_tier` | integer | 1 = trusted repository with a DOI; 2 = stable platform URL, no DOI; 3 = web page or PDF only | never missing |
-| `link_status` | text | `sin verificar` until the link checker runs; then `activo`, `movido` or `sin acceso` | never missing |
-| `last_checked`, `wayback_url` | text | Set by the link checker and the Wayback snapshots (not built yet) | `null` = not yet |
+| `link_status` | text | From the newest link check (step 05): `activo`, `movido` (permanent redirect: the link needs updating), `sin acceso` (404/410, unknown DOI, domain gone, or GBIF dataset deleted), `no comprobable` (could not tell: blocked, bot check, server error; **not** dead), or `sin verificar` (not checked yet). A dead link never removes an entry | never missing |
+| `link_detail` | text | Why, in a few words (e.g. `HTTP 404 at the landing page`, `bot check page`) | `null` = plain success, or not checked |
+| `last_checked` | text | Time of that check (AST) | `null` = not checked yet |
+| `wayback_url` | text | Internet Archive snapshot (protection E, not built yet) | `null` = not yet |
 | `possible_duplicate_title` | boolean | Another entry has the same title: it may be the same dataset under a different id | never missing |
 | `override` | text | The human ruling applied, if any | `null` = rules only |
 | `rules_version`, `source_snapshot` | text | Which rules and which harvest produced the entry | never missing |
@@ -61,7 +63,9 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
    - **Overrides:** your rulings in `overrides.yaml` win over all the rules.
 3. **Licences:** `scripts/04_fetch_licences.py` reads the licence from the home metadata of
    DataONE and Dataverse entries that have none. Then rerun step 03 to put them in the catalog.
-4. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
+4. **Links:** `scripts/05_check_links.py` checks every entry's link and records the result in
+   `D:\basebiobori_data\link_checks\`. Then rerun step 03.
+5. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
    rulings into `overrides.yaml`.
 
 ## Caveats

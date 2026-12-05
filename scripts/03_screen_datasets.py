@@ -124,6 +124,8 @@ OUT_AUDIT = LOG_DIR / f"{RUN_LABEL}_audit_sample.csv"
 # Licences read from each home record's own metadata by step 04 (DataONE, Dataverse: their
 # search results carry none). Optional: absent on the first run; rerun 03 after 04.
 LICENCES = DERIVED_DIR / "licences.csv"
+# Link checks by step 05 (history, beside the raw data). The newest checks_<date>.csv is used.
+LINK_CHECKS_DIR = Path(r"D:\basebiobori_data\link_checks")
 
 # %% 1. Load every repository's hits into one common table
 # =============================================================================
@@ -515,6 +517,16 @@ if LICENCES.exists():
 else:
     print(f"{now()} 📜 no step 04 licence table yet ({LICENCES.name}); DataONE/Dataverse licences stay «no indicada»")
 
+# Step 05's newest link check, by entry_id. An entry not in it (new since that check) stays «sin verificar».
+links05 = {}
+_runs = sorted(LINK_CHECKS_DIR.glob("checks_*.csv")) if LINK_CHECKS_DIR.exists() else []
+if _runs:
+    _k = pd.read_csv(_runs[-1], dtype=str)
+    links05 = {r.entry_id: r for r in _k.itertuples(index=False)}
+    print(f"{now()} 🔗 link checks: {_runs[-1].name}, {len(links05):,} entries")
+else:
+    print(f"{now()} 🔗 no link checks yet; every entry stays «sin verificar»")
+
 entries = []
 for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     grp = grp.sort_values(["home_rank", "source_id"])
@@ -532,7 +544,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     entry_key = home.doi if has(home.doi) else \
         f"{home.repo}:{home.neon_key if has(home.neon_key) else home.edi_key if has(home.edi_key) else home.source_id}"
     entries.append({
-        "entry_id": "bbb-" + hashlib.sha1(entry_key.encode()).hexdigest()[:10],
+        "entry_id": (eid := "bbb-" + hashlib.sha1(entry_key.encode()).hexdigest()[:10]),
         "title": re.sub(r"\s+\b(LAJA|GUAN|GUIL|CUPE)\b.*$", "", home.title) if has(home.neon_key) else home.title,
         "doi": home.doi if has(home.doi) else None,
         "url": f"https://doi.org/{home.doi}" if has(home.doi) else home.url,
@@ -563,7 +575,11 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "keywords": home.keywords[:400] if has(home.keywords) else None,
         # Permanence (decision 2026-12-05, A–E): tier 1 = trusted repository + DOI; tier 2 = stable platform URL, no DOI.
         "permanence_tier": 1 if has(home.doi) else 2,
-        "link_status": "sin verificar", "last_checked": None, "wayback_url": None,
+        # Link check (protection C) from step 05. A dead link never removes an entry (protection D).
+        "link_status": links05[eid].link_status if eid in links05 else "sin verificar",
+        "link_detail": (links05[eid].detail if has(links05[eid].detail) else None) if eid in links05 else None,
+        "last_checked": links05[eid].checked if eid in links05 else None,
+        "wayback_url": None,
         "possible_duplicate_title": home.title_norm in dup_titles,
         "override": home.override if has(home.override) else None,
         "rules_version": RULES_VERSION,

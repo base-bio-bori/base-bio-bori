@@ -150,3 +150,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
   `home_id` and `licence_source`; the PANGAEA tag regex accepts attributes. Reran.
 - READMEs updated: project (step 4), `catalog/`, `D:\basebiobori_data\derived\`,
   `D:\basebiobori_data\raw\phase2_repositories\`.
+
+## 2026-12-05 17:39 AST — New step 05_check_links.py; new data folder link_checks/
+- New `scripts/05_check_links.py`, writing `D:\basebiobori_data\link_checks\checks_2026-12-05.csv`.
+- `scripts/03_screen_datasets.py`: reads the newest link check; `link_status`, `last_checked`
+  and the new `link_detail` come from it. Reran.
+- READMEs updated: project (step 5, data locations), `catalog/`, `D:\basebiobori_data\`.
