@@ -85,3 +85,11 @@ Append-only record of structural changes (created, archived, moved, renamed).
 
 - `logs/design/2026-12-05_concept_indice.html`: added a «y más…» link under the seven
   featured sources, to show they are a sample. It will lead to the full list of sources.
+
+## 2026-12-05 15:03 AST — Screening zones added to step 01
+
+- `scripts/01_prepare_boundaries.py`: new stage 5 writes
+  `D:\basebiobori_data\derived\boundaries\screening_zones.gpkg` (pr_zone, usvi_zone,
+  us_caribbean_eez). The map layers are unchanged.
+- New `D:\basebiobori_data\derived\README.md`. Updated `README.md` and
+  `D:\basebiobori_data\README.md`.

@@ -26,9 +26,10 @@ base-bio-bori/
 ## Where data and outputs live
 - Raw downloads: `D:\basebiobori_data\raw\` (outside the repo; see its README).
 - Small display layers for the site: `site/data/` (see its README).
+- Derived pipeline files (rebuildable, not served): `D:asebiobori_data\derived\` (see its README).
 
 ## Pipeline (run in order)
-1. `uv run scripts/01_prepare_boundaries.py` builds the municipio and coastline layers for the whole archipelago.
+1. `uv run scripts/01_prepare_boundaries.py` builds the municipio and coastline layers for the whole archipelago, and the Puerto Rico / USVI screening zones used in Phase 2.
 
 ## Key records
 - `logs/DECISIONS.md`: choices and the reasons for them.

@@ -284,3 +284,23 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - The boundary with the Dominican Republic is a unilateral US claim, not a treaty.
   - A Puerto Rico / USVI split would therefore be a line we draw, not an official one.
     How to handle this is put to the user.
+
+## 2026-12-05 15:03 AST — Puerto Rico vs USVI by distance to land (9 nmi); derived files location
+
+- **Method (user):** a dataset's extent is tested against Puerto Rico land + 9 nmi and
+  USVI land + 9 nmi. No line between the two is drawn, because NOAA has none.
+  - Reaches the Puerto Rico zone only: include.
+  - Reaches both zones: include, flagged «regional».
+  - Reaches the USVI zone only: exclude.
+  - Reaches neither, but inside the joint EEZ: borderline queue.
+  - Rejected: a median line, which would be our own invented boundary.
+- **Distance (user): 9 nmi** (3 marine leagues; 48 U.S.C. § 749, citation still to verify),
+  not 12 nmi. Result: the Puerto Rico zone is 22,097 km², the USVI zone 5,518 km², and they
+  overlap by 423 km² between Culebra and St. Thomas.
+- **EEZ outline:** NOAA's 11 EEZ lines merge into one open line. It was closed with a
+  straight segment across a 65 km gap east of St. Thomas, which does not affect any
+  Puerto Rico test.
+- **Derived files location (user):** `D:\basebiobori_data\derived\`, outside the repo,
+  with a README.
+- Built in `scripts/01_prepare_boundaries.py`, a boundaries step that already existed,
+  rather than a new script. All its checks passed.
