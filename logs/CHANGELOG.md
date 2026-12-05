@@ -110,3 +110,15 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/02_harvest_repositories.py`: added the GBIF and OBIS reference lists.
 - New derived files in `D:\basebiobori_data\derived\phase2\2026-12-05\`, and an updated
   derived README.
+
+## 2026-12-05 16:04 AST — Scope rule change and protected audit sample in step 03
+- `scripts/03_screen_datasets.py`: changed the GBIF scope rule (new value `unknown`). It no
+  longer overwrites `logs/phase2/<date>_audit_sample.csv` if one exists.
+- Reran step 03: `catalog/datasets.jsonl` and the screening report regenerated.
+- `logs/phase2/2026-12-05_audit_sample.csv`: added columns `n`, `claude_check`, `claude_note`.
+- `catalog/README.md`: documents scope `unknown`.
+
+## 2026-12-05 16:09 AST — Field `menor` added to the catalog
+- `scripts/03_screen_datasets.py`: new setting `MENOR_MAX_PR_RECORDS`, new entry field
+  `menor`, fossil terms, rules version `phase2-rules-2`. Reran step 03.
+- `catalog/README.md`: documents `menor`.

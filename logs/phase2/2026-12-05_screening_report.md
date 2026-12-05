@@ -1,11 +1,11 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-05 15:50:36 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-1`).
+Generated 2026-12-05 16:09:07 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-2`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result
 - **14,537 search hits → 10,409 distinct datasets** (duplicates joined on DOI, GBIF↔OBIS links, EDI package ids, NEON product codes).
-- **1,827 catalog entries** (biodiversity, reaching Puerto Rico): puerto_rico 1,100, global 514, regional 213.
+- **1,827 catalog entries** (biodiversity, reaching Puerto Rico): unknown 688, global 514, puerto_rico 409, regional 216.
 - **Phase 4 queue:** 3,553 environmental datasets reaching Puerto Rico.
 - **Borderline queue:** 363 datasets for human rulings (`logs/phase2/2026-12-05_borderline.csv` → `catalog/overrides.yaml`).
 - **Excluded:** 4,738 datasets.
@@ -34,6 +34,7 @@ Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 | licence «no indicada» (NA, not guessed) | 390 |
 | extent known (bbox) | 1,014 |
 | extent unknown | 813 |
+| «menor» (≤ 10 Puerto Rico records in GBIF) | 657 |
 | possible duplicate by title | 68 |
 
 ## Most common reasons
@@ -43,8 +44,8 @@ Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 - 2,527 × no extent; only the abstract names …
 - 1,452 × extent misses Puerto Rico and its waters
 - 1,002 × extent is offshore US Caribbean waters… beyond … nmi of any island
-- 832 × GBIF: ….… Puerto Rico records
 - 743 × extent reaches only the USVI zone
+- 688 × GBIF: ….… Puerto Rico records; no extent and no Puerto Rico place in the title… so the dataset's reach is unknown
 - 576 × no extent and no Puerto Rico place named
 - 489 × no extent; title/keywords name …
 - 462 × GBIF: ….… Puerto Rico records in a global dataset

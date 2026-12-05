@@ -18,12 +18,13 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `url` | text | `https://doi.org/<doi>` when there is a DOI, otherwise the home landing page | never missing |
 | `home_repository` | text | Where the dataset lives: `dryad`, `zenodo`, `pangaea`, `dataverse`, `dataone (<member node>)`, `gbif` or `obis` | never missing |
 | `access_routes` | list | Every place the same dataset was found (`repository`, `id`, `url`). Fallbacks if the home goes dark | never empty |
-| `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records) | never missing |
+| `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records), `unknown` (a GBIF dataset with Puerto Rico records but no extent and no Puerto Rico place in its title: usually a collection from many regions; its reach can't be told from the metadata) | never missing |
 | `extent` | object | Bounding box `{w, s, e, n}` in decimal degrees, WGS84 (EPSG:4326) | `null` = extent unknown |
 | `extent_status` | text | `bbox` or `unknown` | never missing |
 | `neon_sites` | list | NEON site codes in Puerto Rico (GUAN, LAJA, GUIL, CUPE) | `null` = not NEON |
 | `place_reason` / `topic_reason` | text | Why the rules included it (auditable) | never missing |
 | `pr_records_in_gbif` | integer | Records with country = PR in GBIF, from the GBIF facet count | `null` = not in GBIF |
+| `menor` | boolean | «Menor» tier: `true` when the dataset has 10 or fewer Puerto Rico records in GBIF (`MENOR_MAX_PR_RECORDS` in step 03). Still real data, kept in the catalog; the site may rank it lower | `null` = record count unknown (not in GBIF), never assumed small |
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
 | `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found yet, **not** "free to use" | never missing |

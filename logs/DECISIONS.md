@@ -371,3 +371,38 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   is the only place they appear alongside GBIF data.
 - **Known issue:** iNaturalist's GBIF dataset is scoped «regional», not «global»: its GBIF
   registry record has a small bounding box. To fix with an override or a rule.
+
+## 2026-12-05 16:04 AST — Audit sample reviewed; new scope «unknown» for GBIF datasets with no extent
+- **Audit (first pass by Claude, 60 records, seed 20261205):** no include, exclude or
+  Phase 4 decision was wrong. 14 of 40 included entries had the wrong scope; 3 need a
+  ruling from the project lead; 2 are unsure. Verdicts are in `claude_check` /
+  `claude_note` in `logs/phase2/2026-12-05_audit_sample.csv`. The human columns stay empty.
+- **Cause:** a GBIF dataset with no extent was labelled `puerto_rico` by default. Most are
+  museum and herbarium collections from around the world holding a few Puerto Rico
+  specimens (Kew, Tropicos, iBOL, university herbaria).
+- **Decision:** GBIF datasets with no extent get scope `unknown`, unless the title or
+  keywords name a Puerto Rico place (then `puerto_rico`, or `regional` if the USVI is also
+  named). GBIF datasets with an extent now use the USVI zone test, like the other repositories.
+  Rejected: inferring scope from the share of records in Puerto Rico. The harvest has
+  only the Puerto Rico count, not each dataset's total.
+- **Result:** still 1,827 entries. By scope: unknown 688, global 514, puerto_rico 409,
+  regional 216. All 14 flagged entries are fixed (13 `unknown`, 1 `regional`).
+- **Also:** step 03 no longer overwrites an existing audit sample, because it may hold a
+  person's review. The rerun had wiped the check columns; they were restored.
+- **Open, for the project lead:** a minimum Puerto Rico record count or a «menor» tier;
+  grouping split entries (supplementary files, per-species EcoTrends series); whether fossils
+  are in scope; #24 Queensland Museum Corals; #59 Fragmentation layer (Phase 4?).
+
+## 2026-12-05 16:09 AST — «Menor» tier for small datasets; fossils are in scope (rules phase2-rules-2)
+- **Decided by the project lead:** datasets with few Puerto Rico records get a «menor» tier
+  instead of being dropped. Fossils (paleontology) are in scope for biodiversity.
+- **Menor:** new field `menor` = `true` when the dataset has 10 or fewer Puerto Rico records
+  in GBIF (`MENOR_MAX_PR_RECORDS = 10`, my choice; the audit's low-value cases had 1–6).
+  `null` when the count is unknown (not in GBIF); never assumed small. Result: 657 of 1,827
+  entries are «menor».
+- **Fossils:** added fossil and paleontology stems (English and Spanish) to the biodiversity
+  terms. No decision changed: the 18 fossil datasets that reach Puerto Rico were already
+  included; the 2 excluded ones lie outside Puerto Rico. 2 more (nannofossil abundance) are
+  borderline on place.
+- Rules version bumped to `phase2-rules-2`; it also covers the 16:04 scope change.
+- Still open: grouping split entries; #24 Queensland Museum Corals; #59 Fragmentation layer.

@@ -37,11 +37,14 @@
 # %% ⚙️ Settings
 # =============================================================================
 RUN_LABEL = "2026-12-05"       # which harvest snapshot to screen
-RULES_VERSION = "phase2-rules-1"   # bump when a rule below changes; stored on every entry
+RULES_VERSION = "phase2-rules-2"   # bump when a rule below changes; stored on every entry
+                                   # rules-2: GBIF scope «unknown», fossils as biodiversity, «menor» tier
 SEED = 20261205                # audit sample: fixed seed so the same sample is drawn on rerun
 AUDIT_N_INCLUDED = 40          # audit sample sizes
 AUDIT_N_OTHER = 20
 GLOBAL_WIDTH_DEG = 60          # a bounding box wider than this is "global" in scope
+MENOR_MAX_PR_RECORDS = 10      # «menor» tier: a dataset with this many Puerto Rico records in GBIF or fewer.
+                               # Kept in the catalog (still real records), but the site can rank or hide them.
 OVERWRITE = True
 
 # Window of the US Caribbean (same as step 02): a box reaching outside it is "regional".
@@ -70,7 +73,7 @@ BIO_TERMS = ["species", "taxa", "taxon", "biodivers", "abundance", "occurrence",
              "dolphin", "whale", "microb", "bacteri", "fungi", "fungal", "lichen", "bryophyt", "moss", "herbari", "specimen",
              "genom", "genetic", "dna", "barcod", "phylogen", "trait", "morpholog", "biomass", "diversity", "invasive",
              "endangered", "threatened species", "ecolog", "larva", "pollinat", "herbivor", "predat", "parasit", "mosquito",
-             "litterfall", "leaf litter", "decomposition", "especie", "peces", "aves", "arrecife", "plantas", "insectos",
+             "litterfall", "leaf litter", "decomposition", "fossil", "paleontolog", "palaeontolog", "paleobio", "fósil", "especie", "peces", "aves", "arrecife", "plantas", "insectos",
              "anfibio", "reptiles", "murciélago", "hongos"]
 ENV_TERMS = ["hydrolog", "streamflow", "discharge", "runoff", "precipitation", "rainfall", "temperature", "climat",
              "meteorolog", "weather", "soil", "geolog", "geochem", "sediment", "groundwater", "aquifer", "water quality",
@@ -312,16 +315,25 @@ def matches(text: str, terms: list[str]) -> list[str]:
 
 
 def place(r) -> tuple[str, str, str]:
-    """→ (decision, scope, reason). decision: in | out | borderline. scope: puerto_rico | regional | global | ''."""
+    """→ (decision, scope, reason). decision: in | out | borderline. scope: puerto_rico | regional | global | unknown | ''."""
     head = f"{r.title} {r.keywords}"
     pr_head = matches(head, PR_TERMS + PR_PLACES)
     pr_body = matches(r.abstract, PR_TERMS + PR_PLACES)
     vi_any = matches(f"{head} {r.abstract}", USVI_TERMS)
     if r.repo == "gbif":   # selected by GBIF itself: it holds occurrence records with country = PR
-        if pd.notna(r.w) and (r.e - r.w) > GLOBAL_WIDTH_DEG:
-            return "in", "global", f"GBIF: {r.pr_records:,} Puerto Rico records in a global dataset"
-        box_out = pd.notna(r.w) and (r.w < WINDOW["w"] or r.e > WINDOW["e"] or r.s < WINDOW["s"] or r.n > WINDOW["n"])
-        return "in", "regional" if box_out else "puerto_rico", f"GBIF: {r.pr_records:,} Puerto Rico records"
+        why = f"GBIF: {r.pr_records:,} Puerto Rico records"
+        if pd.notna(r.w) and pd.notna(r.e) and pd.notna(r.s) and pd.notna(r.n):
+            if (max(r.w, r.e) - min(r.w, r.e)) > GLOBAL_WIDTH_DEG:
+                return "in", "global", why + " in a global dataset"
+            geom = shapely.box(min(r.w, r.e), min(r.s, r.n), max(r.w, r.e), max(r.s, r.n)) if (r.w != r.e or r.s != r.n) else shapely.Point(r.w, r.s)
+            box_out = min(r.w, r.e) < WINDOW["w"] or max(r.w, r.e) > WINDOW["e"] or min(r.s, r.n) < WINDOW["s"] or max(r.s, r.n) > WINDOW["n"]
+            return "in", "regional" if (box_out or geom.intersects(zones["usvi_zone"])) else "puerto_rico", why
+        # No extent. Most of these are museum and herbarium collections from around the world
+        # that hold a few Puerto Rico specimens (audit sample 2026-12-05: 14 of 40 included
+        # entries were mislabelled puerto_rico this way). Only the title/keywords can narrow it.
+        if pr_head:
+            return "in", "regional" if vi_any else "puerto_rico", why + f"; no extent; title/keywords name {pr_head[0]!r}"
+        return "in", "unknown", why + "; no extent and no Puerto Rico place in the title, so the dataset's reach is unknown"
     if pd.notna(r.w) and pd.notna(r.e) and pd.notna(r.s) and pd.notna(r.n):
         geom = shapely.box(min(r.w, r.e), min(r.s, r.n), max(r.w, r.e), max(r.s, r.n)) if (r.w != r.e or r.s != r.n) else shapely.Point(r.w, r.s)
         in_pr, in_vi, in_eez = geom.intersects(zones["pr_zone"]), geom.intersects(zones["usvi_zone"]), geom.intersects(zones["us_caribbean_eez"])
@@ -488,6 +500,8 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "place_reason": home.place_reason,
         "topic_reason": home.topic_reason,
         "pr_records_in_gbif": int(grp["pr_records"].dropna().max()) if grp["pr_records"].notna().any() else None,
+        # «menor» tier (decision 2026-12-05): few Puerto Rico records. null = count unknown (not in GBIF), never assumed.
+        "menor": bool(grp["pr_records"].max() <= MENOR_MAX_PR_RECORDS) if grp["pr_records"].notna().any() else None,
         "in_gbif": bool((grp["repo"] == "gbif").any()),
         "in_obis": bool((grp["repo"] == "obis").any()),
         "licence": licences[0] if len(licences) == 1 else (licences or None),
@@ -507,7 +521,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     })
 cat = pd.DataFrame(entries)
 print(f"{now()} 📗 {len(cat):,} catalog entries | scope: " + ", ".join(f"{k} {v:,}" for k, v in cat["scope"].value_counts().items())
-      + f" | licence no indicada {(cat['licence_status'] == 'no indicada').sum():,} | extent unknown {(cat['extent_status'] == 'unknown').sum():,}")
+      + f" | licence no indicada {(cat['licence_status'] == 'no indicada').sum():,} | extent unknown {(cat['extent_status'] == 'unknown').sum():,} | menor {(cat['menor'] == True).sum():,}")
 
 # %% 7. Write outputs atomically
 # =============================================================================
@@ -544,7 +558,12 @@ _oth = df[df["group_decision"].isin(["excluded", "phase4"])].drop_duplicates("gr
 aud_inc = _inc.sample(min(AUDIT_N_INCLUDED, len(_inc)), random_state=SEED)
 aud_oth = _oth.sample(min(AUDIT_N_OTHER, len(_oth)), random_state=SEED)
 audit = pd.concat([aud_inc, aud_oth])[["group_decision", "repo", "title", "place_reason", "topic_reason", "url"]].assign(reviewer_agrees="", note="")
-write_atomic(OUT_AUDIT, audit.to_csv(index=False))
+# Never overwrite a sample that exists: it may hold a person's review. Delete or archive it
+# to draw a fresh one (the fixed seed draws the same rows again if the rules haven't moved them).
+if OUT_AUDIT.exists():
+    print(f"{now()} 🔒 audit sample exists, kept as is (it may hold a review): {OUT_AUDIT.name}")
+else:
+    write_atomic(OUT_AUDIT, audit.to_csv(index=False))
 
 # %% 8. Report
 # =============================================================================
@@ -580,6 +599,7 @@ Snapshot: `D:\\basebiobori_data\\raw\\phase2_repositories\\{RUN_LABEL}\\`.
 | licence «no indicada» (NA, not guessed) | {(cat['licence_status'] == 'no indicada').sum():,} |
 | extent known (bbox) | {(cat['extent_status'] == 'bbox').sum():,} |
 | extent unknown | {(cat['extent_status'] == 'unknown').sum():,} |
+| «menor» (≤ {MENOR_MAX_PR_RECORDS} Puerto Rico records in GBIF) | {(cat['menor'] == True).sum():,} |
 | possible duplicate by title | {cat['possible_duplicate_title'].sum():,} |
 
 ## Most common reasons
