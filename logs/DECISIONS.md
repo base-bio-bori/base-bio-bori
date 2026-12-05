@@ -585,3 +585,14 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   with the island-wide layers, not on the record grid; the homepage says «Próximamente».
 - **CSV:** the existing download was renamed «Descargar lista (CSV)», moved next to the result count,
   and now has the group and the records in the place.
+
+## 2026-12-05 19:07 AST — Explorar map shows what was searched for, not record counts
+- **Asked by the project lead:** no orange counts on Explorar; show the municipios as in the
+  original map, and the searched-for data. The count grid stays on the homepage only.
+- **Now:** with no filter, the plain municipio map. With a text or chip filter, the map marks
+  the ≈ 2 km cells where the matching GBIF datasets have records (presence, one colour) and a
+  dot for each matching site study. A hint under the map says how to pick several municipios
+  (hold Mayús / Shift).
+- **Known limit:** a dataset's cells show all its records, not only the group searched for (a
+  museum collection tagged «anfibios» also marks where its birds were collected). Searching by
+  species fixes this; see the proposal that follows this entry.
