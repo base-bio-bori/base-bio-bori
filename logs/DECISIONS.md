@@ -245,3 +245,23 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   a light Caribbean turquoise: #4FCFBF at 22 % opacity, with labels in #2A8F84.
 - **Code:** the selection logic was rewritten around a single `mode`
   (all / muni / area / point), replacing three overlapping flags.
+
+## 2026-12-05 14:50 AST — Phase 2 scope (repositories)
+
+- Plan and live API counts are in `logs/2026-12-05_phase2_plan.md`.
+- **Geography:** Puerto Rico plus regional datasets that include Puerto Rico, flagged
+  «regional». Rejected «Puerto Rico only», because it would drop the Caribbean-wide
+  surveys that hold Puerto Rico data.
+- **Boundary for extent tests:** NOAA maritime limits (public domain), not Marine
+  Regions (CC BY). The coordinate window used for probing wrongly includes the US Virgin
+  Islands. The download is pending approval.
+- **First pass, the core five:** DataONE (3,214 hits; it federates LTER, EDI, Dryad,
+  USGS, NCEI, BCO-DMO and others), Harvard Dataverse (2,404), Zenodo (528), Dryad direct
+  (150) and PANGAEA (53). figshare, OSF and Mendeley come later.
+- Not usable directly:
+  - EDI's anonymous search returns HTTP 403; its records arrive through DataONE instead.
+  - ScienceBase answers with a bot check, which we will not get around; USGS records
+    arrive through DataONE.
+- **Topics:** biodiversity only. Environmental datasets go to a Phase 4 queue; social
+  science and similar topics are excluded.
+- **Sources going dark:** six options (A–F) are written up for the user's decision.
