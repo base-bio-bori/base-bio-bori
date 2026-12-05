@@ -406,3 +406,29 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   borderline on place.
 - Rules version bumped to `phase2-rules-2`; it also covers the 16:04 scope change.
 - Still open: grouping split entries; #24 Queensland Museum Corals; #59 Fragmentation layer.
+
+## 2026-12-05 16:19 AST — GBIF datasets found by coordinates; split entries grouped as series (rules phase2-rules-3)
+- **Asked by the project lead:** make sure every GBIF dataset with coordinates in Puerto Rico
+  is included, and group split entries.
+- **Coordinates:** the GBIF list was built only from `country = PR`. A second GBIF query now
+  asks which datasets have occurrence coordinates inside the Puerto Rico zone (land + 9 nmi),
+  whatever their country code. It uses a polygon grown and then simplified by 1 km, so it
+  contains the whole zone (`pr_zone_gbif.wkt`, from step 01).
+  - Found 754 datasets. 746 were already in the country list; 8 were not, led by USVI-TCRMP
+    (14,656 records in the zone, in the PR–USVI overlap) and LACM Echinoderms (75).
+  - Result: all 754 are in the catalog. Records in the zone, by country code: PR 3,948,951;
+    VI 18,849; others a few hundred.
+  - New field `pr_georeferenced_records_in_gbif`. `menor` now uses the larger of the two
+    counts.
+  - Not done: the 548 datasets in the country list with no coordinates in the zone stay
+    included, because country = PR is enough evidence.
+- **Series:** pieces of one work share a `series_id` and stay separate entries, because each
+  has its own DOI or package and its own content (not duplicates; never merged).
+  - Paper parts («Supplementary material N from:», «TABLE N in», «APPENDIX N in»).
+  - EcoTrends per-species series, grouped by site + study + units + timescale.
+  - Result: 8 series covering 110 entries (all 95 EcoTrends series in 4 groups, plus 15
+    paper parts in 4 papers).
+  - Rejected: grouping by Zenodo related identifiers; the title patterns cover every case
+    the audit found.
+- **Totals:** 1,833 entries (was 1,827). By scope: unknown 693, global 515, puerto_rico 409,
+  regional 216. 659 «menor».
