@@ -158,6 +158,16 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .fmt { font-size: 13px !important; color: #8A8A8A !important; }
 .err { font-size: 14px !important; color: #B23A00 !important; } .err:empty { display: none; }
 
+/* species suggestions under the search box */
+.sugg { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-top: -6px; }
+.sugg p { font-size: 14px; color: var(--soft); margin-right: 4px; }
+.sugg p.fine { flex-basis: 100%; font-size: 12.5px; color: #8A8A8A; }
+.sp { all: unset; cursor: pointer; border: 1px solid var(--ink); padding: 7px 12px; font-size: 15px; display: inline-flex; gap: 6px; align-items: baseline; }
+.sp:hover { background: color-mix(in srgb, var(--mark) 12%, white); }
+.sp i { font-style: italic; font-weight: 500; }
+.sp small { color: var(--soft); font-size: 12.5px; }
+.sp:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
 /* results: summary, CSV button, four groups */
 .sum { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 24px; flex-wrap: wrap; }
 .sum h2 { font-size: clamp(24px, 2.2vw, 32px); }

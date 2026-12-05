@@ -88,5 +88,5 @@ const BBB = (() => {
   const legendHTML = '<b>Registros en GBIF por celda de ≈ 2 km</b>'
     + ['1–10', '11–100', '101–1,000', '1,001–10,000', 'más de 10,000'].map((t, i) => `<i class="cell c${i + 1}"></i>${t}`).join(' ');
 
-  return { ROOT, K, EXT, W, H, px, el, fmt, load, inRings, drawBase, drawGrid, legendHTML };
+  return { ROOT, K, EXT, W, H, px, el, fmt, load, getJSON, inRings, drawBase, drawGrid, legendHTML };
 })();

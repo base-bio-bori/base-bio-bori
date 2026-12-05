@@ -21,9 +21,10 @@
 <section class="ex-top">
   <h1>Explorar</h1>
   <form class="search" id="search" role="search">
-    <input id="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
+    <input id="q" type="search" placeholder="Busca una especie, un municipio o un tema (coquí, Isabela, manglares…)" aria-label="Buscar en el catálogo" autocomplete="off">
     <button type="submit">Buscar</button>
   </form>
+  <div class="sugg" id="sugg" hidden aria-live="polite"></div>
   <div class="filters">
     <span>Grupo</span><div class="chips" id="chips-taxa"></div>
     <span>Tema</span><div class="chips" id="chips-flags"></div>

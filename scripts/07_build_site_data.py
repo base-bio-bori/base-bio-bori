@@ -84,7 +84,7 @@ def coverage(box) -> str:
     return "sitio" if width < SITE_MAX_WIDTH_DEG else "isla" if width <= ISLAND_MAX_WIDTH_DEG else "amplio"
 
 
-FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "taxa", "types", "flags",
+FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "gbif_keys", "taxa", "types", "flags",
           "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link"]
 entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
 rows, gbif_to_row = [], {}
@@ -98,6 +98,7 @@ for e in entries:
         gbif_to_row.setdefault(k, len(rows))
     rows.append([
         e["entry_id"], e["title"], e["url"], e["home_repository"], e["scope"], box, coverage(box), bool(keys),
+        keys,   # GBIF dataset keys: the species search (GBIF API) answers with these
         e.get("taxon_groups") or [], e.get("data_types") or [], e.get("flags") or [],
         # published: the year for the suggested citation (not the coverage years, which say when the data were collected)
         years(e), (int(m.group(0)) if (m := re.match(r"\d{4}", str(e.get("published") or ""))) else None),

@@ -34,19 +34,20 @@ const hemi = (v, pos, neg, d = 4) => `${Math.abs(v).toFixed(d)}° ${v >= 0 ? pos
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const svg = $('map'), tip = $('tip');
-let CAT = null, GRID = null, G = null, munis = [];
+let CAT = null, GRID = null, G = null, munis = [], SYN = [], STOP = new Set();
 let inGrid = new Set();        // catalog rows with any record in the grid
 let mode = 'all';              // 'all' | 'muni' | 'area' | 'point'
 const selected = new Map();    // geoid → {name, path, line, muni}
 let area = null, point = null, unit = 'mi', dragged = false;
-const filt = { q: [], taxa: new Set(), flags: new Set(), types: new Set() };
+const filt = { q: [], taxa: new Set(), flags: new Set(), types: new Set(), sp: null };   // sp: the species chosen (see «Species search»)
 const shown = { reg: PAGE, est: PAGE, isla: PAGE, sin: PAGE };
 const muniCells = new Map();   // geoid → Set of grid cell indexes (computed when first selected)
 let placeN = null;             // Map row → records in the selected cells (null = no place picked)
 let last = null;               // the groups as last rendered, for the CSV
 
 $('legend').innerHTML = '<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio';
-BBB.load().then(([munisFC, coast, cat, grid]) => {
+Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, coast, cat, grid], syn]) => {
+  SYN = syn.groups; STOP = new Set(syn.stop);
   ({ g: G, munis } = BBB.drawBase(svg, munisFC, coast));
   for (const m of munis) {
     m.path.setAttribute('tabindex', 0);
@@ -84,7 +85,8 @@ function loadCatalog(cat) {
     e.row = i;
     if (e.box) { const [w, s, ea, n] = e.box; e.bbox = { w, s, e: ea, n }; }
     // Accent-insensitive haystack: title, keywords, authors, series, repository and the tags themselves.
-    e.hay = norm([e.title, e.keywords, e.authors, e.series, repoName(e.repo), ...e.taxa, ...e.types, ...e.flags].join(' '));
+    // Words only, padded with spaces, so a term can be matched at the start of a word (« ave» never hits «wave»).
+    e.hay = ' ' + norm([e.title, e.keywords, e.authors, e.series, repoName(e.repo), ...e.taxa, ...e.types, ...e.flags].join(' ')).replace(/[^a-z0-9]+/g, ' ') + ' ';
     return e;
   });
   CAT = { built: cat.built, rules: cat.rules_version, entries };
@@ -160,10 +162,11 @@ function groupOf(e) {
 
 // ── Filters (text and chips) ──────────────────────────────────────────────────
 // Within a chip group ANY chosen value counts (aves OR peces); across groups ALL must hold
-// (aves AND registros). Text: every word must appear somewhere in the haystack.
+// (aves AND registros). Text: every word typed must be found, through its term group (see parseQuery).
 const anyOf = (set, tags) => set.size === 0 || tags.some(t => set.has(t));
 function matchesExcept(e, skip) {
-  return (skip === 'q' || filt.q.every(w => e.hay.includes(w)))
+  return (skip === 'q' || filt.q.every(alts => alts.some(t => hit(e.hay, t))))
+      && (!filt.sp || spMatch(e))
       && (skip === 'taxa' || anyOf(filt.taxa, e.taxa))
       && (skip === 'flags' || anyOf(filt.flags, e.flags))
       && (skip === 'types' || anyOf(filt.types, e.types));
@@ -183,7 +186,7 @@ function render() {
   const groups = { reg: [], est: [], isla: [], sin: [] };
   for (const e of CAT.entries) { const w = where[e.row]; if (w && matchesExcept(e, null)) groups[w].push(e); }
   drawResults(groups);
-  const recs = e => placeN ? placeN.get(e.row) : e.pr_records;
+  const recs = e => filt.sp ? spCount(e) : placeN ? placeN.get(e.row) : e.pr_records;
   groups.reg.sort((a, b) => (recs(b) ?? -1) - (recs(a) ?? -1) || a.title.localeCompare(b.title, 'es'));
   const newest = (a, b) => (b.years[1] ?? -1) - (a.years[1] ?? -1) || a.title.localeCompare(b.title, 'es');
   groups.est.sort(newest); groups.isla.sort(newest);
@@ -219,7 +222,7 @@ function render() {
 //   · GBIF datasets: the ≈ 2 km cells where any of them has records (presence only, one colour)
 //   · site studies: a dot at the centre of each study's extent
 // Island-wide and unplaced datasets have no spot to mark; the list says so.
-const filtering = () => filt.q.length > 0 || filt.taxa.size > 0 || filt.flags.size > 0 || filt.types.size > 0;
+const filtering = () => !!filt.sp || filt.q.length > 0 || filt.taxa.size > 0 || filt.flags.size > 0 || filt.types.size > 0;
 function drawResults(groups) {
   G.grid.replaceChildren();
   const on = filtering();
@@ -251,7 +254,8 @@ function row(e, k) {
   const t = document.createElement('strong'); t.textContent = e.title; a.appendChild(t); li.appendChild(a);
   const n = document.createElement('span'); n.className = 'n';
   const yrs = e.years[0] == null ? '' : e.years[0] === e.years[1] ? String(e.years[0]) : `${e.years[0]}–${e.years[1]}`;
-  if (k === 'reg' && placeN) n.innerHTML = `${fmt(placeN.get(e.row))}<small>registros aquí</small>`;
+  if (k === 'reg' && filt.sp && spCount(e) != null) n.innerHTML = `${fmt(spCount(e))}<small>de ${filt.sp.short} en PR</small>`;
+  else if (k === 'reg' && placeN) n.innerHTML = `${fmt(placeN.get(e.row))}<small>registros aquí</small>`;
   else if (e.gbif && e.pr_records != null) n.innerHTML = `${fmt(e.pr_records)}<small>registros en PR</small>`;
   else n.innerHTML = yrs ? `${yrs}<small>años</small>` : '—<small>sin años</small>';   // missing stays missing, never 0
   li.appendChild(n);
@@ -276,6 +280,7 @@ const gHitClear = () => G && G.hit.replaceChildren();
 function renderActive() {
   const box = $('active'); box.innerHTML = '';
   const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text + ' ×'; b.setAttribute('aria-label', 'Quitar ' + text); b.onclick = fn; box.appendChild(b); };
+  if (filt.sp) add(`Especie: ${filt.sp.label}`, () => { filt.sp = null; resetPages(); render(); });
   if (filt.q.length) add(`«${$('q').value.trim()}»`, () => { $('q').value = ''; filt.q = []; resetPages(); render(); });
   for (const key of ['taxa', 'flags', 'types']) for (const v of filt[key]) add(key === 'flags' ? FLAG_LABEL[v] : v, () => { filt[key].delete(v); resetPages(); render(); });
 }
@@ -314,6 +319,7 @@ function renderPlace() {
       box = `${hemi(point.lat, 'N', 'S')} · ${hemi(point.lon, 'E', 'O')}` + (point.notes.length ? `<br><span class="note">${point.notes.join(' ')}</span>` : '');
     }
   }
+  if (placeFromText && placeActive() && (mode === 'muni' || mode === 'area')) desc = `Elegido por tu búsqueda («${placeFromText}»). ` + desc;
   $('ptitle').textContent = title; $('pdesc').textContent = desc;
   $('bbox').hidden = !box; $('bbox').innerHTML = box;
 }
@@ -322,8 +328,9 @@ function renderPlace() {
 function clearSel() { for (const s of selected.values()) { s.path.classList.remove('sel'); s.line.remove(); } selected.clear(); }
 function addMuni(m) { if (!selected.has(m.geoid)) { m.path.classList.add('sel'); selected.set(m.geoid, { name: m.name, path: m.path, muni: m, line: el('path', { d: m.d, class: 'selline' }, G.sel) }); } }
 function clearShapes() { G.drag.replaceChildren(); area = null; point = null; }
-function setMode(m) { if (m !== mode) { clearSel(); clearShapes(); $('coorderr').textContent = ''; } mode = m; resetPages(); render(); }
+function setMode(m) { placeFromText = ''; if (m !== mode) { clearSel(); clearShapes(); $('coorderr').textContent = ''; } mode = m; resetPages(); render(); }
 function toggle(geoid, multi) {
+  placeFromText = '';
   if (mode !== 'muni') { clearShapes(); mode = 'muni'; }
   if (!multi) for (const [g, s] of selected) if (g !== geoid) { s.path.classList.remove('sel'); s.line.remove(); selected.delete(g); }
   if (selected.has(geoid)) { const s = selected.get(geoid); s.path.classList.remove('sel'); s.line.remove(); selected.delete(geoid); }
@@ -449,7 +456,166 @@ svg.addEventListener('click', e => {   // in «Coordenadas» mode a click on the
 });
 
 // ── Text search ───────────────────────────────────────────────────────────────
-function setQuery(text) { $('q').value = text; filt.q = norm(text).split(/\s+/).filter(Boolean); resetPages(); render(); }
+// Bilingual search. Catalog metadata is mostly English, so each word typed is expanded through the term
+// groups in data/sinonimos.json: «pájaro» also looks for bird*, ave, aves, avian…; «bird» also for pájaro*.
+// A word in no group is matched as a word start (coqui → Coqui, coquis). Plurals: «pájaros» → «pajaro».
+// Each word becomes a list of alternatives; every word must find one of its alternatives.
+const hit = (hay, t) => t.endsWith('*') ? hay.includes(' ' + t.slice(0, -1)) : hay.includes(' ' + t + ' ');
+function parseQuery(text) {
+  let s = ' ' + norm(text).replace(/[^a-z0-9*\s]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const out = [];
+  for (const g of SYN) for (const t of g) if (t.includes(' ')) {            // phrases first: «agua dulce», «en peligro»
+    const ph = t.replace(/\*$/, '');
+    if (s.includes(' ' + ph)) { out.push(g); s = s.replace(ph, ' '); }
+  }
+  for (const w of s.split(' ').filter(w => w && !STOP.has(w))) {
+    const forms = [w, w.replace(/es$/, ''), w.replace(/s$/, '')];
+    const g = SYN.find(g => g.some(t => t.endsWith('*') ? forms.some(f => f.startsWith(t.slice(0, -1))) : forms.includes(t)));
+    out.push(g || [w + '*']);
+  }
+  return out;
+}
+function setQuery(text) {
+  $('q').value = text;
+  const { rest, places } = findPlaces(text);
+  applyPlaces(places);
+  filt.q = parseQuery(rest);
+  resetPages(); render();
+  // As typed when possible (GBIF ranks «coquí» and «coqui» differently). A query that is only a place name is
+  // still offered as a species too: «manatí» is a municipio and the manatee.
+  suggestSpecies(places.length && rest ? rest : text);
+}
+
+// ── Place names in the search box ─────────────────────────────────────────────
+// A municipio name typed in the box («isabela», «cabo rojo») selects it on the map instead of being
+// searched as text, and the place panel says so. Mona, Desecheo and Caja de Muertos (islands inside
+// Mayagüez and Ponce) select a box around the island. Applied once per new set of names, so editing the
+// rest of the query never undoes a selection made on the map.
+const ISLANDS = { 'isla de mona': 'Mona', 'mona': 'Mona', 'desecheo': 'Desecheo', 'isla desecheo': 'Desecheo', 'caja de muertos': 'Caja de Muertos' };
+let lastPlaces = '', placeFromText = '';
+function findPlaces(text) {
+  let s = ' ' + norm(text).replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const places = [];
+  const names = [...munis.map(m => [norm(m.name), m]), ...Object.entries(ISLANDS)].sort((a, b) => b[0].length - a[0].length);
+  for (const [nm, target] of names) if (s.includes(' ' + nm + ' ')) { if (!places.includes(target)) places.push(target); s = s.replace(' ' + nm + ' ', ' '); }
+  return { rest: s.trim(), places };
+}
+function islandBox(name) {   // the island's own polygon part, from the municipio geometry (as for the map labels)
+  const test = { 'Mona': ['Mayagüez', p => p.cx < -67.7], 'Desecheo': ['Mayagüez', p => p.cx > -67.6 && p.cx < -67.4], 'Caja de Muertos': ['Ponce', p => p.cy < 17.93] }[name];
+  const m = munis.find(m => m.name === test[0]);
+  for (const poly of m.polys) {
+    const xs = poly[0].map(c => c[0]), ys = poly[0].map(c => c[1]);
+    const b = { w: Math.min(...xs), e: Math.max(...xs), s: Math.min(...ys), n: Math.max(...ys) };
+    if (test[1]({ cx: (b.w + b.e) / 2, cy: (b.s + b.n) / 2 })) { const pad = 0.01; return { w: b.w - pad, e: b.e + pad, s: b.s - pad, n: b.n + pad }; }
+  }
+}
+function applyPlaces(places) {
+  const key = places.map(p => typeof p === 'string' ? p : p.geoid).join('|');
+  if (key === lastPlaces) return;
+  lastPlaces = key;
+  if (!places.length) return;
+  clearSel(); clearShapes();
+  const islands = places.filter(p => typeof p === 'string'), ms = places.filter(p => typeof p !== 'string');
+  if (ms.length) { mode = 'muni'; ms.forEach(addMuni); }
+  else {
+    const bs = islands.map(islandBox);
+    area = { w: Math.min(...bs.map(b => b.w)), e: Math.max(...bs.map(b => b.e)), s: Math.min(...bs.map(b => b.s)), n: Math.max(...bs.map(b => b.n)) };
+    mode = 'area';
+    const [ax, ay] = px(area.w, area.n), [bx, by] = px(area.e, area.s);
+    el('rect', { x: ax, y: ay, width: bx - ax, height: by - ay, class: 'dragbox' }, G.drag);
+  }
+  placeFromText = places.map(p => typeof p === 'string' ? p : p.name).join(', ');
+}
+
+// ── Species search (GBIF, live) ───────────────────────────────────────────────
+// Dataset metadata rarely names the species inside, so a name typed is also looked up in GBIF:
+//   1. GBIF backbone: scientific names (species/suggest) and common names (species/search, vernacular)
+//   2. kept only if GBIF has records of it in Puerto Rico (country = PR), most records first
+//   3. choosing one asks which GBIF datasets hold it in Puerto Rico (facet datasetKey) and filters the
+//      list to those catalog entries, plus any entry whose own text names it.
+// Common names are shown in Spanish, then English. Sent to GBIF: the words typed (not the place).
+// Nothing is stored. If GBIF can't be reached, the text search still works and the page says so.
+const API = 'https://api.gbif.org/v1', BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
+const RANKS = ['SPECIES', 'SUBSPECIES', 'GENUS', 'FAMILY', 'ORDER', 'CLASS'];
+const RANK_LABEL = { SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' };
+const cache = new Map();
+const gbif = path => {
+  if (!cache.has(path)) cache.set(path, fetch(API + path)
+    .then(r => { if (!r.ok) throw new Error('GBIF HTTP ' + r.status); return r.json(); })
+    .catch(err => { cache.delete(path); throw err; }));
+  return cache.get(path);
+};
+const pick = (names, lang) => [...new Set(names.filter(v => v.language === lang).map(v => v.vernacularName.trim()))];
+let suggestSeq = 0;
+async function suggestSpecies(text) {
+  const box = $('sugg'), seq = ++suggestSeq;
+  const q = text.trim();
+  if (filt.sp || q.length < 3) { box.hidden = true; return; }
+  await new Promise(r => setTimeout(r, 350));                     // wait for the typing to settle
+  if (seq !== suggestSeq) return;
+  try {
+    const enc = encodeURIComponent(q);
+    const [sci, ver] = await Promise.all([
+      gbif(`/species/suggest?q=${enc}&datasetKey=${BACKBONE}&limit=10`),
+      gbif(`/species/search?q=${enc}&qField=VERNACULAR&datasetKey=${BACKBONE}&limit=20`).then(d => d.results),
+    ]);
+    // Up to 7 from each list, alternating, so neither scientific nor common names crowd the other out.
+    const cands = new Map();                                        // accepted key → candidate
+    const take = (list, max) => { let n = 0; for (const r of list) {
+      if (n >= max) break;
+      if (!RANKS.includes(r.rank)) continue;
+      const key = r.acceptedKey || r.key;                           // synonyms point to the accepted name
+      if (!cands.has(key)) { cands.set(key, { key, rank: r.rank, name: r.acceptedKey ? null : r.canonicalName }); n++; }
+    } };
+    take(ver, 7); take(sci, 7);
+    const list = await Promise.all([...cands.values()].map(async c => {
+      const [occ, sp, vn] = await Promise.all([
+        gbif(`/occurrence/search?taxonKey=${c.key}&country=PR&limit=0`),
+        c.name ? null : gbif(`/species/${c.key}`),
+        gbif(`/species/${c.key}/vernacularNames?limit=200`),
+      ]);
+      return { ...c, name: c.name || sp.canonicalName, rank: sp ? sp.rank : c.rank, n: occ.count, es: pick(vn.results, 'spa'), en: pick(vn.results, 'eng') };
+    }));
+    if (seq !== suggestSeq) return;
+    const found = list.filter(c => c.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+    box.innerHTML = '';
+    if (!found.length) { box.hidden = true; return; }
+    const h = document.createElement('p'); h.textContent = 'En Puerto Rico, según GBIF:'; box.appendChild(h);
+    for (const c of found) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sp';
+      b.innerHTML = '<i></i><span></span><small></small>';
+      b.children[0].textContent = c.name;
+      b.children[1].textContent = [c.es[0], c.en[0]].filter(Boolean).join(' · ');
+      b.children[2].textContent = `${RANK_LABEL[c.rank] || c.rank.toLowerCase()} · ${fmt(c.n)} registros`;
+      b.onclick = () => chooseSpecies(c);
+      box.appendChild(b);
+    }
+    const note = document.createElement('p'); note.className = 'fine';
+    note.textContent = 'Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen.';
+    box.appendChild(note);
+    box.hidden = false;
+  } catch (err) {
+    if (seq !== suggestSeq) return;
+    box.innerHTML = '<p class="fine">No pudimos consultar GBIF ahora para buscar especies; la búsqueda por texto sigue funcionando.</p>';
+    box.hidden = false; console.error(err);
+  }
+}
+async function chooseSpecies(c) {
+  try {
+    const d = await gbif(`/occurrence/search?taxonKey=${c.key}&country=PR&limit=0&facet=datasetKey&facetLimit=2000`);
+    const ds = new Map(((d.facets[0] || {}).counts || []).map(x => [x.name, x.count]));
+    // Entries whose own text names it count too (datasets outside GBIF): the scientific name and the common names.
+    const phrases = [c.name, ...c.es, ...c.en].map(t => ' ' + norm(t).replace(/[^a-z0-9]+/g, ' ').trim() + ' ').filter(t => t.trim().length > 3);
+    const short = c.name.includes(' ') ? c.name.replace(/^(\S)\S+ /, '$1. ') : c.name;
+    filt.sp = { key: c.key, name: c.name, short, label: c.name + (c.es[0] || c.en[0] ? ` (${c.es[0] || c.en[0]})` : ''), n: c.n, ds, phrases };
+    filt.q = []; $('q').value = ''; $('sugg').hidden = true; lastPlaces = '';
+    resetPages(); render();
+  } catch (err) {
+    $('sugg').innerHTML = '<p class="fine">No pudimos consultar GBIF ahora. Prueba de nuevo en un momento.</p>'; $('sugg').hidden = false; console.error(err);
+  }
+}
+const spCount = e => { for (const k of e.gbif_keys) if (filt.sp.ds.has(k)) return filt.sp.ds.get(k); return null; };
+const spMatch = e => spCount(e) != null || filt.sp.phrases.some(t => e.hay.includes(t));
 $('search').addEventListener('submit', e => { e.preventDefault(); setQuery($('q').value); });
 let qTimer = null;
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => setQuery($('q').value), 200); });
@@ -460,16 +626,23 @@ function writeState() {
   const p = new URLSearchParams();
   if ($('q').value.trim()) p.set('q', $('q').value.trim());
   for (const k of ['taxa', 'flags', 'types']) if (filt[k].size) p.set(k, [...filt[k]].join(','));
+  if (filt.sp) p.set('sp', filt.sp.key);
   const h = p.toString();
   history.replaceState(null, '', location.pathname + (h ? '#' + h : ''));
 }
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1)), qs = new URLSearchParams(location.search);
   const q = p.get('q') || qs.get('q');
-  if (q) { $('q').value = q; filt.q = norm(q).split(/\s+/).filter(Boolean); }
+  if (q) { $('q').value = q; const { rest, places } = findPlaces(q); applyPlaces(places); filt.q = parseQuery(rest); }
+  if (p.get('sp')) {   // a shared link with a species: look it up again in GBIF
+    const key = p.get('sp');
+    Promise.all([gbif(`/species/${key}`), gbif(`/species/${key}/vernacularNames?limit=200`), gbif(`/occurrence/search?taxonKey=${key}&country=PR&limit=0`)])
+      .then(([sp, vn, occ]) => chooseSpecies({ key: Number(key), name: sp.canonicalName, rank: sp.rank, n: occ.count, es: pick(vn.results, 'spa'), en: pick(vn.results, 'eng') }))
+      .catch(err => console.error(err));
+  }
   for (const k of ['taxa', 'flags', 'types']) for (const v of (p.get(k) || '').split(',').filter(Boolean)) filt[k].add(v);
 }
-addEventListener('hashchange', () => { for (const k of ['taxa', 'flags', 'types']) filt[k].clear(); filt.q = []; $('q').value = ''; readState(); resetPages(); render(); });
+addEventListener('hashchange', () => { for (const k of ['taxa', 'flags', 'types']) filt[k].clear(); filt.q = []; filt.sp = null; $('q').value = ''; readState(); resetPages(); render(); });
 
 // ── CSV: the list, with links, licences and suggested citations ───────────────
 // One row per dataset, all four groups. Nothing is fetched: the user follows each link to the
@@ -481,7 +654,7 @@ function citation(e) {
 }
 $('download').onclick = () => {
   const head = ['grupo', 'entry_id', 'titulo', 'enlace', 'repositorio', 'licencia', 'estado_del_enlace', 'autores', 'anio_publicacion',
-                'anios_cubiertos', 'registros_en_el_lugar_gbif', 'registros_pr_gbif', 'grupos_taxonomicos', 'tipos', 'temas', 'serie', 'cita_sugerida'];
+                'anios_cubiertos', 'registros_en_el_lugar_gbif', 'registros_de_la_especie_pr_gbif', 'registros_pr_gbif', 'grupos_taxonomicos', 'tipos', 'temas', 'serie', 'cita_sugerida'];
   const lines = [head.join(',')];
   let n = 0;
   for (const [k, list] of Object.entries(last)) for (const e of list) {
@@ -490,11 +663,12 @@ $('download').onclick = () => {
       GROUPS[k], e.id, e.title, e.url, repoName(e.repo), e.licence, e.link, e.authors, e.published,
       e.years[0] == null ? '' : `${e.years[0]}-${e.years[1]}`,
       placeN && k === 'reg' ? placeN.get(e.row) : '',   // empty = no place picked, or not placed by GBIF records; never 0
+      filt.sp ? spCount(e) : '',                         // empty = no species chosen, or the entry names it but GBIF has no count
       e.pr_records,                                      // empty = not in GBIF, never 0
       e.taxa.join('; '), e.types.join('; '), e.flags.join('; '), e.series, citation(e),
     ].map(csvCell).join(','));
   }
-  const q = $('q').value.trim(), chosen = ['taxa', 'flags', 'types'].flatMap(k => [...filt[k]]);
+  const q = $('q').value.trim(), chosen = [...(filt.sp ? ['especie ' + filt.sp.name + ' (GBIF taxonKey ' + filt.sp.key + ')'] : []), ...['taxa', 'flags', 'types'].flatMap(k => [...filt[k]])];
   lines.push('', `# base-bio-bori, catálogo versión ${CAT.built} (reglas ${CAT.rules}). https://github.com/base-bio-bori/base-bio-bori`,
              `# Búsqueda: ${[q && '«' + q + '»', ...chosen, $('ptitle').textContent].filter(Boolean).join(' · ')}`,
              `# Registros en el lugar: cuadrícula de GBIF de ≈ 2 km consultada ${GRID.gbif_asked_between[0].slice(0, 10)}; cuenta celdas que tocan el lugar.`,

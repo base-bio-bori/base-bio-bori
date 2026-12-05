@@ -596,3 +596,28 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **Known limit:** a dataset's cells show all its records, not only the group searched for (a
   museum collection tagged «anfibios» also marks where its birds were collected). Searching by
   species fixes this; see the proposal that follows this entry.
+
+## 2026-12-05 19:20 AST — Search: bilingual words, place names, and species through GBIF (short term)
+- **Asked by the project lead:** «pájaro» found nothing while «bird» did; «coquí» found 2 datasets
+  though GBIF holds 4,823 *Eleutherodactylus coqui* records in Puerto Rico in 32 datasets; «isabela»
+  found nothing. Spanish matters; common names must link to scientific names, in Spanish and English.
+- **Bilingual words:** new hand-written `site/data/sinonimos.json`, 63 term groups (Spanish, English,
+  scientific). Each word typed is expanded through its group and matched at the start of a word (so
+  «ave» no longer hits «wave»). Filler words are ignored. Tested: pájaro / bird 100, rana / frog 133,
+  hongos / fungi 158, arrecife / reef 112, manglar / mangrove 4, tortuga / turtle 12.
+- **Place names:** a municipio name in the box selects it on the map (Mona, Desecheo and Caja de
+  Muertos select a box around the island). A name that is also a species is offered as both
+  («manatí»: the municipio is selected and the manatee is suggested).
+- **Species, live from GBIF:** the words typed are matched against GBIF's backbone, by scientific
+  name and by common name; only taxa with GBIF records in Puerto Rico are offered, with Spanish and
+  English common names. Choosing one filters the list to the catalog entries GBIF says hold it in
+  Puerto Rico (plus entries whose own text names it), with its record count per dataset.
+  - **Why live:** nothing to build or host; one to a dozen small requests, about a second.
+  - **Costs:** depends on GBIF being up (the page says so when it isn't, and the text search keeps
+    working); the words typed go to `api.gbif.org` (stated in the README; the Privacidad page must say
+    it too). Common-name coverage is GBIF's: «pájaro carpintero» returns nothing, and Puerto Rican
+    names can be missing or attached to other taxa. The species index (long term) fixes both.
+  - **Known limits:** with a place picked, the species count is still for all of Puerto Rico (the grid
+    is per dataset, not per species); the map marks the matching datasets' cells, not the species'.
+- **Rejected for now:** a hand-made list of Puerto Rican common names. It must come from a real
+  source (DRNA lists, field guides) and belongs in the species index.

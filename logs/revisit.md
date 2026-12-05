@@ -35,3 +35,14 @@ the outcome and strike it here.
 ## Tooling
 - **CI check** on pull requests: validate every line of `catalog/datasets.jsonl` (required
   fields, allowed values) so a broken catalog can't be merged.
+
+## Search (long term; see DECISIONS for the short-term version)
+- **Species index for Puerto Rico** (our own, so search doesn't depend on GBIF live): per species its
+  datasets and counts, its ≈ 2 km cells and its common names in Spanish and English (GBIF vernaculars,
+  DRNA lists, field guides). Sharded so only what is typed is loaded.
+- **Per-species maps:** the map shows the chosen species' cells, not its datasets' cells; coarser
+  cells for sensitive species.
+- **Gazetteer:** barrios, forests and reserves, bays, cays and other place names beyond municipios.
+- **The 233 non-GBIF datasets with wide or unknown extents:** read their files for species and
+  coordinates where the licence allows, or help their publishers into GBIF.
+- **Privacidad page:** say that species searches send the words typed to api.gbif.org.

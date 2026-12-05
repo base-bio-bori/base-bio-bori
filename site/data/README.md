@@ -8,6 +8,7 @@ and the catalog and grid files with `uv run scripts/07_build_site_data.py` (afte
 | `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (91 polygon parts) | EPSG:4326 (WGS84) |
 | `pr_costa.geojson` | Dissolved outline of the whole archipelago | 1 | EPSG:4326 |
 | `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 1,833 entries (2026-12-05) | boxes in EPSG:4326 |
+| `sinonimos.json` | Search term groups, Spanish ↔ English ↔ scientific (see below). Hand-written | 63 groups | — |
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
@@ -52,6 +53,7 @@ Each entry is an array in the order of `fields` (about half the size of objects)
 | `box` | array | Extent `[w, s, e, n]`, decimal degrees WGS84, 3 decimals | `null` = extent unknown |
 | `coverage` | text | From the box width: `sitio` (< 1°: a site or a stretch of coast), `isla` (1–5°: the island or archipelago), `amplio` (wider, crossing the antimeridian, or no box: the extent doesn't say where in Puerto Rico the data are) | never missing |
 | `gbif` | boolean | The dataset is (also) in GBIF, so the record grid can place its records | never missing |
+| `gbif_keys` | list | GBIF dataset keys of the entry (usually one); the species search matches GBIF's answers to entries with them | `[]` = not in GBIF |
 | `taxa`, `types`, `flags` | list | `taxon_groups`, `data_types`, `flags` of the catalog | `[]` = no tag found (not "none of these") |
 | `years` | array | `[first, last]` year of the temporal coverage; else the publication year twice | `[null, null]` = no year given |
 | `published` | integer | Publication year, for the suggested citation | `null` = not given (the citation says «s. f.») |
@@ -79,3 +81,15 @@ Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups
 
 Cells with no records are left out; every cell touching the zone was asked, so a missing cell means 0
 records with coordinates. **GBIF only:** records in other repositories are not in the grid.
+
+## `sinonimos.json`
+Hand-written by the project (not derived from any dataset). Catalog metadata is mostly in English, so the
+Explorar search expands each word typed through these groups: «pájaro» also finds `bird*`, `ave`, `avian`…,
+and «bird» also finds `pájaro*`.
+- `groups`: lists of terms, lowercase, without accents. A trailing `*` means "starts with"
+  (`bird*` = bird, birds, birding); no `*` means the whole word. Terms with a space are phrases.
+- `stop`: filler words the search ignores (`de`, `la`, `especies`, `data`…), so «especies invasoras»
+  searches «invasoras».
+- Place names are left out on purpose: municipio names are recognised separately (they select the place
+  on the map), and «culebra» is a municipio before it is a snake.
+- Add terms freely; keep each group to one meaning, or a search will bring in unrelated datasets.

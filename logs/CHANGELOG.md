@@ -181,3 +181,7 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Site: `site/app.js` → `site/js/explorar.js` (rewritten); new `site/explorar/index.html`, `site/js/map.js`
   (shared map code), `site/css/site.css` (shared styles); `site/index.html` is now the homepage only.
 - `site/data/catalog.json`: `place_ok` replaced by `coverage` and `gbif`.
+
+## 2026-12-05 19:20 AST — Search files
+- New `site/data/sinonimos.json` (search term groups). `site/data/catalog.json` gains `gbif_keys`
+  (`scripts/07_build_site_data.py`). READMEs updated: project, `site/data/`.

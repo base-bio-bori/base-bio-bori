@@ -41,6 +41,7 @@ base-bio-bori/
 ## The website (`site/`)
 Static files, no build step: `index.html` (homepage), `explorar/index.html` (Explorar), `css/site.css`, `js/map.js` (the map, shared), `js/explorar.js`, self-hosted fonts and `data/`.
 - **Homepage:** headline and search, the numbers, a preview of the GBIF record grid that opens Explorar, tiles by taxon group, and a «Capas de toda la isla» teaser (Phase 4).
+- **Search (Explorar):** bilingual (Spanish and English words find each other through `site/data/sinonimos.json`); a municipio name selects it on the map; a species name, scientific or common (Spanish or English), is looked up live in GBIF and filters the list to the datasets that hold it in Puerto Rico. **Privacy:** the words typed are sent to `api.gbif.org` for the species lookup; nothing else leaves the browser.
 - **Explorar:** text search and chips (group, theme, data type) on top; the map on the left (record grid, and a place picked by municipio, drawn area or point and radius); on the right the datasets in four groups (records in GBIF in the place, studies in the place, island-wide, no precise location) and **Descargar lista (CSV)** with links, licences and suggested citations.
 
 To try it locally, serve the repository root (browsers block `fetch()` on `file://`) and open `http://127.0.0.1:8765/site/`:
