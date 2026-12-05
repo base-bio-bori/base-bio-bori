@@ -30,6 +30,8 @@ base-bio-bori/
 
 ## Pipeline (run in order)
 1. `uv run scripts/01_prepare_boundaries.py` builds the municipio and coastline layers for the whole archipelago, and the Puerto Rico / USVI screening zones used in Phase 2.
+2. `uv run scripts/02_harvest_repositories.py` saves raw search results from DataONE, Harvard Dataverse, Zenodo, Dryad and PANGAEA as a dated snapshot. Rerun to resume; add `--max-pages 2` for a quick test.
+3. `scripts/03_screen_datasets.py` (next): applies the inclusion rules, removes duplicates and writes catalog entries.
 
 ## Key records
 - `logs/DECISIONS.md`: choices and the reasons for them.

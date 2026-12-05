@@ -304,3 +304,25 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   with a README.
 - Built in `scripts/01_prepare_boundaries.py`, a boundaries step that already existed,
   rather than a new script. All its checks passed.
+
+## 2026-12-05 15:17 AST — Phase 2 harvest method and first snapshot
+
+- **What the harvest keeps:** raw API responses only, byte for byte, as a dated snapshot.
+  Nothing is filtered in step 02; all judgement happens in step 03, so the rules can
+  change without fetching again.
+- **Extent rule** for repositories that index bounding boxes (DataONE, PANGAEA): keep a
+  dataset if it mentions "Puerto Rico", **or** if its box intersects the US Caribbean
+  window and is no larger than −100 to −40° E, −10 to 40° N.
+  - Global and ocean-basin datasets are kept only when they mention Puerto Rico.
+  - In DataONE, ≈18,900 datasets intersect the window; ≈12,000 of them are excluded by
+    the size limit.
+- **API limits found and respected:**
+  - Zenodo: at most 25 records per page anonymously, and 30 requests a minute.
+  - DataONE's index has no licence field.
+  - Dataverse search results carry no extents.
+- **Snapshot of 2026-12-05:** 13,105 search hits, all five repositories complete, no
+  repeated or missing IDs within any repository, 104 MB.
+  - DataONE 8,594, Harvard Dataverse 2,404, PANGAEA 1,429, Zenodo 528, Dryad 150.
+  - These are hits, not datasets: they include duplicates across repositories, and
+    topics that are not biodiversity.
+- **Dependency:** `tzdata` pinned, because Windows has no time-zone database.

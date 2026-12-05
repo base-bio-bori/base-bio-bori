@@ -93,3 +93,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
   us_caribbean_eez). The map layers are unchanged.
 - New `D:\basebiobori_data\derived\README.md`. Updated `README.md` and
   `D:\basebiobori_data\README.md`.
+
+## 2026-12-05 15:17 AST — Phase 2 harvest script and first snapshot
+
+- Added `scripts/02_harvest_repositories.py`.
+- New snapshot `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`, with a README
+  in `raw\phase2_repositories\`.
+- Updated `README.md` (pipeline steps 02–03) and `D:\basebiobori_data\README.md`.
