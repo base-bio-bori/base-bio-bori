@@ -1,6 +1,6 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-05 16:25:17 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-4`).
+Generated 2026-12-05 17:07:36 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-4`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result
@@ -30,8 +30,8 @@ Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 | also in OBIS | 127 |
 | with DOI (permanence tier 1) | 1,462 |
 | no DOI (tier 2) | 371 |
-| licence stated | 1,443 |
-| licence «no indicada» (NA, not guessed) | 390 |
+| licence stated | 1,798 |
+| licence «no indicada» (NA, not guessed) | 35 |
 | extent known (bbox) | 1,015 |
 | extent unknown | 818 |
 | «menor» (≤ 10 Puerto Rico records in GBIF) | 659 |

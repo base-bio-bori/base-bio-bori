@@ -121,6 +121,9 @@ LOG_DIR = PROJECT_ROOT / "logs" / "phase2"
 OUT_REPORT = LOG_DIR / f"{RUN_LABEL}_screening_report.md"
 OUT_BORDERLINE = LOG_DIR / f"{RUN_LABEL}_borderline.csv"
 OUT_AUDIT = LOG_DIR / f"{RUN_LABEL}_audit_sample.csv"
+# Licences read from each home record's own metadata by step 04 (DataONE, Dataverse: their
+# search results carry none). Optional: absent on the first run; rerun 03 after 04.
+LICENCES = DERIVED_DIR / "licences.csv"
 
 # %% 1. Load every repository's hits into one common table
 # =============================================================================
@@ -255,7 +258,8 @@ for j in pages("dryad"):
 for j in pages("pangaea"):
     for h in j["hits"]["hits"]:
         r, x = h["_source"], h["_source"].get("xml", "")
-        tag = lambda t: re.sub(r"<[^>]+>", " ", (re.search(fr"<md:{t}>(.*?)</md:{t}>", x, re.S) or [None, ""])[1]).strip()
+        # Tags may carry attributes (<md:license id="license101">): the first trial missed every PANGAEA licence.
+        tag = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (re.search(fr"<md:{t}(?:\s[^>]*)?>(.*?)</md:{t}>", x, re.S) or [None, ""])[1])).strip()
         rows.append(dict(
             repo="pangaea", source_id=h["_id"], member_node="",
             doi=norm_doi(r.get("URI")), url=r.get("URI"),
@@ -502,6 +506,15 @@ print(f"{now()} 👯 possible duplicates by identical title (not merged, sent to
 
 # %% 6. Build catalog entries for included datasets
 # =============================================================================
+# Step 04's table: only rows where a licence was actually found in the metadata ("stated").
+lic04 = {}
+if LICENCES.exists():
+    _l = pd.read_csv(LICENCES, dtype=str)
+    lic04 = dict(_l.loc[_l["licence_status"] == "stated", ["source_id", "licence_label"]].itertuples(index=False))
+    print(f"{now()} 📜 step 04 licences: {len(_l):,} home records read, {len(lic04):,} with a licence")
+else:
+    print(f"{now()} 📜 no step 04 licence table yet ({LICENCES.name}); DataONE/Dataverse licences stay «no indicada»")
+
 entries = []
 for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     grp = grp.sort_values(["home_rank", "source_id"])
@@ -513,6 +526,9 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     if has(home.neon_key):   # collapse NEON monthly packages: keep one route per site, not hundreds
         routes = [dict(repository="NEON", id=home.neon_key, url=f"https://data.neonscience.org/data-products/{home.neon_key}")]
     licences = sorted({x for x in grp["licence"].dropna()})
+    licence_source = "search results" if licences else None
+    if not licences and home.source_id in lic04:   # search results had none: use the home record's own metadata
+        licences, licence_source = [lic04[home.source_id]], "home metadata (step 04)"
     entry_key = home.doi if has(home.doi) else \
         f"{home.repo}:{home.neon_key if has(home.neon_key) else home.edi_key if has(home.edi_key) else home.source_id}"
     entries.append({
@@ -521,6 +537,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "doi": home.doi if has(home.doi) else None,
         "url": f"https://doi.org/{home.doi}" if has(home.doi) else home.url,
         "home_repository": home.repo if home.repo != "dataone" else f"dataone ({home.member_node})",
+        "home_id": home.source_id,
         "access_routes": routes,
         "scope": home.scope,
         "extent": {"w": home.w, "s": home.s, "e": home.e, "n": home.n} if pd.notna(home.w) else None,
@@ -538,6 +555,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "in_obis": bool((grp["repo"] == "obis").any()),
         "licence": licences[0] if len(licences) == 1 else (licences or None),
         "licence_status": "stated" if licences else "no indicada",
+        "licence_source": licence_source,
         "authors": home.authors[:300] if has(home.authors) else None,
         "published": home.published if has(home.published) else None,
         "temporal": {"begin": home.begin if has(home.begin) else None, "end": home.end if has(home.end) else None}

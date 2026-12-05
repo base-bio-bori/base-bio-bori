@@ -32,6 +32,7 @@ base-bio-bori/
 1. `uv run scripts/01_prepare_boundaries.py` builds the municipio and coastline layers for the whole archipelago, and the Puerto Rico / USVI screening zones used in Phase 2, plus a short polygon of the Puerto Rico zone for GBIF searches.
 2. `uv run scripts/02_harvest_repositories.py` saves raw search results from DataONE, Harvard Dataverse, Zenodo, Dryad and PANGAEA, plus the GBIF dataset lists (by country = PR and by coordinates in the Puerto Rico zone) and the OBIS list, as a dated snapshot. Rerun to resume; add `--max-pages 2` for a quick test.
 3. `uv run scripts/03_screen_datasets.py` applies the inclusion rules, joins duplicates and writes `catalog/datasets.jsonl`, plus a report, a borderline queue and an audit sample in `logs/phase2/`.
+4. `uv run scripts/04_fetch_licences.py` reads licences from the home metadata of DataONE and Dataverse entries (their search results carry none). **Then rerun step 3** to put them into the catalog.
 
 ## Key records
 - `logs/DECISIONS.md`: choices and the reasons for them.

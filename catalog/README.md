@@ -17,6 +17,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `doi` | text | DOI, lowercase, without `https://doi.org/` | `null` = no DOI (permanence tier 2) |
 | `url` | text | `https://doi.org/<doi>` when there is a DOI, otherwise the home landing page | never missing |
 | `home_repository` | text | Where the dataset lives: `dryad`, `zenodo`, `pangaea`, `dataverse`, `dataone (<member node>)`, `gbif` or `obis` | never missing |
+| `home_id` | text | The dataset's id in its home repository (DataONE pid, Dataverse DOI, GBIF key, …). Used by step 04 to read the home record's own metadata | never missing |
 | `access_routes` | list | Every place the same dataset was found (`repository`, `id`, `url`). Fallbacks if the home goes dark | never empty |
 | `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records), `unknown` (a GBIF dataset with Puerto Rico records but no extent and no Puerto Rico place in its title: usually a collection from many regions; its reach can't be told from the metadata) | never missing |
 | `extent` | object | Bounding box `{w, s, e, n}` in decimal degrees, WGS84 (EPSG:4326) | `null` = extent unknown |
@@ -31,7 +32,8 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `series_size` | integer | Number of catalog entries in the series | `null` = not part of a series |
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
-| `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found yet, **not** "free to use" | never missing |
+| `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found, **not** "free to use" | never missing |
+| `licence_source` | text | Where the licence was read: `search results` (step 02), or `home metadata (step 04)` for DataONE and Dataverse entries, whose search results carry none | `null` = no licence found |
 | `authors`, `published`, `temporal`, `keywords` | text / object | As given by the home repository (trimmed to 300 and 400 characters) | `null` = not given |
 | `permanence_tier` | integer | 1 = trusted repository with a DOI; 2 = stable platform URL, no DOI; 3 = web page or PDF only | never missing |
 | `link_status` | text | `sin verificar` until the link checker runs; then `activo`, `movido` or `sin acceso` | never missing |
@@ -57,7 +59,9 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
      NEON product codes. Titles alone never merge two entries.
    - **Series:** pieces of one work get a shared `series_id`. They are not merged.
    - **Overrides:** your rulings in `overrides.yaml` win over all the rules.
-3. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
+3. **Licences:** `scripts/04_fetch_licences.py` reads the licence from the home metadata of
+   DataONE and Dataverse entries that have none. Then rerun step 03 to put them in the catalog.
+4. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
    rulings into `overrides.yaml`.
 
 ## Caveats
@@ -65,6 +69,13 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
   sensitive species are never recovered or shown; see `AGENTS.md`.
 - **Duplicate records:** counts are datasets. Records inside different datasets can still
   overlap; record-level deduplication is a later step.
-- **Licences:** DataONE and Dataverse search results carry no licence. Those entries stay
-  «no indicada» until each dataset's own metadata is read.
+- **Licences:** DataONE and Dataverse search results carry no licence, so step 04 reads each
+  home record's own metadata (EML, ISO 19139, FGDC, schema.org or the Dataverse API).
+  - Standard licences get a short label (`CC-BY-4.0`, `CC0-1.0`, …).
+  - Data policies are kept verbatim: LTER and EcoTrends data access policies, the NEON data
+    usage policy and similar. They are use conditions, not open licences. Read them before
+    reuse.
+  - Disclaimers, citations and "accessLevel: Public" are not read as licences.
+  - 35 entries state none (27 NCEI ISO records with disclaimers only, 2 FGDC «None», 3 EML
+    with no rights field, 3 OBIS).
 - **Keyword rules make mistakes.** The audit sample measures how often.
