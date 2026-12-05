@@ -68,3 +68,8 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Added `logs/design/2026-12-05_map_concept.html`.
 - Created the external data folder `D:\basebiobori_data\` with a README (not in git).
 - Updated `README.md` (data locations, pipeline order).
+
+## 2026-12-05 14:31 AST — Map mock-up revised
+
+- `logs/design/2026-12-05_map_concept.html`: «Todo el archipiélago» tab, drag-rectangle
+  selection, larimar sea, new panel wording.

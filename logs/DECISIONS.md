@@ -208,3 +208,16 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   Simplified as a coverage at 50 m (25 m only cut vertices 6 %).
 - **Python environment:** inline script metadata (PEP 723) with pinned versions, run with
   `uv run`. No project-wide environment yet.
+
+## 2026-12-05 14:31 AST — Map: start with the whole archipelago; larimar sea; «Selecciona»
+
+- **Correction:** the entry above headed 14:40 was written before 14:31. Its header time
+  was estimated, not read from the clock.
+- **Default is everything (user):** most users want all the data first.
+  - The first map tab is now «Todo el archipiélago», and it is on when the page opens.
+  - Panel links: «Seleccionar todo» and «Borrar selección».
+  - Dragging a rectangle selects every municipio it touches; Shift + drag adds to the selection.
+- **Sea:** the horizontal hatching is gone, because it carried no information (Tufte's
+  data-ink ratio). The sea is now a flat larimar wash (#8FD0E0 at 28 % opacity), and the
+  sea labels use a deeper blue (#4E93A8).
+- **Wording:** «Toca» (touch only) became «Selecciona», which works for mouse and touch.
