@@ -64,6 +64,12 @@ mark { color: inherit; padding-bottom: .24em; -webkit-box-decoration-break: clon
 .legend i.c4 { background: var(--mark); }
 .legend i.c5 { background: color-mix(in srgb, var(--mark) 70%, black); margin-right: 0; }
 .legend b { font-weight: 500; color: var(--ink); margin-right: 6px; }
+.found { fill: var(--sea-ink); fill-opacity: .55; stroke: none; pointer-events: none; }
+.site { fill: var(--ink); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.legend i.found { background: color-mix(in srgb, var(--sea-ink) 55%, white); }
+.legend i.site { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-left: 10px; }
+.hint { margin-top: 10px; font-size: 15px; line-height: 1.5; background: color-mix(in srgb, var(--mark) 10%, white); padding: 10px 12px; }
+kbd { font: 500 13px var(--sans); border: 1px solid #BDBDBD; border-bottom-width: 2px; padding: 1px 6px; background: #fff; }
 .honest { font-size: 13px; color: var(--soft); margin-top: 6px; line-height: 1.5; }
 
 /* ── homepage ───────────────────────────────────────────────────────────── */

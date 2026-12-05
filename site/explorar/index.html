@@ -40,12 +40,12 @@
         <button role="tab" id="tab-area">Dibujar un área</button>
         <button role="tab" id="tab-point">Coordenadas</button>
       </div>
-      <svg class="map" id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios, con la densidad de registros de GBIF"></svg>
+      <svg class="map" id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios"></svg>
       <div class="tip" id="tip"></div>
       <div class="foot"><span id="scale"></span><span>Límites: Censo de EE. UU., 2024 (dominio público)</span></div>
     </div>
-    <div class="legend" id="legend"></div>
-    <p class="honest" id="gridnote">La cuadrícula muestra solo registros publicados en GBIF; la lista incluye todas las fuentes.</p>
+    <p class="hint" id="shifthint" hidden>Para elegir varios municipios, mantén presionada la tecla <kbd>Mayús</kbd> (<kbd>Shift</kbd>) y haz clic en cada uno.</p>
+    <div class="legend" id="legend" hidden></div>
 
     <div class="place">
       <strong id="ptitle">Todo el archipiélago</strong>

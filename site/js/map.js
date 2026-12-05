@@ -75,14 +75,14 @@ const BBB = (() => {
   // Record grid. Counts span 1 to over 100,000 per cell, so classes are powers of ten.
   const BREAKS = [10, 100, 1000, 10000];         // c1: 1–10 · c2: 11–100 · c3: 101–1,000 · c4: 1,001–10,000 · c5: > 10,000
   const cls = n => 'cell c' + (1 + BREAKS.filter(b => n > b).length);
-  function drawGrid(layer, grid, value) {
+  function drawGrid(layer, grid, value, fixedClass) {   // fixedClass: one colour for presence maps (Explorar)
     layer.replaceChildren();
     const d = grid.grid_deg;
     for (const c of grid.cells) {
       const n = value(c);
       if (!n) continue;                            // no records (for this filter): nothing drawn, never a «0» colour
       const [x1, y1] = px(c[0], c[1] + d), [x2, y2] = px(c[0] + d, c[1]);
-      el('rect', { x: x1.toFixed(1), y: y1.toFixed(1), width: (x2 - x1).toFixed(2), height: (y2 - y1).toFixed(2), class: cls(n) }, layer);
+      el('rect', { x: x1.toFixed(1), y: y1.toFixed(1), width: (x2 - x1).toFixed(2), height: (y2 - y1).toFixed(2), class: fixedClass || cls(n) }, layer);
     }
   }
   const legendHTML = '<b>Registros en GBIF por celda de ≈ 2 km</b>'

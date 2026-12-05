@@ -45,7 +45,7 @@ const muniCells = new Map();   // geoid → Set of grid cell indexes (computed w
 let placeN = null;             // Map row → records in the selected cells (null = no place picked)
 let last = null;               // the groups as last rendered, for the CSV
 
-$('legend').innerHTML = BBB.legendHTML;
+$('legend').innerHTML = '<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio';
 BBB.load().then(([munisFC, coast, cat, grid]) => {
   ({ g: G, munis } = BBB.drawBase(svg, munisFC, coast));
   for (const m of munis) {
@@ -180,14 +180,9 @@ function render() {
   else placeN = null;
   const where = CAT.entries.map(groupOf);
 
-  // Grid colours follow the taxon groups chosen (the grid knows no text, theme or data type).
-  const gi = [...filt.taxa].map(t => GRID.groups.indexOf(t));
-  BBB.drawGrid(G.grid, GRID, gi.length ? c => gi.reduce((s, i) => s + c[3][i], 0) : c => c[2]);
-  $('gridnote').textContent = 'La cuadrícula muestra solo registros publicados en GBIF' + (gi.length ? ', del grupo elegido' : '')
-    + '; la lista incluye todas las fuentes.' + (filt.q.length || filt.flags.size || filt.types.size ? ' El texto, el tema y el tipo de datos filtran la lista, no la cuadrícula.' : '');
-
   const groups = { reg: [], est: [], isla: [], sin: [] };
   for (const e of CAT.entries) { const w = where[e.row]; if (w && matchesExcept(e, null)) groups[w].push(e); }
+  drawResults(groups);
   const recs = e => placeN ? placeN.get(e.row) : e.pr_records;
   groups.reg.sort((a, b) => (recs(b) ?? -1) - (recs(a) ?? -1) || a.title.localeCompare(b.title, 'es'));
   const newest = (a, b) => (b.years[1] ?? -1) - (a.years[1] ?? -1) || a.title.localeCompare(b.title, 'es');
@@ -217,6 +212,25 @@ function render() {
   gHitClear();
   for (const k of Object.keys(groups)) renderGroup(k, groups[k]);
   writeState();
+}
+
+// The map shows what was searched for, not record counts (decision 2026-12-05 19:10): with no text or
+// chip filter it is the plain municipio map; with one, it marks where the matching datasets are:
+//   · GBIF datasets: the ≈ 2 km cells where any of them has records (presence only, one colour)
+//   · site studies: a dot at the centre of each study's extent
+// Island-wide and unplaced datasets have no spot to mark; the list says so.
+const filtering = () => filt.q.length > 0 || filt.taxa.size > 0 || filt.flags.size > 0 || filt.types.size > 0;
+function drawResults(groups) {
+  G.grid.replaceChildren();
+  const on = filtering();
+  $('legend').hidden = !on;
+  if (!on) return;
+  const rows = new Set(groups.reg.map(e => e.row));
+  if (rows.size) BBB.drawGrid(G.grid, GRID, c => c[4].some(([r]) => rows.has(r)) ? 1 : 0, 'cell found');
+  for (const e of groups.est) {
+    const [x, y] = px((e.bbox.w + e.bbox.e) / 2, (e.bbox.s + e.bbox.n) / 2);
+    el('circle', { cx: x, cy: y, r: 3.2, class: 'site' }, G.grid);
+  }
 }
 
 function renderGroup(k, list) {
@@ -272,6 +286,7 @@ function renderPlace() {
   for (const [id, m] of [['tab-all', 'all'], ['tab-muni', 'muni'], ['tab-area', 'area'], ['tab-point', 'point']]) {
     $(id).classList.toggle('on', mode === m); $(id).setAttribute('aria-selected', mode === m); }
   $('pointform').hidden = mode !== 'point';
+  $('shifthint').hidden = mode !== 'muni';
   $('act-all').hidden = mode === 'all';
   $('act-clear').hidden = !placeActive();
   let title, desc, box = '';
@@ -280,7 +295,7 @@ function renderPlace() {
     desc = 'Los 78 municipios y sus aguas: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos y los cayos. Para acotar, haz clic en un municipio, dibuja un área o busca por coordenadas.';
   } else if (mode === 'muni') {
     title = n === 0 ? 'Selecciona un municipio' : n === 1 ? names[0] : `${n} municipios`;
-    desc = n === 0 ? 'Haz clic en uno; suma varios con Mayús.' : (n > 1 ? names.join(', ') + '.' : 'Suma más municipios con Mayús.');
+    desc = n === 0 ? 'Haz clic en un municipio del mapa.' : n > 1 ? names.join(', ') + '.' : '';
   } else if (mode === 'area') {
     if (!area) { title = 'Dibuja un área'; desc = 'Arrastra un rectángulo sobre el mapa, en tierra o en el mar. Sirve para una isla sola, como Mona, o un tramo de costa.'; }
     else {
