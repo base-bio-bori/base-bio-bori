@@ -1,0 +1,24 @@
+# CHANGELOG — base-bio-bori
+
+Append-only record of structural changes (created, archived, moved, renamed).
+
+## 2026-12-05 13:11 AST — Project created
+
+- Created `D:\basebiobori\` with `scripts/`, `logs/`, `archive/` and `catalog/`.
+- Copied the Phase 1 global-sources catalog in from the session's scratch folder as
+  `logs/2026-12-05_phase1_global_sources.md`.
+- Added `logs/2026-12-05_design_proposal.md`, `logs/DECISIONS.md`, this file and `README.md`.
+
+## 2026-12-05 13:40 AST — Design proposal v2
+
+- Rewrote `logs/2026-12-05_design_proposal.md` as v2 (5-item menu, download-first flow,
+  AI section, traffic features, gaps & targets). v1 is superseded; its reasoning is kept
+  in `DECISIONS.md`.
+
+## 2026-12-05 14:05 AST — Repository scaffold
+
+- Added `LICENSE` (MIT for code; CC0 for catalog; CC BY 4.0 for text), `.gitignore`,
+  `CITATION.cff` and `AGENTS.md`. Updated `README.md` for the `base-bio-bori` org.
+- Moved a duplicate root copy of the Phase 1 catalog (created when the app moved the
+  session folder; identical to the logs copy) to
+  `archive/2026-12-05/phase1_global_sources_rootcopy.md`.

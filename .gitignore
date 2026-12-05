@@ -1,0 +1,34 @@
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+renv/staging/
+_targets/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data never lives in this repo (raw downloads and derived indexes go outside it)
+*.parquet
+*.zip
+*.csv.gz
+data-raw/downloads/
+
+# Site build
+site/_site/
+site/.quarto/
+.wrangler/
+node_modules/
+
+# Secrets and local settings
+.env
+.dev.vars
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

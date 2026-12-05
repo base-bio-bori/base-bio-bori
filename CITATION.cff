@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this catalog, please cite it as below, and cite each underlying dataset by its own DOI."
+title: "base-bio-bori: Base de Datos de Biodiversidad de Borikén"
+type: software
+authors:
+  - name: "base-bio-bori contributors"
+  - family-names: Hulshof
+    given-names: Catherine
+repository-code: "https://github.com/base-bio-bori/base-bio-bori"
+license: MIT
+keywords:
+  - Puerto Rico
+  - Borikén
+  - biodiversity
+  - data catalog
+  - GBIF
+  - open data

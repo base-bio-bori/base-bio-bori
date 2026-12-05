@@ -1,0 +1,71 @@
+# DECISIONS — base-bio-bori
+
+Append-only. Reverse a decision with a new entry; never rewrite old ones.
+
+## 2026-12-05 13:11 AST — Project scope, identity and first ground rules
+
+- **Purpose:** a Spanish-first, map-centred portal that indexes Puerto Rico biodiversity
+  data. It links to sources by DOI/URL and never hosts raw data. One use is building a
+  biodiversity strategic plan aligned with global goals.
+- **Phases:**
+  1. Global databases and aggregators. Done 2026-12-05, see `2026-12-05_phase1_global_sources.md`.
+  2. Repositories (EDI, Dryad, Harvard Dataverse, …).
+  3. Publications, by taxon.
+  4. Ancillary layers (climate, geology, soils, elevation, land use).
+- **Identity:** a distinct project, not a sibling of ACG Atlas. Its GitHub practices are
+  borrowed: public and forkable, YAML/text catalog under version control, review by
+  pull request, CI tests, Cloudflare Pages.
+- **No scheduled (weekly) harvesting.** Reason: too many records to check by hand every
+  week. Harvests are run manually per phase.
+- **Spanish first.** Spanish is the default site language; English is the mirror.
+- **True duplicate records are never included.** This applies to datasets and to
+  records.
+- **Sensitive species:** precise coordinates of threatened/endangered species are never
+  shown.
+- **Working name:** base-bio-bori (Base de Datos de Biodiversidad de Borikén). The final
+  name and domain are deferred; no need to decide yet.
+- **Location:** the project lives on `D:\basebiobori` because C: has limited space.
+- **Rejected:** ACG Atlas's per-entry `pending/approved/excluded` review. Reason: it
+  doesn't scale to thousands of datasets. A rule-based alternative is proposed in
+  `2026-12-05_design_proposal.md` and is awaiting a decision.
+
+## 2026-12-05 13:40 AST — Streamlined site, download-first, AI-ready; strategy framing; GitHub org
+
+- **Primary use case:** downloading raw occurrence records and ancillary datasets, with
+  their citations. Every other feature is secondary.
+- **Keep it simple.** Five menu items (Explorar, Especies, Lugares, Vacíos y metas,
+  Acerca de). Policy pages go in the footer. Reason: the 13-page draft was too much;
+  this should be very easy to use.
+- **AI integration is a first-class requirement.** Reason: most users will work with AI
+  in some form. v2 of the proposal includes: a "Copiar para IA" export, a remote MCP
+  server, a static open API, `llms.txt` and agent-ready scripts.
+- **Species pages: yes.** They aren't the primary use, but they drive traffic. Other
+  traffic-driving secondary features are to be considered: place pages, gap challenges,
+  new records.
+- **Data gaps are a headline product.** They tie directly into the strategic plan.
+- **Strategy framing:** Puerto Rico intends to submit a biodiversity strategy aligned with
+  the Kunming-Montreal GBF, with or without the United States, as an act of
+  self-determination. The site frames the plan as Puerto Rico's own. The formal
+  submission route still needs checking.
+- **GitHub:** create a dedicated organization now, not a personal repo. Reason: shared
+  ownership, an identity independent of any one person, room for several repos.
+- **Global CLAUDE.md:** added the rule to use the `cf` CLI (`cf.cmd`) unless the project
+  has a Wrangler config. Approved by the user.
+
+## 2026-12-05 14:05 AST — GitHub org name; MCP server must cost the owner no AI tokens; visual design direction
+
+- **GitHub org:** `base-bio-bori` (hyphenated for readability). Repo:
+  `base-bio-bori/base-bio-bori`, public.
+- **The MCP server makes no AI calls and holds no AI keys.** It is a plain lookup service
+  on a Cloudflare Worker: it receives a structured query from the *user's* assistant and
+  returns catalog metadata (dataset list, DOIs, citations, scripts). All AI reasoning
+  happens in the user's own assistant, on the user's own account. The owner's only cost
+  is Cloudflare requests: keep the server within the Workers free tier, add a rate limit,
+  and serve from cached static files ⚠️ (check the current free-tier limits before launch).
+  Rejected: any server-side "ask the catalog" chatbot, because it would spend the
+  owner's tokens on every user question.
+- **Visual design:** modern and natural, with generous white space. Typography chosen on
+  design fundamentals: good Spanish diacritics, tabular numerals for data, variable fonts,
+  AA contrast. Fonts are self-hosted from the site's own domain on Cloudflare, so there
+  are no third-party font requests (fast, and consistent with the no-tracking privacy
+  policy). Palette and font options are presented in a style tile for the user to choose.

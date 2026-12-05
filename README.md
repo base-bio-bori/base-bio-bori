@@ -1,0 +1,37 @@
+# base-bio-bori
+
+*Base de Datos de Biodiversidad de Borikén*: a Spanish-first, map-centred index of
+Puerto Rico's biodiversity data, covering all taxa and terrestrial, freshwater and marine
+realms. It **links** to data in their permanent homes (DOIs, repositories, APIs) and
+never hosts raw records. Choose a place and taxa, then get the raw data, its citations
+and ready-to-run download scripts. It is built to work with AI assistants as well as people.
+
+**Status:** planning. No code yet. Name and domain are provisional.
+
+## Phases
+1. Global databases and aggregators: done, see `logs/2026-12-05_phase1_global_sources.md`.
+2. Open repositories (EDI, Dryad, Harvard Dataverse, Zenodo, …).
+3. Publications, by taxon.
+4. Ancillary layers (climate, geology, soils, elevation, land use).
+
+## Folder structure
+```
+base-bio-bori/
+├── catalog/   source and dataset catalog (metadata only, CC0)
+├── scripts/   numbered pipeline (01_, 02_, …), run manually
+├── logs/      DECISIONS.md, CHANGELOG.md, research notes, proposals
+└── archive/   retired files
+```
+
+## Where data and outputs live
+To be decided. Raw downloads and derived indexes live **outside** this repository.
+
+## Key records
+- `logs/DECISIONS.md`: choices and the reasons for them.
+- `logs/CHANGELOG.md`: structural changes.
+- `logs/2026-12-05_design_proposal.md`: current draft design.
+- `AGENTS.md`: rules for AI assistants and coding agents that use the catalog.
+
+## Licences
+Code: MIT. Catalog metadata: CC0 1.0. Site text: CC BY 4.0. Each linked dataset keeps its
+own licence.
