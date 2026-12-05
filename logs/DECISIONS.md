@@ -112,3 +112,29 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **Implication (proposed, not decided):** make the highlighter orange (close to the
   Trust's #FF6000) and the ink charcoal (#282A33). The site then sits comfortably beside
   the Trust's brand if adopted, while keeping its own identity.
+
+## 2026-12-05 13:55 AST — Correction to earlier timestamps; fonts self-hosted; headline wording
+
+- **Correction:** the headers of the four entries before this one (and the matching
+  CHANGELOG entries) carry wrong times: 14:05, 15:00, 15:40 and 16:05 AST. The times
+  were estimated, not read from the clock. All of that work happened between 13:11 and
+  13:55 AST on 2026-12-05. Old entries are left unchanged, because the logs are
+  append-only.
+- **Typeface: IBM Plex Sans,** self-hosted from `site/fonts/` (weights 300/400/500/600,
+  Latin subset with all Spanish characters, about 95 KB in total). Source: Fontsource
+  5.3.0 on jsDelivr.
+  - **Licence:** SIL Open Font License 1.1 (`site/fonts/OFL-IBM-Plex.txt`). It allows
+    free use on websites, including commercial use, and redistribution, as long as the
+    licence travels with the files.
+  - The OFL forbids selling the fonts on their own, and renaming modified versions with
+    the reserved name. Neither applies here. No fee and no permission are needed.
+  - **Rendering:** WOFF2 is supported by all current browsers. `font-display: swap`
+    shows text right away in the system font until Plex loads.
+  - **Why the earlier previews looked wrong:** the browser pane has no internet, so
+    Plex never loaded and Windows' Segoe UI showed instead. Previews now go through a
+    local web server.
+- **Headline wording:** «la biodiversidad de Puerto Rico» replaces «la vida en Borikén».
+  Reason: official terminology that institutions (the Trust, DRNA, CBD) accept.
+  «Borikén» stays in the project name.
+- **Front page:** removed the coordinate-precision clause from the facts sentence.
+  Reason: too much detail for the front page. It belongs on Vacíos y metas.

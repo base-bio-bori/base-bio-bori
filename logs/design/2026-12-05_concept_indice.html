@@ -14,13 +14,16 @@
     - The search is the biggest interactive object on the page.
     - Numbers are written as sentences, not dashboard tiles.
     - One highlighter colour, used only for the gap phrase and for selection.
-  Fonts load from Google here for preview only; the real site self-hosts them.
+  Fonts are self-hosted from site/fonts/.
   Every number is real (Phase 1 checks, 2026-12-05). The map area is a placeholder.
 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Self-hosted IBM Plex Sans (OFL 1.1), served from our own domain: no third-party requests.
+     font-display: swap shows text immediately in the fallback font while Plex loads. */
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 300; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
   :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#00E0C0; --mark-ink:#00806E;
           --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +44,7 @@
 
   /* hero */
   .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
-  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.02; letter-spacing: -.022em; max-width: 13.5em; }
+  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.12; letter-spacing: -.022em; max-width: 13.5em; }
   h1 b { font-weight: 600; }
   mark { color: inherit; background: color-mix(in srgb, var(--mark) 24%, transparent); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   /* alternative treatment for review: colour the words instead of highlighting them */
@@ -101,7 +104,7 @@
 </header>
 
 <section class="hero">
-  <h1>Todo lo que sabemos sobre la vida en <b>Borikén</b>, y <mark>dónde aún no sabemos.</mark></h1>
+  <h1>Todo lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>dónde aún no sabemos.</mark></h1>
   <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
 
   <form onsubmit="return false">
@@ -112,7 +115,7 @@
 </section>
 
 <section class="facts">
-  Hoy enlazamos <b>4,281,650</b> registros de Puerto Rico publicados en GBIF. El 95 % tiene coordenadas, pero <mark>solo el 9 % dice qué tan precisas son.</mark>
+  Hoy enlazamos <b>4,281,650</b> registros de Puerto Rico publicados en GBIF, de la montaña al arrecife.
   <small>Conteos del 5 de diciembre de 2026, tomados directamente de GBIF.</small>
 </section>
 

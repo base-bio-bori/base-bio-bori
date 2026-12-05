@@ -47,3 +47,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Loosened letter spacing (headline -0.022em; everything else 0).
 - Found that the preview has no internet, so IBM Plex never loaded. The previews showed
   the Windows fallback (Segoe UI).
+
+## 2026-12-05 13:55 AST — Self-hosted fonts
+
+- Added `site/fonts/` with four IBM Plex Sans WOFF2 files and `OFL-IBM-Plex.txt`.
+- The concept mock-up now loads fonts from `site/fonts/`. Headline line-height is
+  1.12, so the highlights no longer overlap.
+- Note: the four entries before this one carry wrong times (see DECISIONS.md, 13:55 entry).
