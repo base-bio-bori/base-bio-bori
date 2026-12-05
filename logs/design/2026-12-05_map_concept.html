@@ -54,7 +54,7 @@
   .coast { fill: none; stroke: var(--ink); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
   .lbl { font: 300 12.5px var(--sans); fill: var(--soft); pointer-events: none; }
   .lbl.sea { font-style: italic; letter-spacing: .3em; fill: var(--sea-ink); font-size: 12px; }
-  .sea { fill: var(--larimar); fill-opacity: .22; }   /* Caribbean turquoise (larimar with a green hue), light and transparent: the only ink the sea needs */
+  .sea { fill: var(--larimar); fill-opacity: .16; }   /* Caribbean turquoise (larimar with a green hue), light and transparent: the only ink the sea needs */
   #map.all .muni { fill: color-mix(in srgb, var(--mark) 10%, white); }
   #map.all .coast { stroke: var(--mark); stroke-width: 2; }
   .dragbox { fill: color-mix(in srgb, var(--mark) 8%, transparent); stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -221,6 +221,13 @@ Promise.all([
     document.getElementById('barlbl').textContent = km + ' km'; };
   drawScale(); addEventListener('resize', drawScale);
   render();
+}).catch(err => {
+  // Say why the island is missing instead of showing an empty sea. Usual cause: the page was
+  // opened from disk (file://), where browsers block fetch(); serve the repo root instead.
+  const t = el('text', { x: W / 2, y: H / 2, class: 'lbl', 'text-anchor': 'middle' }, svg);
+  t.textContent = location.protocol === 'file:'
+    ? 'No se pudo cargar el mapa: abre esta página desde el servidor local (http://127.0.0.1:8765/…), no como archivo.'
+    : 'No se pudo cargar el mapa: ' + err.message;
 });
 
 // ── Selection ─────────────────────────────────────────────────────────────────
