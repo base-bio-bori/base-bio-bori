@@ -479,3 +479,30 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   `<md:license id="…">`, so every PANGAEA licence was missed. Fixed. All 20 PANGAEA entries now
   state a licence (CC-BY-4.0 15, CC-BY-3.0 5).
 - No entry id, DOI, title, URL or scope changed.
+
+## 2026-12-05 17:39 AST — Link checker built (permanence protection C, step 05); first check
+- **Statuses:** `activo`, `movido`, `sin acceso` and `sin verificar`, plus a new one,
+  **`no comprobable`**, for answers that say nothing about the dataset (403, 429, 5xx,
+  timeouts, TLS errors, bot-check pages).
+  - Without it, a site that blocks robots would be marked dead.
+  - DOIs redirect by design, so a DOI link is never «movido». Only a plain URL with a
+    permanent redirect (301/308) is.
+- **GBIF:** www.gbif.org answers 403 to automated requests. Rejected: sending a browser
+  User-Agent, which would be posing as a person. Instead, entries whose link lands on gbif.org
+  (GBIF DOIs, prefix 10.15468: 1,139 entries) are checked through the GBIF API (registered,
+  deleted, or unknown key). GBIF entries with another publisher's DOI (153) are checked at
+  that DOI.
+- **Certificates:** Python's bundled store rejected BCO-DMO's valid chain. The checker uses the
+  operating system's store (`truststore`), the same one a browser trusts.
+- **Where results live:** `D:\basebiobori_data\link_checks\checks_<date>.csv`, as history
+  (not in the rebuildable `derived\`). Step 03 copies the newest status into the catalog
+  (new field `link_detail`). A dead link never removes an entry (protection D).
+- **First check (1,833 links):** activo 1,779; no comprobable 33 (24 bot-check pages, 5 HTTP
+  403, 4 connection refused); sin acceso 21.
+  - All 21 dead links are OBIS-SEAMAP DOIs (prefix 10.82144). The site is up, but its
+    `/dataset/<n>` pages return 404: the publisher appears to have moved its pages without
+    updating the DOIs.
+  - 20 of the 21 have another route through GBIF or OBIS, so protection B covers them; 1 has
+    only its DataONE copy.
+- **Open:** tell OBIS-SEAMAP about its broken DOIs (the user's call); rerun the check from time
+  to time; Wayback snapshots (protection E) are still to build.
