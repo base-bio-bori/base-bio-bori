@@ -39,3 +39,11 @@ Append-only record of structural changes (created, archived, moved, renamed).
 
 - Rewrote `logs/design/2026-12-05_concept_indice.html` in place (v3: no labels, larger
   search, numbers as a sentence). v2 is in git history (commit 7f94a0e).
+
+## 2026-12-05 16:05 AST — Concept «Índice» v3.1
+
+- Highlight is now full-height and translucent (24 %) and wraps cleanly across lines.
+  Added a review toggle for "colour the words instead".
+- Loosened letter spacing (headline -0.022em; everything else 0).
+- Found that the preview has no internet, so IBM Plex never loaded. The previews showed
+  the Windows fallback (Segoe UI).

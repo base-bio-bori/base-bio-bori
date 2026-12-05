@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#00E0C0;
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#00E0C0; --mark-ink:#00806E;
           --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
@@ -32,7 +32,7 @@
 
   /* header: name on the left, five words on the right */
   header { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0; gap: 24px; flex-wrap: wrap; }
-  .name { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .name { font-size: 19px; font-weight: 600; }
   .name span { font-weight: 300; }
   nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex-wrap: wrap; }
   nav a { color: var(--soft); }
@@ -41,9 +41,11 @@
 
   /* hero */
   .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
-  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: .98; letter-spacing: -.035em; max-width: 13.5em; }
+  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.02; letter-spacing: -.022em; max-width: 13.5em; }
   h1 b { font-weight: 600; }
-  h1 mark { color: inherit; background: linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 92%, transparent 92%); }
+  mark { color: inherit; background: color-mix(in srgb, var(--mark) 24%, transparent); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  /* alternative treatment for review: colour the words instead of highlighting them */
+  html[data-hl="text"] mark { background: none; color: var(--mark-ink); padding: 0; }
   .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
 
   /* search: the obvious next step */
@@ -59,16 +61,15 @@
 
   /* the numbers, as a sentence */
   .facts { margin-top: clamp(96px, 12vw, 180px); padding-top: 40px; border-top: 1px solid var(--ink);
-           font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.3; letter-spacing: -.015em; max-width: 26em; }
+           font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.35; letter-spacing: -.005em; max-width: 26em; }
   .facts b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .facts mark { color: inherit; background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 94%, transparent 94%); }
   .facts small { display: block; margin-top: 20px; font-size: 16px; letter-spacing: 0; color: var(--soft); line-height: 1.5; }
 
   /* explorer: map left, list right */
   .explore { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); margin-top: clamp(96px, 12vw, 180px); align-items: start; }
   @media (max-width: 960px) { .explore { grid-template-columns: 1fr; } }
   .map { aspect-ratio: 1 / 1; background: #F4F4F2; display: grid; place-items: center; color: #9A9A9A; font-size: 15px; }
-  h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.02em; line-height: 1.15; }
+  h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: 0; line-height: 1.2; }
   h2 span { color: var(--soft); font-weight: 300; }
   ol { list-style: none; margin-top: 28px; border-top: 1px solid var(--ink); }
   li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
@@ -137,11 +138,18 @@
 </footer>
 
 </div>
-<div class="rev" title="Solo para revisión: color de marca">
-  <button style="background:#00E0C0" onclick="document.documentElement.style.setProperty('--mark','#00E0C0')"></button>
-  <button style="background:#FF5A1F" onclick="document.documentElement.style.setProperty('--mark','#FF5A1F')"></button>
-  <button style="background:#C8F03C" onclick="document.documentElement.style.setProperty('--mark','#C8F03C')"></button>
-  <button style="background:#FFD23F" onclick="document.documentElement.style.setProperty('--mark','#FFD23F')"></button>
+<div class="rev" title="Solo para revisión">
+  <!-- each swatch sets the light colour (highlight) and a darker version that passes contrast as text -->
+  <button style="background:#00E0C0" onclick="setMark('#00E0C0','#00806E')" title="Bioluminiscente"></button>
+  <button style="background:#FF6000" onclick="setMark('#FF6000','#D24E00')" title="Naranja (cercano al Fideicomiso)"></button>
+  <button style="background:#C8F03C" onclick="setMark('#C8F03C','#5A7300')" title="Lima"></button>
+  <button style="background:#FFD23F" onclick="setMark('#FFD23F','#9A6B00')" title="Sol"></button>
+  <button style="width:auto;padding:0 8px;font:500 12px/22px var(--sans);background:#fff;color:#0B0B0B" onclick="toggleHl(this)">Resaltado</button>
 </div>
+<script>
+  const root = document.documentElement;
+  function setMark(light, dark) { root.style.setProperty('--mark', light); root.style.setProperty('--mark-ink', dark); }
+  function toggleHl(b) { const t = root.dataset.hl === 'text'; root.dataset.hl = t ? '' : 'text'; b.textContent = t ? 'Resaltado' : 'Texto en color'; }
+</script>
 </body>
 </html>
