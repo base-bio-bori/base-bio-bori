@@ -170,3 +170,14 @@ Append-only record of structural changes (created, archived, moved, renamed).
   GBIF rows carry their taxonomic coverage. Reran; `catalog/datasets.jsonl` has the new fields.
 - New `logs/revisit.md`: items set aside until the site works.
 - READMEs updated: project (step 6, the website), `catalog/`, `site/data/`.
+
+## 2026-12-05 18:33 AST — Step 06 inserted (record grid); site split into homepage and Explorar
+- Renumbered: `scripts/06_build_site_data.py` → `scripts/07_build_site_data.py`.
+  New `scripts/06_build_record_grid.py`.
+  References updated: `README.md`, `site/data/README.md`, the scripts' headers. (The 18:07 entries
+  above keep the old name, as written then.)
+- New data folders: `D:\basebiobori_data\raw\gbif_grid\<date>\` and `D:\basebiobori_data\derived\gbif_grid\`
+  (READMEs updated). New site file `site/data/grid.json`.
+- Site: `site/app.js` → `site/js/explorar.js` (rewritten); new `site/explorar/index.html`, `site/js/map.js`
+  (shared map code), `site/css/site.css` (shared styles); `site/index.html` is now the homepage only.
+- `site/data/catalog.json`: `place_ok` replaced by `coverage` and `gbif`.

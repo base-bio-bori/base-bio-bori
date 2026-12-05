@@ -5,7 +5,13 @@ set aside, and where its history is. When one is taken up, move it to `DECISIONS
 the outcome and strike it here.
 
 ## Site behaviour
-- **Entries with no known extent and the place filter.** Decided 2026-12-05: when a place is
+- **Grid cell size and sensitive species.** The record grid uses ≈ 2 km cells and broad groups.
+  Once the sensitive-species list exists, check whether some groups need coarser cells, and only
+  then consider showing individual points when a selection is small. See `DECISIONS.md` 18:33.
+- **Grid by dataset and group together.** Counts in the place are per dataset (all groups); the
+  grid colours follow the chosen group. Per-dataset-per-group counts would need a larger file.
+- **Years filter on the grid.** Not built; GBIF facets by year per cell would double the requests.
+- **Entries with no known extent and the place filter.** (Mostly solved 18:33: GBIF datasets are now placed by the record grid; the rest are in a collapsed «Sin ubicación precisa» group.) Decided 2026-12-05: when a place is
   picked on the map, the 818 entries with no known extent (mostly world collections) are
   hidden from the list, but **included in the raw-data download** when they match the other
   criteria (text, taxon group, data type). Revisit how to show them honestly once the site is

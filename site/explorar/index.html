@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorar — base bio bori</title>
+<meta name="description" content="Elige un lugar de Puerto Rico y encuentra todos los conjuntos de datos de biodiversidad que lo cubren, listos para descargar y citar.">
+<!--
+  Explorar: filters across the top; the map (record grid + place picker) on the left; the list of
+  datasets on the right, in four groups by how much ground each covers. Logic in ../js/explorar.js.
+-->
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body><div class="wide">
+
+<header>
+  <a class="name" href="../">base bio <span>bori</span></a>
+  <nav><a class="on" href="./">Explorar</a><a href="#" aria-disabled="true">Especies</a><a href="#" aria-disabled="true">Lugares</a><a href="#" aria-disabled="true">Vacíos y metas</a><a href="#" aria-disabled="true">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+</header>
+
+<section class="ex-top">
+  <h1>Explorar</h1>
+  <form class="search" id="search" role="search">
+    <input id="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="filters">
+    <span>Grupo</span><div class="chips" id="chips-taxa"></div>
+    <span>Tema</span><div class="chips" id="chips-flags"></div>
+    <span>Tipo de datos</span><div class="chips" id="chips-types"></div>
+  </div>
+</section>
+
+<section class="ex">
+  <div class="ex-map">
+    <div class="mapbox">
+      <div class="layers" role="tablist" aria-label="Cómo elegir el lugar">
+        <button class="on" role="tab" id="tab-all">Todo el archipiélago</button>
+        <button role="tab" id="tab-muni">Municipios</button>
+        <button role="tab" id="tab-area">Dibujar un área</button>
+        <button role="tab" id="tab-point">Coordenadas</button>
+      </div>
+      <svg class="map" id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios, con la densidad de registros de GBIF"></svg>
+      <div class="tip" id="tip"></div>
+      <div class="foot"><span id="scale"></span><span>Límites: Censo de EE. UU., 2024 (dominio público)</span></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="honest" id="gridnote">La cuadrícula muestra solo registros publicados en GBIF; la lista incluye todas las fuentes.</p>
+
+    <div class="place">
+      <strong id="ptitle">Todo el archipiélago</strong>
+      <p id="pdesc"></p>
+      <form class="ptform" id="pointform" hidden>
+        <label for="coords">Punto</label>
+        <input id="coords" type="text" autocomplete="off" spellcheck="false" placeholder="18.08, -67.89">
+        <div class="ptrow">
+          <label for="radius">Radio</label>
+          <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
+          <div class="units" role="group" aria-label="Unidad del radio"><button type="button" data-u="mi" class="on">millas</button><button type="button" data-u="km">km</button></div>
+        </div>
+        <button type="submit" class="find">Buscar en este punto</button>
+        <p class="fmt">Acepta 18.08, -67.89 · 18°04′48″N 67°53′24″O · 18 04.8 N 67 53.4 W · enlaces de Google Maps. También puedes hacer clic en el mapa.</p>
+        <p class="err" id="coorderr" role="alert"></p>
+      </form>
+      <div class="bbox" id="bbox" hidden></div>
+      <div class="acts"><button id="act-all" hidden>Todo el archipiélago</button><button id="act-clear" hidden>Borrar selección</button></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="sum">
+      <h2 id="count">Cargando el catálogo…</h2>
+      <button class="csv" id="download" disabled>Descargar lista (CSV)</button>
+    </div>
+    <div class="active" id="active"></div>
+
+    <details class="grp" id="g-reg" open>
+      <summary><h3>Registros en este lugar</h3><span></span></summary>
+      <p>Conjuntos publicados en GBIF con registros dentro del lugar elegido, ordenados por cuántos tienen aquí.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-est" open>
+      <summary><h3>Estudios en este lugar</h3><span></span></summary>
+      <p>Conjuntos de otras fuentes (DataONE, Dryad, Zenodo, PANGAEA…) cuya extensión es un sitio o un tramo de costa dentro del lugar elegido.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-isla" open>
+      <summary><h3>Cubren toda la isla</h3><span></span></summary>
+      <p>Estudios y capas que abarcan la isla o el archipiélago entero, así que también cubren tu lugar.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-sin">
+      <summary><h3>Sin ubicación precisa</h3><span></span></summary>
+      <p>Conjuntos con datos de Puerto Rico cuya extensión no dice dónde están: colecciones regionales o mundiales, o sin extensión. No los ubicamos en el mapa, pero van en la descarga si coinciden con tu búsqueda.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="#" aria-disabled="true">Privacidad</a><a href="#" aria-disabled="true">Términos</a><a href="#" aria-disabled="true">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="#" aria-disabled="true">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../js/map.js"></script>
+<script src="../js/explorar.js"></script>
+</body>
+</html>

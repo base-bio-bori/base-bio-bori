@@ -547,3 +547,41 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   place / place unknown) and a suggested citation, plus the catalog version to cite.
 - **Kept out for now:** a drawn area or point in the shareable address (only text and chips
   are kept in `#…`); the other menu pages (Especies, Lugares, …) are not built.
+
+## 2026-12-05 18:33 AST — Homepage and Explorar split; the map shows a GBIF record grid; datasets grouped by coverage
+- **Asked by the project lead:** the first Explorar page put everything on the homepage. Keep the
+  homepage for impact (a map preview that opens a separate Explorar page); make the list exportable
+  as CSV; think about how remote sensing and island-wide data fit, since they have no single point.
+- **Pitch agreed:** not a GBIF viewer. The map does two jobs: where the records are (GBIF only,
+  said on the map) and what data exist for a place (every source in the catalog).
+- **Record grid (new step 06):** counts of GBIF records with coordinates per 0.02° cell (≈ 2 km),
+  by taxon group and by dataset, from GBIF's occurrence search facets, one request per cell
+  (4,965 cells touching the Puerto Rico zone).
+  - **Changed from what was proposed:** a GBIF download with the project lead's account was
+    proposed for this. The facet counts give the same counts per cell without an account, without
+    downloading any record, and with nothing to host but counts; so the download is not needed.
+  - **Cell size ≈ 2 km:** finer than 5 km (too coarse for an island 35 km across), 4× fewer requests
+    than 1 km, and only broad groups are counted, so no species location is shown. Revisit when the
+    sensitive-species list exists.
+  - **Degrees, not a projected grid:** GBIF asks for latitude/longitude ranges; at 18° N the cell
+    area varies by < 0.5% across the archipelago, so cells stay comparable. Nothing is measured on them.
+  - **Peces** is approximated as Chordata minus its non-fish classes (bony fish have no class in the
+    GBIF backbone). **Corales** = Anthozoa (includes sea anemones).
+  - Rejected: plotting every record (about 4 million points: too heavy for a browser, false
+    precision since most records state no coordinate uncertainty, and a risk for sensitive species);
+    GBIF's live map tiles (cannot use our groups or link cells to catalog entries).
+- **Four groups instead of hiding entries:** once a place is picked, each dataset goes to
+  - «Registros en este lugar»: in GBIF with records in the selected cells (with that count);
+  - «Estudios en este lugar»: not in GBIF, extent < 1° wide touching the place;
+  - «Cubren toda la isla»: not in GBIF, extent 1–5° wide touching the place (island-wide surveys now,
+    environmental layers in Phase 4);
+  - «Sin ubicación precisa»: not in GBIF with a wider or unknown extent, or in GBIF with no records
+    with coordinates. Collapsed, but in the CSV.
+  A GBIF dataset whose grid records are all elsewhere is left out: we know it has none there.
+  This replaces `place_ok` (decision 18:07) and shrinks the «unknown place» set, since most of the
+  818 entries with no extent are GBIF datasets that the grid now places.
+- **Remote sensing:** almost none is in the catalog yet. About 198 of the 3,553 datasets in the
+  Phase 4 queue have remote-sensing words in their titles (land cover, Landsat, lidar). They belong
+  with the island-wide layers, not on the record grid; the homepage says «Próximamente».
+- **CSV:** the existing download was renamed «Descargar lista (CSV)», moved next to the result count,
+  and now has the group and the records in the place.

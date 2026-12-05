@@ -1,176 +1,34 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-root="./">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>base bio bori — biodiversidad de Puerto Rico</title>
 <meta name="description" content="Índice de los datos de biodiversidad de Puerto Rico: enlaces a los datos originales, listos para descargar y citar.">
 <!--
-  Explorar (home). Built from the signed-off design mock-ups in logs/design/:
-    «Índice» (2026-12-05_concept_indice.html) for the page, «Carta» (2026-12-05_map_concept.html) for the map.
-  Data: data/catalog.json (scripts/06_build_site_data.py), data/pr_municipios.geojson and
-  data/pr_costa.geojson (scripts/01_prepare_boundaries.py). Logic in app.js.
-  Static: no build step, no third-party requests (fonts are self-hosted).
-  Serve this folder (it uses fetch(), which browsers block on file://).
+  Homepage: impact and a way in. The full map, filters and list are on explorar/.
+  From the «Índice» mock-up (logs/design/2026-12-05_concept_indice.html).
+  Data: data/catalog.json and data/grid.json (scripts/07_build_site_data.py), data/pr_*.geojson (step 01).
+  Static: no build step, no third-party requests. Serve the folder (fetch() is blocked on file://).
 -->
-<style>
-  /* Self-hosted IBM Plex Sans (OFL 1.1): no third-party requests. */
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 300; font-display: swap; src: url("fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
-  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000; --mark-ink:#D24E00;
-          --larimar:#4FCFBF; --sea-ink:#2A8F84;
-          --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  body { padding: 0 var(--gut); }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: color-mix(in srgb, var(--mark) 18%, transparent); color: inherit; }
-  .wrap { max-width: 1240px; margin: 0 auto; }
-  [hidden] { display: none !important; }
-
-  /* header: name on the left, five words on the right */
-  header { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0; gap: 24px; flex-wrap: wrap; }
-  .name { font-size: 19px; font-weight: 600; }
-  .name span { font-weight: 300; }
-  header nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex-wrap: wrap; }
-  header nav a { color: var(--soft); }
-  header nav a.on, header nav a:hover { color: var(--ink); }
-  header nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.6vw, 40px); }
-
-  /* hero */
-  .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
-  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.12; letter-spacing: -.022em; max-width: 13.5em; }
-  h1 b { font-weight: 600; }
-  mark { color: inherit; padding-bottom: .24em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M2 13 C 30 6, 90 4.5, 150 6 C 215 7.5, 270 3, 330 4 C 368 4.5, 392 5, 398 9 C 399.5 13, 393 17.5, 372 17 C 318 15.5, 262 19, 200 20 C 140 21, 70 22.5, 26 21.5 C 8 21, 1 18, 2 13 Z' fill='%23FF6000' fill-opacity='.88'/%3E%3C/svg%3E")
-                     left bottom / 100% .37em no-repeat; }
-  .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
-
-  /* search */
-  .search { margin-top: 48px; max-width: 920px; display: flex; border: 2px solid var(--ink); background: #fff; }
-  .search:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 30%, transparent); }
-  .search input { flex: 1; min-width: 0; border: 0; outline: 0; font: 400 clamp(19px, 1.9vw, 24px)/1 var(--sans); padding: 26px; background: transparent; color: var(--ink); }
-  .search input::placeholder { color: #8A8A8A; }
-  .search button { border: 0; background: var(--ink); color: #fff; font: 500 clamp(17px, 1.6vw, 20px)/1 var(--sans); padding: 0 clamp(24px, 3vw, 44px); cursor: pointer; }
-  .search button:hover { background: #2A2A2A; }
-  .try { margin-top: 18px; font-size: 17px; color: var(--soft); max-width: 920px; line-height: 1.7; }
-  .try a { color: var(--ink); border-bottom: 1px solid #BDBDBD; cursor: pointer; }
-  .try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 12%, white); }
-
-  /* the numbers, as a sentence */
-  .facts { margin-top: clamp(96px, 12vw, 180px); padding-top: 40px; border-top: 1px solid var(--ink);
-           font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.35; letter-spacing: -.005em; max-width: 26em; }
-  .facts b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .facts small { display: block; margin-top: 20px; font-size: 16px; letter-spacing: 0; color: var(--soft); line-height: 1.5; }
-
-  /* explorer: map + filters left, results right */
-  .explore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); margin-top: clamp(96px, 12vw, 180px); align-items: start; scroll-margin-top: 24px; }
-  @media (max-width: 960px) { .explore { grid-template-columns: 1fr; } }
-  h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: 0; line-height: 1.2; }
-  h2 span { color: var(--soft); font-weight: 300; }
-  h3 { font-weight: 500; font-size: 15px; margin: 28px 0 10px; }
-
-  /* map (from «Carta») */
-  .mapbox { position: relative; }
-  .layers { display: flex; gap: 22px; font-size: 15px; flex-wrap: wrap; margin-bottom: 12px; }
-  .layers button { all: unset; cursor: pointer; color: var(--soft); padding-bottom: 6px; }
-  .layers button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
-  #map { width: 100%; height: auto; display: block; touch-action: none; user-select: none; cursor: crosshair; }
-  .muni { fill: #FFFFFF; stroke: #C9C9C9; stroke-width: .6; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .12s; }
-  .muni:hover { fill: #F3F3F1; }
-  .muni.sel { fill: color-mix(in srgb, var(--mark) 16%, white); }
-  .selline { fill: none; stroke: var(--mark); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .coast { fill: none; stroke: var(--ink); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .lbl { font: 300 12.5px var(--sans); fill: var(--soft); pointer-events: none; }
-  .lbl.sea { font-style: italic; letter-spacing: .3em; fill: var(--sea-ink); font-size: 12px; }
-  .sea { fill: var(--larimar); fill-opacity: .16; }
-  #map.all .muni { fill: color-mix(in srgb, var(--mark) 10%, white); }
-  #map.all .coast { stroke: var(--mark); stroke-width: 2; }
-  .dragbox { fill: color-mix(in srgb, var(--mark) 8%, transparent); stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .hit { fill: none; stroke: var(--sea-ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .pin { fill: var(--mark); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; padding: 6px 9px; opacity: 0; transition: opacity .1s; white-space: nowrap; }
-  .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--soft); margin-top: 8px; }
-  .place { margin-top: 20px; }
-  .place p { font-size: 15px; line-height: 1.55; color: var(--soft); margin-top: 6px; }
-  .place strong { font-weight: 500; font-size: 18px; }
-  .acts { display: flex; gap: 20px; font-size: 15px; margin-top: 10px; }
-  .acts button { all: unset; cursor: pointer; color: var(--ink); box-shadow: inset 0 -1px 0 var(--soft); }
-  .bbox { font: 400 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; background: #F5F5F3; padding: 10px 12px; line-height: 1.6; margin-top: 10px; }
-  .bbox .note { font-family: var(--sans); color: var(--soft); }
-  .ptform { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .ptform label { font-size: 14px; color: var(--soft); }
-  .ptform input { font: 400 17px var(--sans); padding: 11px 13px; border: 1px solid var(--ink); border-radius: 0; width: 100%; background: #fff; color: var(--ink); }
-  .ptform input:focus { outline: 2px solid var(--mark); outline-offset: -1px; }
-  .ptrow { display: flex; gap: 10px; align-items: center; }
-  .ptrow input { width: 84px; }
-  .units { display: inline-flex; border: 1px solid var(--ink); }
-  .units button { all: unset; cursor: pointer; padding: 10px 12px; font-size: 15px; }
-  .units button.on { background: var(--ink); color: #fff; }
-  .find { all: unset; cursor: pointer; text-align: center; padding: 12px; border: 1px solid var(--ink); font-size: 16px; font-weight: 500; }
-  .find:hover { background: #F3F3F1; }
-  .fmt { font-size: 13px !important; color: #8A8A8A !important; }
-  .err { font-size: 14px !important; color: #B23A00 !important; } .err:empty { display: none; }
-
-  /* filter chips: toggle buttons; the count says how many results each would give */
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { all: unset; cursor: pointer; font-size: 15px; padding: 7px 12px; border: 1px solid #C9C9C9; display: inline-flex; gap: 8px; align-items: baseline; }
-  .chip:hover { border-color: var(--ink); }
-  .chip small { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
-  .chip[aria-pressed="true"] small { color: #C9C9C9; }
-  .chip:disabled { cursor: default; color: #B5B5B5; border-color: var(--hair); }
-  .chip:focus-visible, .layers button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-  .note-small { font-size: 13px; color: #8A8A8A; line-height: 1.5; margin-top: 10px; }
-
-  /* results */
-  .count small { display: block; font-size: 15px; color: var(--soft); margin-top: 8px; line-height: 1.5; font-weight: 300; }
-  .active { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: 14px; }
-  .active button { all: unset; cursor: pointer; border-bottom: 1px solid var(--soft); }
-  ol { list-style: none; margin-top: 24px; border-top: 1px solid var(--ink); }
-  li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
-  li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 7%, white), transparent); }
-  li a strong { font-weight: 500; font-size: 17px; line-height: 1.3; }
-  li a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  li .n { font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
-  li .n small { display: block; font-size: 13px; color: var(--soft); line-height: 1.3; }
-  li p { grid-column: 1 / -1; font-size: 14px; color: var(--soft); line-height: 1.5; }
-  li .dead { color: #B23A00; }
-  .empty { padding: 28px 0; color: var(--soft); font-size: 16px; line-height: 1.5; border-bottom: 1px solid var(--hair); }
-  .more { all: unset; cursor: pointer; display: inline-block; margin-top: 16px; font-size: 18px; font-weight: 300; color: var(--soft); font-style: italic; }
-  .more:hover { color: var(--mark-ink); }
-  .get { margin-top: 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-  .get button { all: unset; cursor: pointer; background: var(--ink); color: #fff; font-size: 18px; font-weight: 500; padding: 20px 30px; }
-  .get button:hover { background: #2A2A2A; }
-  .get button:disabled { background: #D9D9D9; color: #8A8A8A; cursor: default; }
-  .get p { font-size: 15px; color: var(--soft); line-height: 1.5; max-width: 26em; }
-  .loading { color: var(--soft); font-size: 15px; padding: 20px 0; }
-
-  footer { margin: clamp(120px, 14vw, 200px) 0 48px; padding-top: 28px; border-top: 1px solid var(--hair);
-           display: flex; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; font-size: 15px; color: var(--soft); line-height: 1.6; }
-  footer p { max-width: 34em; }
-  footer p b { color: var(--ink); font-weight: 500; }
-  footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
-</style>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body><div class="wrap">
 
 <header>
   <a class="name" href="./">base bio <span>bori</span></a>
-  <nav><a class="on" href="./">Explorar</a><a href="#" aria-disabled="true">Especies</a><a href="#" aria-disabled="true">Lugares</a><a href="#" aria-disabled="true">Vacíos y metas</a><a href="#" aria-disabled="true">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+  <nav><a href="explorar/">Explorar</a><a href="#" aria-disabled="true">Especies</a><a href="#" aria-disabled="true">Lugares</a><a href="#" aria-disabled="true">Vacíos y metas</a><a href="#" aria-disabled="true">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
 </header>
 
 <section class="hero">
   <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>lo que aún nos falta por conocer.</mark></h1>
   <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
-
-  <form class="search" id="search" role="search">
-    <input id="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
+  <!-- Without JavaScript the form still works: explorar/ reads ?q= too. -->
+  <form class="search" id="search" role="search" action="explorar/" method="get">
+    <input id="q" name="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
     <button type="submit">Buscar</button>
   </form>
-  <p class="try">Prueba con <a data-q="coquí">coquí</a>, <a data-q="El Yunque">El Yunque</a>, <a data-q="Luquillo">Luquillo</a>, <a data-q="coral">corales</a> o <a data-flag="invasoras">especies invasoras</a>.</p>
+  <p class="try">Prueba con <a href="explorar/#q=coqu%C3%AD">coquí</a>, <a href="explorar/#q=El%20Yunque">El Yunque</a>, <a href="explorar/#q=Luquillo">Luquillo</a>, <a href="explorar/#taxa=corales">corales</a> o <a href="explorar/#flags=invasoras">especies invasoras</a>.</p>
 </section>
 
 <section class="facts">
@@ -178,57 +36,28 @@
   <small>Registros: conteo de GBIF del 5 de diciembre de 2026. Conjuntos de datos: catálogo base-bio-bori, <span id="built">…</span>.</small>
 </section>
 
-<section class="explore" id="explorar">
-  <div>
-    <div class="mapbox">
-      <div class="layers" role="tablist" aria-label="Cómo elegir el lugar">
-        <button class="on" role="tab" id="tab-all">Todo el archipiélago</button>
-        <button role="tab" id="tab-muni">Municipios</button>
-        <button role="tab" id="tab-area">Dibujar un área</button>
-        <button role="tab" id="tab-point">Coordenadas</button>
-      </div>
-      <svg id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios"></svg>
-      <div class="tip" id="tip"></div>
-      <div class="foot"><span id="scale"></span><span>Límites: Censo de EE. UU., 2024 (dominio público)</span></div>
-    </div>
+<section class="section">
+  <h2>Dónde están los registros <span>y dónde faltan</span></h2>
+  <p class="sub">Cada celda muestra cuántos registros con coordenadas hay en GBIF. Haz clic en el mapa para elegir un lugar y ver todos los conjuntos de datos que lo cubren, de todas las fuentes.</p>
+  <a class="preview" href="explorar/" aria-label="Abrir el mapa para explorar">
+    <svg class="map" id="map" role="img" aria-label="Mapa de Puerto Rico con la densidad de registros de GBIF"></svg>
+    <span class="go">Explorar el mapa →</span>
+  </a>
+  <div class="legend" id="legend"></div>
+  <p class="honest">La cuadrícula muestra solo registros publicados en GBIF; la lista de Explorar incluye todas las fuentes.</p>
+</section>
 
-    <div class="place">
-      <strong id="ptitle">Todo el archipiélago</strong>
-      <p id="pdesc"></p>
-      <form class="ptform" id="pointform" hidden>
-        <label for="coords">Punto</label>
-        <input id="coords" type="text" autocomplete="off" spellcheck="false" placeholder="18.08, -67.89">
-        <div class="ptrow">
-          <label for="radius">Radio</label>
-          <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
-          <div class="units" role="group" aria-label="Unidad del radio"><button type="button" data-u="mi" class="on">millas</button><button type="button" data-u="km">km</button></div>
-        </div>
-        <button type="submit" class="find">Buscar en este punto</button>
-        <p class="fmt">Acepta 18.08, -67.89 · 18°04′48″N 67°53′24″O · 18 04.8 N 67 53.4 W · enlaces de Google Maps. También puedes hacer clic en el mapa.</p>
-        <p class="err" id="coorderr" role="alert"></p>
-      </form>
-      <div class="bbox" id="bbox" hidden></div>
-      <div class="acts"><button id="act-all" hidden>Todo el archipiélago</button><button id="act-clear" hidden>Borrar selección</button></div>
-    </div>
+<section class="section">
+  <h2>Por grupo de organismos</h2>
+  <div class="tiles" id="tiles"></div>
+  <p class="honest">Conjuntos: los que el catálogo clasifica en ese grupo por sus palabras clave. Registros: con coordenadas en GBIF, dentro de la cuadrícula.</p>
+</section>
 
-    <h3>Grupo de organismos</h3>
-    <div class="chips" id="chips-taxa"></div>
-    <h3>Tema</h3>
-    <div class="chips" id="chips-flags"></div>
-    <h3>Tipo de datos</h3>
-    <div class="chips" id="chips-types"></div>
-    <p class="note-small">Grupos, temas y tipos salen de las palabras de cada conjunto (título, palabras clave y, en GBIF, su cobertura taxonómica). Un conjunto sin clasificar no aparece al filtrar por grupo.</p>
-  </div>
-
-  <div>
-    <h2 class="count" id="count">Cargando el catálogo…</h2>
-    <div class="active" id="active"></div>
-    <ol id="results"><li class="loading">Cargando…</li></ol>
-    <button class="more" id="more" hidden>y más…</button>
-    <div class="get">
-      <button id="download" disabled>Descargar y citar</button>
-      <p id="getnote">Te damos los enlaces a los datos originales, su licencia y una cita sugerida, en una tabla (CSV).</p>
-    </div>
+<section class="section">
+  <div class="soon">
+    <strong>Capas de toda la isla</strong>
+    <em>Próximamente</em>
+    <p>Clima, elevación, suelos, cobertura del terreno e imágenes de satélite: capas que cubren todo el archipiélago, con su resolución, sus años y su fuente, y cómo recortarlas a tu área.</p>
   </div>
 </section>
 
@@ -238,6 +67,34 @@
 </footer>
 
 </div>
-<script src="app.js"></script>
+<script src="js/map.js"></script>
+<script>
+// Homepage: draw the preview map and fill the numbers. Everything else lives on explorar/.
+const $ = id => document.getElementById(id);
+const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
+$('legend').innerHTML = BBB.legendHTML;
+BBB.load().then(([munisFC, coast, cat, grid]) => {
+  const { g } = BBB.drawBase($('map'), munisFC, coast);
+  BBB.drawGrid(g.grid, grid, c => c[2]);
+  $('nsets').textContent = BBB.fmt(cat.entries.length);
+  $('built').textContent = 'versión del ' + cat.built.slice(0, 10);
+  // Tiles: datasets tagged with the group, and records of the group in the grid.
+  const ti = cat.fields.indexOf('taxa');
+  for (const t of TAXA) {
+    const nsets = cat.entries.filter(r => r[ti].includes(t)).length;
+    const gi = grid.groups.indexOf(t);
+    const nrec = grid.cells.reduce((s, c) => s + c[3][gi], 0);
+    const a = document.createElement('a'); a.href = 'explorar/#taxa=' + encodeURIComponent(t);
+    a.innerHTML = '<strong></strong><span></span>';
+    a.firstChild.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    a.lastChild.textContent = `${BBB.fmt(nsets)} conjuntos · ${BBB.fmt(nrec)} registros`;
+    $('tiles').appendChild(a);
+  }
+}).catch(err => {
+  const msg = location.protocol === 'file:' ? 'Abre esta página desde un servidor, no como archivo.' : 'No se pudo cargar el mapa: ' + err.message;
+  BBB.el('text', { x: BBB.W / 2, y: BBB.H / 2, class: 'lbl', 'text-anchor': 'middle' }, $('map')).textContent = msg;
+  console.error(err);
+});
+</script>
 </body>
 </html>
