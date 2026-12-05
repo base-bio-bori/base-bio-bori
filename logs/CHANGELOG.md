@@ -80,3 +80,8 @@ Append-only record of structural changes (created, archived, moved, renamed).
   - added the «Dibujar un área» lat/long box and the «Coordenadas» point + radius tabs;
   - the sea is now turquoise;
   - the selection code was restructured.
+
+## 2026-12-05 14:44 AST — Homepage: «y más…» under the featured sources
+
+- `logs/design/2026-12-05_concept_indice.html`: added a «y más…» link under the seven
+  featured sources, to show they are a sample. It will lead to the full list of sources.
