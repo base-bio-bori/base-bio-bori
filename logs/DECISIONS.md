@@ -84,3 +84,31 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - an editorial headline that names the gaps: «Todo lo que sabemos sobre la vida en
     Borikén, y dónde aún no sabemos.»;
   - real numbers as the hero, including the 9.4 % precision gap.
+
+## 2026-12-05 15:40 AST — Concept «Índice» v3; target adopter: PR Science, Technology & Research Trust
+
+- **v3 design changes:**
+  - Removed every small uppercase mono label. Reason: the user said they give away an AI look.
+  - Kept the headline type.
+  - Made the search a large boxed field with a «Buscar» button, plus plain-language
+    examples («Prueba con coquí, Cabo Rojo…»).
+  - Numbers are written as a sentence.
+  - One typeface (IBM Plex Sans).
+- **Target adopter:** the PR Science, Technology & Research Trust (prsciencetrust.org).
+  Checked its site on 2026-12-05. It runs a **Puerto Rico Center for Tropical
+  Biodiversity**, whose stated goals include:
+  - "a database to enable the sharing of such information on biological/data collections";
+  - a searchable curated collection of specimens or environmental genomic data;
+  - links with analogous efforts in the Caribbean;
+  - a legal framework for biodiversity resources and benefit sharing.
+
+  The portal directly serves the database and Caribbean-links goals. The genetic sources
+  (BOLD, GenBank, eDNA in GBIF) matter for its bioprospecting and benefit-sharing work.
+- **Trust visual identity** (computed CSS, 2026-12-05):
+  - colours: charcoal rgb(40,42,51) #282A33, orange rgb(255,96,0) #FF6000, yellow
+    #FFAE03, teal #39C0C4;
+  - fonts: Open Sans, Inter, Accountant-Pro;
+  - site default language: English.
+- **Implication (proposed, not decided):** make the highlighter orange (close to the
+  Trust's #FF6000) and the ink charcoal (#282A33). The site then sits comfortably beside
+  the Trust's brand if adopted, while keeping its own identity.

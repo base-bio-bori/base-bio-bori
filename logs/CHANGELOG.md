@@ -34,3 +34,8 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Moved `logs/design/2026-12-05_style_tile.html` to
   `archive/2026-12-05/style_tile_v1_rejected.html`.
 - Added `logs/design/2026-12-05_concept_indice.html` (single-concept homepage mock-up).
+
+## 2026-12-05 15:40 AST — Concept «Índice» v3
+
+- Rewrote `logs/design/2026-12-05_concept_indice.html` in place (v3: no labels, larger
+  search, numbers as a sentence). v2 is in git history (commit 7f94a0e).

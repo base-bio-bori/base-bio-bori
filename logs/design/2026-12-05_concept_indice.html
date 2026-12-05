@@ -3,172 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>base-bio-bori — concepto «Índice»</title>
+<title>base bio bori</title>
 <!--
-  Design concept «Índice» (v2, after the first style tile was rejected as too generic).
-  Idea: the site is a field index, part herbarium label and part nautical chart. White
-  paper, black ink, hairline rules, square corners, and one luminous colour used only to
-  mark what you select (a highlighter on a field notebook).
-  Fonts: IBM Plex Sans + IBM Plex Mono (open licence; built for technical/scientific use;
-  excellent Spanish coverage). They load from Google here for preview only; the real site
-  self-hosts them.
-  Every number is real, from the Phase 1 checks on 2026-12-05. The map is a placeholder,
-  not data.
+  Concept «Índice», v3. Changes after feedback: the small uppercase labels looked AI-made;
+  keep the headline type; make the search more obvious; it must feel institutional enough
+  for the PR Science, Technology & Research Trust to adopt.
+  Rules for this version:
+    - No decorative labels, eyebrows, numbering or tags. Every piece of text has a job.
+    - One typeface (IBM Plex Sans): light weights for display, regular for reading.
+    - The search is the biggest interactive object on the page.
+    - Numbers are written as sentences, not dashboard tiles.
+    - One highlighter colour, used only for the gap phrase and for selection.
+  Fonts load from Google here for preview only; the real site self-hosts them.
+  Every number is real (Phase 1 checks, 2026-12-05). The map area is a placeholder.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #FFFFFF; --ink: #0B0B0B; --grey: #6B6B6B; --rule: #0B0B0B; --hair: #E4E4E4;
-    --mark: #00E0C0;             /* signature: bioluminescent bay (Bahía Mosquito, Vieques) */
-    --sans: 'IBM Plex Sans', system-ui, sans-serif;
-    --mono: 'IBM Plex Mono', ui-monospace, monospace;
-    --gut: clamp(20px, 4vw, 56px);
-  }
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#00E0C0;
+          --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { padding: 0 var(--gut); }
   a { color: inherit; text-decoration: none; }
-  .tag { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-  .grey { color: var(--grey); }
   ::selection { background: var(--mark); }
+  .wrap { max-width: 1240px; margin: 0 auto; }
 
-  /* ---------- header: one hairline, nothing else ---------- */
-  header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 22px 0 18px;
-           border-bottom: 1px solid var(--rule); }
-  .mark-word { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-  .mark-word i { display: inline-block; width: 9px; height: 9px; background: var(--mark); margin-right: 10px; vertical-align: 0; }
-  nav { display: flex; gap: clamp(14px, 2.4vw, 36px); font-size: 14px; }
-  nav a { padding-bottom: 2px; }
-  nav a.on { box-shadow: inset 0 -6px 0 var(--mark); }
-  nav .lang { color: var(--grey); font-family: var(--mono); font-size: 12px; align-self: center; }
+  /* header: name on the left, five words on the right */
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0; gap: 24px; flex-wrap: wrap; }
+  .name { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .name span { font-weight: 300; }
+  nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex-wrap: wrap; }
+  nav a { color: var(--soft); }
+  nav a.on, nav a:hover { color: var(--ink); }
+  nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.6vw, 40px); }
 
-  /* ---------- hero: an editorial statement, set big ---------- */
-  .hero { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; padding: clamp(56px, 10vw, 140px) 0 clamp(40px, 6vw, 80px); }
-  .hero .tag { grid-column: 1 / span 12; margin-bottom: 28px; }
-  .hero h1 { grid-column: 1 / span 11; font-weight: 300; font-size: clamp(40px, 7.4vw, 112px);
-             line-height: .98; letter-spacing: -.035em; }
-  .hero h1 b { font-weight: 600; }
-  .hero h1 mark { background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); color: inherit; }
-  .hero p { grid-column: 1 / span 6; margin-top: 36px; font-size: 18px; line-height: 1.55; color: #333; max-width: 46ch; }
-  @media (max-width: 760px) { .hero h1, .hero p { grid-column: 1 / -1; } }
+  /* hero */
+  .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
+  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: .98; letter-spacing: -.035em; max-width: 13.5em; }
+  h1 b { font-weight: 600; }
+  h1 mark { color: inherit; background: linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 92%, transparent 92%); }
+  .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
 
-  /* ---------- search: a single ruled line, like writing on a label ---------- */
-  .search { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px;
-            border-bottom: 2px solid var(--ink); padding-bottom: 14px; max-width: 980px; }
-  .search span { font-size: clamp(20px, 2.4vw, 30px); font-weight: 300; color: #9A9A9A; }
-  .search b { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; background: var(--ink);
-              color: var(--paper); padding: 14px 18px; }
-  .taxa { margin-top: 18px; font-size: 15px; line-height: 2; max-width: 980px; color: var(--grey); }
-  .taxa a { color: var(--ink); }
-  .taxa a.flag { box-shadow: inset 0 -5px 0 var(--mark); }
-  .taxa s { text-decoration: none; margin: 0 10px; color: #BDBDBD; }
+  /* search: the obvious next step */
+  form { margin-top: 48px; max-width: 920px; display: flex; border: 2px solid var(--ink); background: #fff; }
+  form:focus-within { box-shadow: 0 0 0 4px var(--mark); }
+  input { flex: 1; min-width: 0; border: 0; outline: 0; font: 400 clamp(19px, 1.9vw, 24px)/1 var(--sans); padding: 26px; background: transparent; color: var(--ink); }
+  input::placeholder { color: #8A8A8A; }
+  button { border: 0; background: var(--ink); color: #fff; font: 500 clamp(17px, 1.6vw, 20px)/1 var(--sans); padding: 0 clamp(24px, 3vw, 44px); cursor: pointer; }
+  button:hover { background: #2A2A2A; }
+  .try { margin-top: 18px; font-size: 17px; color: var(--soft); max-width: 920px; line-height: 1.7; }
+  .try a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }
+  .try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 25%, white); }
 
-  /* ---------- numbers: the data tell the story, including the gaps ---------- */
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(64px, 9vw, 120px);
-           border-top: 1px solid var(--rule); }
-  .stat { padding: 22px 24px 30px 0; border-right: 1px solid var(--hair); }
-  .stat + .stat { padding-left: 24px; }
-  .stat:last-child { border-right: 0; }
-  .stat .n { font-weight: 300; font-size: clamp(40px, 5.6vw, 84px); letter-spacing: -.04em; line-height: 1;
-             font-variant-numeric: tabular-nums; margin-top: 18px; }
-  .stat .n small { font-size: .45em; letter-spacing: -.01em; }
-  .stat p { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #333; max-width: 30ch; }
-  .stat.gap .n { box-shadow: inset 0 -.18em 0 var(--mark); display: inline-block; }
-  @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } .stat { border-right: 0; border-bottom: 1px solid var(--hair); padding-left: 0 !important; } }
+  /* the numbers, as a sentence */
+  .facts { margin-top: clamp(96px, 12vw, 180px); padding-top: 40px; border-top: 1px solid var(--ink);
+           font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.3; letter-spacing: -.015em; max-width: 26em; }
+  .facts b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .facts mark { color: inherit; background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 94%, transparent 94%); }
+  .facts small { display: block; margin-top: 20px; font-size: 16px; letter-spacing: 0; color: var(--soft); line-height: 1.5; }
 
-  /* ---------- explorer: map + index table ---------- */
-  .explore { display: grid; grid-template-columns: 5fr 7fr; gap: 0 40px; margin-top: clamp(64px, 9vw, 120px);
-             border-top: 1px solid var(--rule); padding-top: 22px; }
+  /* explorer: map left, list right */
+  .explore { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); margin-top: clamp(96px, 12vw, 180px); align-items: start; }
   @media (max-width: 960px) { .explore { grid-template-columns: 1fr; } }
-  .map { aspect-ratio: 4 / 3; margin-top: 18px; position: relative;
-         background: repeating-linear-gradient(-45deg, transparent 0 7px, #EFEFEF 7px 8px); border: 1px solid var(--hair); }
-  .map .tag { position: absolute; left: 14px; bottom: 12px; background: var(--paper); padding: 6px 8px; }
-  .map .tag.tr { left: auto; right: 14px; top: 12px; bottom: auto; }
+  .map { aspect-ratio: 1 / 1; background: #F4F4F2; display: grid; place-items: center; color: #9A9A9A; font-size: 15px; }
+  h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.02em; line-height: 1.15; }
+  h2 span { color: var(--soft); font-weight: 300; }
+  ol { list-style: none; margin-top: 28px; border-top: 1px solid var(--ink); }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
+  li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 14%, white), transparent); }
+  li strong { font-weight: 500; font-size: 18px; line-height: 1.3; }
+  li .n { font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
+  li p { grid-column: 1 / -1; font-size: 15px; color: var(--soft); line-height: 1.45; }
+  .get { margin-top: 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .get a { background: var(--ink); color: #fff; font-size: 18px; font-weight: 500; padding: 20px 30px; }
+  .get a:hover { background: #2A2A2A; }
+  .get p { font-size: 15px; color: var(--soft); line-height: 1.5; max-width: 26em; }
 
-  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
-  th { text-align: left; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--grey);
-       padding: 0 10px 10px 0; border-bottom: 1px solid var(--rule); }
-  td { padding: 16px 10px 16px 0; border-bottom: 1px solid var(--hair); vertical-align: top; line-height: 1.4; }
-  td.no, td.num { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  td.num, td.no { white-space: nowrap; }
-  td.num { text-align: right; }
-  th.r { text-align: right; }
-  td .src { display: block; font: 400 11.5px/1.4 var(--mono); color: var(--grey); margin-top: 4px; }
-  tr:hover td { background: color-mix(in srgb, var(--mark) 16%, white); }
-  .pill { font: 500 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--ink); padding: 3px 5px; white-space: nowrap; }
-  .pill.m { background: var(--mark); border-color: var(--mark); }
-  .cta { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 16px; flex-wrap: wrap; }
-  .cta b { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; background: var(--mark); padding: 14px 18px; }
-  .cta span { font-size: 13px; color: var(--grey); }
+  footer { margin: clamp(120px, 14vw, 200px) 0 48px; padding-top: 28px; border-top: 1px solid var(--hair);
+           display: flex; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; font-size: 15px; color: var(--soft); line-height: 1.6; }
+  footer p { max-width: 34em; }
+  footer p b { color: var(--ink); font-weight: 500; }
+  footer nav { font-size: 15px; gap: 24px; }
 
-  footer { margin: clamp(80px, 10vw, 140px) 0 40px; border-top: 1px solid var(--rule); padding-top: 20px;
-           display: grid; grid-template-columns: 1fr auto; gap: 16px; }
-  footer p { font-size: 14px; max-width: 52ch; line-height: 1.5; }
-  footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
-
-  /* ---------- review-only control (not part of the design) ---------- */
-  .swatch { position: fixed; right: 16px; bottom: 16px; background: #fff; border: 1px solid #0B0B0B; padding: 10px 12px;
-            font: 500 10.5px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; z-index: 9; }
-  .swatch button { all: unset; cursor: pointer; display: inline-block; width: 18px; height: 18px; margin: 6px 6px 0 0; outline: 1px solid #0B0B0B; }
+  /* review-only control, not part of the design */
+  .rev { position: fixed; right: 14px; bottom: 14px; display: flex; gap: 6px; padding: 8px; background: #fff; border: 1px solid var(--hair); }
+  .rev button { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0,0,0,.15); }
 </style>
 </head>
-<body>
+<body><div class="wrap">
 
 <header>
-  <a class="mark-word" href="#"><i></i>base bio bori</a>
-  <nav>
-    <a class="on" href="#">Explorar</a><a href="#">Especies</a><a href="#">Lugares</a><a href="#">Vacíos y metas</a><a href="#">Acerca de</a>
-    <span class="lang">ES / EN</span>
-  </nav>
+  <a class="name" href="#">base bio <span>bori</span></a>
+  <nav><a class="on" href="#">Explorar</a><a href="#">Especies</a><a href="#">Lugares</a><a href="#">Vacíos y metas</a><a href="#">Acerca de</a><a class="en" href="#">English</a></nav>
 </header>
 
 <section class="hero">
-  <div class="tag grey">Base de Datos de Biodiversidad de Borikén — 18.2° N, 66.5° O</div>
   <h1>Todo lo que sabemos sobre la vida en <b>Borikén</b>, y <mark>dónde aún no sabemos.</mark></h1>
-  <p>Elige un lugar y un grupo de organismos. Te damos los datos originales, listos para descargar y citar, de la montaña al arrecife.</p>
+  <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
+
+  <form onsubmit="return false">
+    <input type="search" placeholder="Busca una especie, un municipio o un arrecife" aria-label="Buscar">
+    <button type="submit">Buscar</button>
+  </form>
+  <p class="try">Prueba con <a href="#">coquí</a>, <a href="#">Cabo Rojo</a>, <a href="#">El Yunque</a>, <a href="#">corales de Culebra</a> o <a href="#">especies invasoras</a>.</p>
 </section>
 
-<div class="search"><span>Busca una especie, municipio, cuenca o arrecife</span><b>Explorar →</b></div>
-<div class="taxa">
-  <a href="#">Aves</a><s>/</s><a href="#">Plantas</a><s>/</s><a href="#">Corales</a><s>/</s><a href="#">Peces</a><s>/</s><a href="#">Anfibios y reptiles</a><s>/</s><a href="#">Invertebrados</a><s>/</s><a href="#">Hongos</a><s>—</s><a class="flag" href="#">Invasoras</a><s>/</s><a class="flag" href="#">Amenazadas</a><s>/</s><a class="flag" href="#">Endémicas</a>
-</div>
-
-<section class="stats">
-  <div class="stat"><div class="tag grey">01 — Registros en GBIF</div><div class="n">4,281,650</div><p>registros de ocurrencia con Puerto Rico como país, en todas las fuentes que publican en GBIF.</p></div>
-  <div class="stat"><div class="tag grey">02 — Con coordenadas</div><div class="n">95.2<small> %</small></div><p>tienen latitud y longitud. Un registro sin coordenadas no sirve para el mapa.</p></div>
-  <div class="stat gap"><div class="tag grey">03 — Vacío</div><div class="n">9.4<small> %</small></div><p>indican qué tan precisas son esas coordenadas. El resto lo mostramos como «precisión desconocida».</p></div>
+<section class="facts">
+  Hoy enlazamos <b>4,281,650</b> registros de Puerto Rico publicados en GBIF. El 95 % tiene coordenadas, pero <mark>solo el 9 % dice qué tan precisas son.</mark>
+  <small>Conteos del 5 de diciembre de 2026, tomados directamente de GBIF.</small>
 </section>
 
 <section class="explore">
+  <div class="map">Mapa</div>
   <div>
-    <div class="tag">Mapa</div>
-    <div class="map"><span class="tag tr">Marcador de posición — no son datos</span><span class="tag">Selecciona un municipio, cuenca o arrecife</span></div>
-  </div>
-  <div>
-    <div class="tag">Índice de conjuntos de datos <span class="grey">— muestra</span></div>
-    <table>
-      <thead><tr><th>N.º</th><th>Conjunto de datos</th><th class="r">Registros</th><th>Años</th><th>Licencia</th></tr></thead>
-      <tbody>
-        <tr><td class="no">001</td><td>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico<span class="src">DRNA / NOAA · OBIS · fuente primaria</span></td><td class="num">74,892</td><td class="no">1999–2020</td><td><span class="pill">CC0</span></td></tr>
-        <tr><td class="no">002</td><td>iNaturalist — grado de investigación<span class="src">iNaturalist · 41,112 ubicaciones ocultas</span></td><td class="num">314,325</td><td class="no">—</td><td><span class="pill">Varias</span></td></tr>
-        <tr><td class="no">003</td><td>Smithsonian NMNH — colecciones<span class="src">NMNH vía GBIF · solo 25 % georreferenciado</span></td><td class="num">68,350</td><td class="no">—</td><td><span class="pill">Sin verificar</span></td></tr>
-        <tr><td class="no">004</td><td>BOLD — códigos de barras de ADN<span class="src">BOLD Systems · 1,706 especies</span></td><td class="num">26,535</td><td class="no">—</td><td><span class="pill">Varias</span></td></tr>
-        <tr><td class="no">005</td><td>Especies acuáticas no nativas<span class="src">USGS NAS · 137 especies</span></td><td class="num">3,160</td><td class="no">—</td><td><span class="pill m">Invasoras</span></td></tr>
-      </tbody>
-    </table>
-    <div class="cta"><b>Descargar y citar (5) →</b><span>Datos originales · citas BibTeX/RIS · script R/Python · copiar para IA</span></div>
+    <h2>Arrecifes y especies acuáticas <span>en toda la isla</span></h2>
+    <ol>
+      <li><strong>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico</strong><span class="n">74,892</span>
+          <p>DRNA y NOAA, publicado en OBIS. 535 taxones, de 1999 a 2020. Dominio público (CC0).</p></li>
+      <li><strong>Especies acuáticas no nativas</strong><span class="n">3,160</span>
+          <p>USGS. 137 especies introducidas, con la precisión de cada ubicación.</p></li>
+      <li><strong>iNaturalist, observaciones verificadas</strong><span class="n">314,325</span>
+          <p>Todas las especies y ambientes. 41,112 ubicaciones están ocultas para proteger especies sensibles.</p></li>
+    </ol>
+    <div class="get"><a href="#">Descargar y citar</a><p>Te damos los enlaces a los datos originales, las citas y un script listo para R, Python o tu asistente de IA.</p></div>
   </div>
 </section>
 
 <footer>
-  <p><b>Enlazamos, no alojamos.</b> Cada registro vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
-  <div class="links tag grey"><a href="#">Privacidad</a><a href="#">Términos</a><a href="#">Datos sensibles</a><a href="#">Accesibilidad</a><a href="#">API e IA</a><a href="#">GitHub</a></div>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="#">Privacidad</a><a href="#">Términos</a><a href="#">Datos sensibles</a><a href="#">Accesibilidad</a><a href="#">API e IA</a><a href="#">GitHub</a></nav>
 </footer>
 
-<div class="swatch">Color de marca (solo revisión)<br>
-  <button style="background:#00E0C0" title="Bioluminiscente" onclick="document.documentElement.style.setProperty('--mark','#00E0C0')"></button><button style="background:#FF5A1F" title="Flamboyán" onclick="document.documentElement.style.setProperty('--mark','#FF5A1F')"></button><button style="background:#C8F03C" title="Lima" onclick="document.documentElement.style.setProperty('--mark','#C8F03C')"></button><button style="background:#FFD23F" title="Amapola / sol" onclick="document.documentElement.style.setProperty('--mark','#FFD23F')"></button>
+</div>
+<div class="rev" title="Solo para revisión: color de marca">
+  <button style="background:#00E0C0" onclick="document.documentElement.style.setProperty('--mark','#00E0C0')"></button>
+  <button style="background:#FF5A1F" onclick="document.documentElement.style.setProperty('--mark','#FF5A1F')"></button>
+  <button style="background:#C8F03C" onclick="document.documentElement.style.setProperty('--mark','#C8F03C')"></button>
+  <button style="background:#FFD23F" onclick="document.documentElement.style.setProperty('--mark','#FFD23F')"></button>
 </div>
 </body>
 </html>
