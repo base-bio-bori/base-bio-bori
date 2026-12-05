@@ -22,3 +22,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Moved a duplicate root copy of the Phase 1 catalog (created when the app moved the
   session folder; identical to the logs copy) to
   `archive/2026-12-05/phase1_global_sources_rootcopy.md`.
+
+## 2026-12-05 14:30 AST — Style tile
+
+- Added `logs/design/2026-12-05_style_tile.html`: three palette and type options (Bosque
+  nublado, Arrecife y manglar, Karst y flamboyán), with live WCAG contrast checks. On
+  branch `design/style-tile`.
