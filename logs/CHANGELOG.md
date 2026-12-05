@@ -54,3 +54,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - The concept mock-up now loads fonts from `site/fonts/`. Headline line-height is
   1.12, so the highlights no longer overlap.
 - Note: the four entries before this one carry wrong times (see DECISIONS.md, 13:55 entry).
+
+## 2026-12-05 14:35 AST — Source counts spreadsheet
+
+- Added `logs/2026-12-05_phase1_source_counts.xlsx`: all Phase 1 sources ranked by Puerto
+  Rico count (31 counted, 14 not counted with reasons), plus a "Read me" sheet with caveats.
+  Built from the Phase 1 notes by a throwaway scratch script (not kept in the repo).
