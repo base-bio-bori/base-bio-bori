@@ -265,3 +265,22 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **Topics:** biodiversity only. Environmental datasets go to a Phase 4 queue; social
   science and similar topics are excluded.
 - **Sources going dark:** six options (A–F) are written up for the user's decision.
+
+## 2026-12-05 14:58 AST — Sources going dark: protections A–E adopted; NOAA boundaries downloaded
+
+- **Permanence (user): adopt A–E now; decide F later.** Details are in
+  `logs/2026-12-05_phase2_plan.md` §5.
+  - A: a preservation tier for every entry.
+  - B: fallback `access_routes`, ranked by permanence.
+  - C: a link checker recording `last_checked`, HTTP status and `status`.
+  - D: never delete a dark entry; list it as a gap.
+  - E: Wayback Machine snapshots of landing pages for tier 2 and 3 sources.
+  - F (rescue copies in Zenodo) is deferred until Phase 2 shows how many tier 3 sources
+    exist. It would change the link-only rule.
+- **NOAA maritime limits downloaded (user approved):** stored in
+  `D:\basebiobori_data\raw\noaa_maritime_limits\`; SHA-256 is in that folder's README.
+- **Finding:** NOAA has no Puerto Rico EEZ of its own.
+  - The region is «Puerto Rico and U.S. Virgin Islands», with no line between them.
+  - The boundary with the Dominican Republic is a unilateral US claim, not a treaty.
+  - A Puerto Rico / USVI split would therefore be a line we draw, not an official one.
+    How to handle this is put to the user.
