@@ -621,3 +621,6 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
     is per dataset, not per species); the map marks the matching datasets' cells, not the species'.
 - **Rejected for now:** a hand-made list of Puerto Rican common names. It must come from a real
   source (DRNA lists, field guides) and belongs in the species index.
+
+## 2026-12-05 19:21 AST — Correction to 19:20
+- `sinonimos.json` has 59 term groups, not 63.
