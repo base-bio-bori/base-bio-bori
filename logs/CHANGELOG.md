@@ -122,3 +122,17 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/03_screen_datasets.py`: new setting `MENOR_MAX_PR_RECORDS`, new entry field
   `menor`, fossil terms, rules version `phase2-rules-2`. Reran step 03.
 - `catalog/README.md`: documents `menor`.
+
+## 2026-12-05 16:19 AST — GBIF coordinate list and series fields
+- `scripts/01_prepare_boundaries.py`: new stage 6 writes
+  `D:\basebiobori_data\derived\boundaries\pr_zone_gbif.wkt`; new setting `GBIF_WKT_TOLERANCE_M`.
+- `scripts/02_harvest_repositories.py`: new list `gbif_geo` (shared `gbif/datasets/` folder for
+  registry records). A run with `--repos` now merges into `summary.json` instead of replacing
+  it. Harvested `gbif_geo` into the 2026-12-05 snapshot, and rebuilt that snapshot's
+  `summary.json` from the manifests.
+- `scripts/03_screen_datasets.py`: reads both GBIF lists; new fields
+  `pr_georeferenced_records_in_gbif`, `series_id`, `series_title`, `series_size`; rules
+  `phase2-rules-3`. Reran: `catalog/datasets.jsonl`, the report and the borderline queue
+  were regenerated.
+- READMEs updated: project, `catalog/`, `D:\basebiobori_data\derived\`,
+  `D:\basebiobori_data\raw\phase2_repositories\`.

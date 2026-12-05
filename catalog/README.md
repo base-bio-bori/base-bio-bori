@@ -24,7 +24,11 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `neon_sites` | list | NEON site codes in Puerto Rico (GUAN, LAJA, GUIL, CUPE) | `null` = not NEON |
 | `place_reason` / `topic_reason` | text | Why the rules included it (auditable) | never missing |
 | `pr_records_in_gbif` | integer | Records with country = PR in GBIF, from the GBIF facet count | `null` = not in GBIF |
-| `menor` | boolean | «Menor» tier: `true` when the dataset has 10 or fewer Puerto Rico records in GBIF (`MENOR_MAX_PR_RECORDS` in step 03). Still real data, kept in the catalog; the site may rank it lower | `null` = record count unknown (not in GBIF), never assumed small |
+| `pr_georeferenced_records_in_gbif` | integer | Records in GBIF whose coordinates fall in the Puerto Rico zone (land + 9 nmi), whatever their country code | `null` = no records with coordinates in the zone, or not in GBIF |
+| `menor` | boolean | «Menor» tier: `true` when the dataset has 10 or fewer Puerto Rico records in GBIF, by the larger of the two counts above (`MENOR_MAX_PR_RECORDS` in step 03). Still real data, kept in the catalog; the site may rank it lower | `null` = record count unknown (not in GBIF), never assumed small |
+| `series_id` | text | `ser-` + 10 hex characters. Entries that are pieces of one work share it: a paper's supplementary files, tables and appendices, or an EcoTrends per-species series. Each piece stays its own entry with its own DOI or package | `null` = not part of a series |
+| `series_title` | text | The work the pieces belong to: the paper's citation or title, or the EcoTrends site, study and units | `null` = not part of a series |
+| `series_size` | integer | Number of catalog entries in the series | `null` = not part of a series |
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
 | `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found yet, **not** "free to use" | never missing |
@@ -39,7 +43,9 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 ## How entries are made (Phase 2)
 1. **Harvest:** `scripts/02_harvest_repositories.py` saves the raw search results of DataONE,
    Harvard Dataverse, Zenodo, Dryad and PANGAEA. It also saves the GBIF and OBIS dataset
-   lists, used to spot duplicates.
+   lists, used to spot duplicates. GBIF is asked twice: for datasets with records tagged
+   country = PR, and for datasets with record coordinates inside the Puerto Rico zone.
+   Every GBIF dataset in either list is a catalog entry.
 2. **Screen:** `scripts/03_screen_datasets.py` applies the rules in order.
    - **Place:** the extent must reach Puerto Rico land + 9 nmi.
      - Extent reaches the USVI only: excluded.
@@ -49,6 +55,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
      queue; other topics are excluded.
    - **Duplicates:** copies are joined on a shared DOI, GBIF↔OBIS links, EDI package ids and
      NEON product codes. Titles alone never merge two entries.
+   - **Series:** pieces of one work get a shared `series_id`. They are not merged.
    - **Overrides:** your rulings in `overrides.yaml` win over all the rules.
 3. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
    rulings into `overrides.yaml`.

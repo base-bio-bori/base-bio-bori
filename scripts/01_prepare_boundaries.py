@@ -25,6 +25,9 @@
 #             pr_zone          Puerto Rico land + ZONE_DISTANCE_NM of sea
 #             usvi_zone        US Virgin Islands land + the same distance
 #             us_caribbean_eez joint PR + USVI EEZ (NOAA draws no line between them)
+#           D:\basebiobori_data\derived\boundaries\pr_zone_gbif.wkt, EPSG:4326: the PR zone,
+#             grown by GBIF_WKT_TOLERANCE_M then simplified, short enough for a GBIF
+#             occurrence search URL (step 02 asks GBIF which datasets have points in it)
 # Run     : uv run scripts/01_prepare_boundaries.py
 # =============================================================================
 
@@ -38,6 +41,7 @@ MIN_EXPECTED_MUNICIPIOS = 78
 ZONE_DISTANCE_NM = 9           # 9 nmi = 3 marine leagues, Puerto Rico's jurisdiction over its submerged lands (48 U.S.C. § 749; to verify). Chosen by the user over 12 nmi to limit overlap with the USVI
 NM_TO_M = 1852                 # international nautical mile
 USVI_STATEFP = "78"
+GBIF_WKT_TOLERANCE_M = 1000    # GBIF search polygon: grow then simplify by this much (errs outward, never inward)
 OVERWRITE = True               # False = skip if the outputs already exist
 
 # %% 📁 Paths (anchored to the project root, not the working directory)
@@ -54,6 +58,7 @@ NOAA_SHP = Path(r"D:\basebiobori_data\raw\noaa_maritime_limits\unzipped\USMariti
 NOAA_REGION = "Puerto Rico and U.S. Virgin Islands"
 DERIVED_DIR = Path(r"D:\basebiobori_data\derived\boundaries")   # derived pipeline files live outside the repo
 OUT_ZONES = DERIVED_DIR / "screening_zones.gpkg"
+OUT_GBIF_WKT = DERIVED_DIR / "pr_zone_gbif.wkt"
 
 # %% 1. Load and check
 # =============================================================================
@@ -196,5 +201,23 @@ for i, row in zones.iterrows():   # one layer per zone, so screening can read ju
     zones.loc[[i]].to_file(tmp, layer=row["zone"], driver="GPKG")
 os.replace(tmp, OUT_ZONES)
 print(f"{now()} 💾 wrote {OUT_ZONES} ({OUT_ZONES.stat().st_size / 1024:,.0f} KB, layers: {', '.join(zones['zone'])})")
+
+# %% 6. A short polygon of the PR zone for GBIF searches by coordinates
+# =============================================================================
+# GBIF takes a WKT polygon in the URL, so the zone must be short (well under ~2,000 characters).
+# Grow it by the tolerance, then simplify by the same tolerance: simplification moves edges by at
+# most that much, so the result still CONTAINS the whole zone. It errs outward (≤ 1 km of extra sea),
+# never inward. GBIF wants counter-clockwise outer rings.
+from shapely.geometry.polygon import orient
+gz = pr_zone.buffer(GBIF_WKT_TOLERANCE_M).simplify(GBIF_WKT_TOLERANCE_M)
+assert gz.contains(pr_zone), "simplified GBIF polygon cuts into the PR zone"
+gz = gpd.GeoSeries([gz], crs=WORK_CRS).to_crs(WEB_CRS).iloc[0]
+parts = [orient(q, 1.0) for q in (gz.geoms if gz.geom_type == "MultiPolygon" else [gz])]
+gbif_wkt = shapely.to_wkt(shapely.MultiPolygon(parts) if len(parts) > 1 else parts[0], rounding_precision=4)
+assert len(gbif_wkt) < 1800, f"GBIF polygon too long for a URL ({len(gbif_wkt)} characters)"
+tmp = OUT_GBIF_WKT.with_suffix(".tmp")
+tmp.write_text(gbif_wkt, encoding="utf-8")
+os.replace(tmp, OUT_GBIF_WKT)
+print(f"{now()} 💾 wrote {OUT_GBIF_WKT} ({len(parts)} polygons, {sum(len(q.exterior.coords) for q in parts)} vertices, {len(gbif_wkt):,} characters)")
 
 print(f"{now()} ✅ done")

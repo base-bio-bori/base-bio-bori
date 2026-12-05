@@ -17,6 +17,8 @@
 #             1. place    does the dataset reach Puerto Rico? (9 nmi zones, gazetteer)
 #             2. topic    biodiversity → catalog; environmental → Phase 4 queue; other → out
 #             3. dedupe   one entry per dataset, every other copy kept as an access route
+#             3b. series  pieces of one work (a paper's supplementary files, an EcoTrends
+#                         per-species series) share a series_id; they stay separate entries
 #             4. overrides  human rulings from catalog/overrides.yaml win over the rules
 #           Anything the rules can't decide goes to a borderline queue; a random audit
 #           sample of decided records is drawn for a person to check.
@@ -37,7 +39,8 @@
 # %% ⚙️ Settings
 # =============================================================================
 RUN_LABEL = "2026-12-05"       # which harvest snapshot to screen
-RULES_VERSION = "phase2-rules-2"   # bump when a rule below changes; stored on every entry
+RULES_VERSION = "phase2-rules-3"   # bump when a rule below changes; stored on every entry
+                                   # rules-3: GBIF datasets found by coordinates in the PR zone; series_id
                                    # rules-2: GBIF scope «unknown», fossils as biodiversity, «menor» tier
 SEED = 20261205                # audit sample: fixed seed so the same sample is drawn on rerun
 AUDIT_N_INCLUDED = 40          # audit sample sizes
@@ -263,8 +266,15 @@ for j in pages("pangaea"):
 
 # GBIF reference list: facet pages give dataset keys + Puerto Rico record counts; registry records give the rest.
 gbif_counts = {c["name"]: c["count"] for j in pages("gbif") for c in (j["facets"][0]["counts"] if j.get("facets") else [])}
+# Second list (decision 2026-12-05): datasets with occurrence COORDINATES inside the PR zone, whatever
+# their country code. A dataset in either list is a GBIF candidate; each count stays NA when absent.
+gbif_geo_counts = {c["name"]: c["count"] for j in pages("gbif_geo") for c in (j["facets"][0]["counts"] if j.get("facets") else [])}
+geo_only = set(gbif_geo_counts) - set(gbif_counts)
+print(f"{now()} 📌 GBIF: {len(gbif_counts):,} datasets by country = PR, {len(gbif_geo_counts):,} by coordinates in the PR zone, "
+      f"{len(geo_only):,} only by coordinates")
 gbif_alias = {}   # gbif key → extra keys (DOIs and EDI packages named in its identifiers)
-for key, count in gbif_counts.items():
+for key in sorted(set(gbif_counts) | set(gbif_geo_counts)):
+    count = gbif_counts.get(key)   # None = not in the country = PR list
     f = RAW_DIR / "gbif" / "datasets" / f"{key}.json"
     r = json.loads(f.read_bytes()) if f.exists() else {}
     if not r:
@@ -284,7 +294,8 @@ for key, count in gbif_counts.items():
         subjects=as_text(r.get("type")), published=as_text(r.get("pubDate") or r.get("created"))[:10], begin="", end="",
         w=num(b.get("minLongitude")) if b else (-180 if glob_ else None), s=num(b.get("minLatitude")) if b else (-90 if glob_ else None),
         e=num(b.get("maxLongitude")) if b else (180 if glob_ else None), n=num(b.get("maxLatitude")) if b else (90 if glob_ else None),
-        licence=licence_label(r.get("license")), edi_key=None, neon_key=None, neon_site=None, gbif_key=key, pr_records=count))
+        licence=licence_label(r.get("license")), edi_key=None, neon_key=None, neon_site=None, gbif_key=key, pr_records=count,
+        pr_geo_records=gbif_geo_counts.get(key)))
 
 # OBIS reference list (area 276 = PR + USVI): extent is a WKT polygon; gbif_uuid links to GBIF.
 for j in pages("obis"):
@@ -320,8 +331,10 @@ def place(r) -> tuple[str, str, str]:
     pr_head = matches(head, PR_TERMS + PR_PLACES)
     pr_body = matches(r.abstract, PR_TERMS + PR_PLACES)
     vi_any = matches(f"{head} {r.abstract}", USVI_TERMS)
-    if r.repo == "gbif":   # selected by GBIF itself: it holds occurrence records with country = PR
-        why = f"GBIF: {r.pr_records:,} Puerto Rico records"
+    if r.repo == "gbif":   # selected by GBIF itself: records with country = PR, or coordinates in the PR zone
+        why = "GBIF: " + "; ".join(
+            ([f"{int(r.pr_records):,} records with country = PR"] if pd.notna(r.pr_records) else []) +
+            ([f"{int(r.pr_geo_records):,} records with coordinates in the Puerto Rico zone"] if pd.notna(r.pr_geo_records) else []))
         if pd.notna(r.w) and pd.notna(r.e) and pd.notna(r.s) and pd.notna(r.n):
             if (max(r.w, r.e) - min(r.w, r.e)) > GLOBAL_WIDTH_DEG:
                 return "in", "global", why + " in a global dataset"
@@ -500,8 +513,11 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "place_reason": home.place_reason,
         "topic_reason": home.topic_reason,
         "pr_records_in_gbif": int(grp["pr_records"].dropna().max()) if grp["pr_records"].notna().any() else None,
-        # «menor» tier (decision 2026-12-05): few Puerto Rico records. null = count unknown (not in GBIF), never assumed.
-        "menor": bool(grp["pr_records"].max() <= MENOR_MAX_PR_RECORDS) if grp["pr_records"].notna().any() else None,
+        "pr_georeferenced_records_in_gbif": int(grp["pr_geo_records"].dropna().max()) if grp["pr_geo_records"].notna().any() else None,
+        # «menor» tier (decision 2026-12-05): few Puerto Rico records by either GBIF count (the larger one).
+        # null = count unknown (not in GBIF), never assumed small.
+        "menor": bool(pd.concat([grp["pr_records"], grp["pr_geo_records"]]).max() <= MENOR_MAX_PR_RECORDS)
+                 if (grp["pr_records"].notna().any() or grp["pr_geo_records"].notna().any()) else None,
         "in_gbif": bool((grp["repo"] == "gbif").any()),
         "in_obis": bool((grp["repo"] == "obis").any()),
         "licence": licences[0] if len(licences) == 1 else (licences or None),
@@ -520,6 +536,37 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "source_snapshot": f"phase2_repositories/{RUN_LABEL}",
     })
 cat = pd.DataFrame(entries)
+
+# %% 6b. Series: pieces of one work share a series_id (decision 2026-12-05)
+# =============================================================================
+# Not duplicates: each piece has its own DOI or package and its own content, so each stays an
+# entry. series_id lets the site and users show them as one work. Two patterns, from the catalog:
+#   - a paper's parts:  "Supplementary material 2 from: <citation>", "TABLE 1 in <title>", "APPENDIX 3 in <title>"
+#   - EcoTrends series: "<site> site, station <station>, study of <study> of <taxon> in units of <units> on a <t> timescale"
+#     grouped by site + study + units (Inside/Outside of a count circle are one survey) + timescale.
+PART_RE = re.compile(r"^(?:supplementary (?:material|data|file|table)s?|table|appendix|figure|fig\.)\s*\d*\s*(?:from|in|for)\s*:?\s*(.+)$", re.I)
+ECO_RE = re.compile(r"^(.+?) site, station .+?, study of (.+?) of .+? in units of (.+?) on an? (\w+) timescale$", re.I)
+
+
+def series_of(title: str) -> tuple[str | None, str | None]:
+    if m := PART_RE.match(title):
+        work = re.sub(r"\s+", " ", m.group(1)).strip()
+        return "paper:" + re.sub(r"[^a-z0-9]+", " ", work.lower()).strip()[:120], work
+    if m := ECO_RE.match(title):
+        units = re.sub(r"(Inside|Outside)Of", "", m.group(3))
+        return f"ecotrends:{m.group(1)}|{m.group(2)}|{units}|{m.group(4)}".lower(), \
+               f"EcoTrends, {m.group(1)}: {m.group(2)} ({units}, {m.group(4)})"
+    return None, None
+
+
+cat[["series_key", "series_title"]] = [series_of(t) for t in cat["title"]]
+sizes = cat.groupby("series_key")["entry_id"].transform("size")
+cat.loc[sizes < 2, ["series_key", "series_title"]] = None   # a "series" of one is just an entry
+cat["series_id"] = cat["series_key"].map(lambda k: "ser-" + hashlib.sha1(k.encode()).hexdigest()[:10] if isinstance(k, str) else None)
+cat["series_size"] = cat.groupby("series_id")["entry_id"].transform("size").where(cat["series_id"].notna())
+cat["series_size"] = cat["series_size"].astype("Int64")
+cat = cat.drop(columns="series_key")
+print(f"{now()} 🧩 series: {cat['series_id'].nunique():,} series covering {cat['series_id'].notna().sum():,} entries")
 print(f"{now()} 📗 {len(cat):,} catalog entries | scope: " + ", ".join(f"{k} {v:,}" for k, v in cat["scope"].value_counts().items())
       + f" | licence no indicada {(cat['licence_status'] == 'no indicada').sum():,} | extent unknown {(cat['extent_status'] == 'unknown').sum():,} | menor {(cat['menor'] == True).sum():,}")
 
@@ -533,9 +580,9 @@ def write_atomic(path: Path, text: str) -> None:
 
 
 def jsonable(v):
-    if isinstance(v, float) and pd.isna(v):
+    if v is None or v is pd.NA or (isinstance(v, float) and pd.isna(v)):   # pd.NA (Int64 columns) would otherwise print as "<NA>"
         return None
-    return v
+    return int(v) if hasattr(v, "dtype") and pd.api.types.is_integer_dtype(v.dtype) else v
 
 
 cat = cat.sort_values(["home_repository", "title"])
