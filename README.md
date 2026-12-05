@@ -24,7 +24,11 @@ base-bio-bori/
 ```
 
 ## Where data and outputs live
-To be decided. Raw downloads and derived indexes live **outside** this repository.
+- Raw downloads: `D:basebiobori_dataaw` (outside the repo; see its README).
+- Small display layers for the site: `site/data/` (see its README).
+
+## Pipeline (run in order)
+1. `uv run scripts/01_prepare_boundaries.py` builds the municipio and coastline layers for the whole archipelago.
 
 ## Key records
 - `logs/DECISIONS.md`: choices and the reasons for them.

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base bio bori — mapa</title>
+<!--
+  Map concept «Carta» (a nautical chart), in the signed-off «Índice» visual language.
+  Real boundaries: site/data/pr_municipios.geojson and pr_costa.geojson, built by
+  scripts/01_prepare_boundaries.py from US Census cartographic boundaries 2024 (public domain).
+  The whole archipelago is drawn: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos, cays.
+  Drawn with plain SVG for this mock-up only (the preview has no internet). Production uses
+  MapLibre GL + self-hosted vector tiles.
+  Projection: equirectangular scaled by cos(18.2°). Distortion across PR's 0.6° of latitude is
+  negligible for a design mock-up; production uses Web Mercator.
+  No record-density shading yet: that needs the GBIF download. Nothing here is invented.
+  Serve the repo root (python -m http.server) and open this file; the fetch() calls need a server.
+-->
+<style>
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 300; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000;
+          --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 4vw, 64px); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: color-mix(in srgb, var(--mark) 18%, transparent); }
+  a { color: inherit; text-decoration: none; }
+
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 24px var(--gut); gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--hair); }
+  .name { font-size: 19px; font-weight: 600; } .name span { font-weight: 300; }
+  header nav { display: flex; gap: clamp(16px, 2.4vw, 36px); font-size: 16px; flex-wrap: wrap; }
+  header nav a { color: var(--soft); } header nav a.on { color: var(--ink); }
+  header nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.4vw, 36px); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: calc(100vh - 74px); }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+
+  /* map column */
+  .mapcol { position: relative; padding: 20px var(--gut) 28px; display: flex; flex-direction: column; gap: 14px; }
+  .layers { display: flex; gap: 28px; font-size: 16px; flex-wrap: wrap; }
+  .layers button { all: unset; cursor: pointer; color: var(--soft); padding-bottom: 6px; }
+  .layers button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+  .layers button:disabled { cursor: default; color: #B5B5B5; }
+  svg { width: 100%; height: auto; display: block; }
+  .muni { fill: #FFFFFF; stroke: #C9C9C9; stroke-width: .6; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .12s; }
+  .muni:hover { fill: #F3F3F1; }
+  .muni.sel { fill: color-mix(in srgb, var(--mark) 16%, white); }
+  .selline { fill: none; stroke: var(--mark); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .coast { fill: none; stroke: var(--ink); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .lbl { font: 300 12.5px var(--sans); fill: var(--soft); pointer-events: none; }
+  .lbl.sea { font-style: italic; letter-spacing: .3em; fill: #A3A3A3; font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; padding: 6px 9px; opacity: 0; transition: opacity .1s; white-space: nowrap; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--soft); }
+  .scale { display: flex; align-items: center; gap: 10px; }
+  .scale i { display: block; height: 6px; border: 1px solid var(--ink); border-top: 0; }
+
+  /* side panel */
+  aside { border-left: 1px solid var(--hair); padding: 28px 32px; display: flex; flex-direction: column; gap: 22px; }
+  @media (max-width: 960px) { aside { border-left: 0; border-top: 1px solid var(--hair); } }
+  aside h2 { font-weight: 400; font-size: 26px; line-height: 1.2; }
+  aside p { font-size: 15px; line-height: 1.55; color: var(--soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 14px; padding: 6px 10px; border: 1px solid var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+  .chip button { all: unset; cursor: pointer; color: var(--soft); }
+  .go { margin-top: auto; background: var(--ink); color: #fff; font-size: 17px; font-weight: 500; padding: 18px 22px; text-align: center; }
+  .go[aria-disabled="true"] { background: #D9D9D9; color: #8A8A8A; }
+  .hint { font-size: 13px; color: #8A8A8A; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="#">base bio <span>bori</span></a>
+  <nav><a class="on" href="#">Explorar</a><a href="#">Especies</a><a href="#">Lugares</a><a href="#">Vacíos y metas</a><a href="#">Acerca de</a><a class="en" href="#">English</a></nav>
+</header>
+
+<main>
+  <section class="mapcol">
+    <div class="layers" role="tablist">
+      <button class="on" role="tab">Municipios</button>
+      <button role="tab" disabled title="Necesita los límites de cuencas (USGS)">Cuencas</button>
+      <button role="tab" disabled title="Necesita PAD-US o DRNA">Áreas protegidas</button>
+      <button role="tab" disabled title="Necesita los mapas bentónicos de NOAA">Arrecifes</button>
+      <button role="tab" disabled title="Necesita la descarga de GBIF">Cuadrícula</button>
+    </div>
+    <svg id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios"></svg>
+    <div class="tip" id="tip"></div>
+    <div class="foot">
+      <div class="scale"><i id="bar"></i><span id="barlbl"></span></div>
+      <span>Límites: Censo de EE. UU., 2024 (dominio público)</span>
+    </div>
+  </section>
+
+  <aside>
+    <h2 id="title">Toca un municipio para empezar</h2>
+    <p id="desc">Puedes elegir varios con Mayús + clic. Incluye Vieques, Culebra, Mona, Desecheo y los cayos.</p>
+    <div class="chips" id="chips"></div>
+    <a class="go" id="go" href="#" aria-disabled="true">Ver conjuntos de datos</a>
+    <p class="hint">Mapa de diseño. Los conteos por lugar llegarán con la descarga de GBIF.</p>
+  </aside>
+</main>
+
+<script>
+// Projection: lon/lat → SVG units. Equirectangular, x scaled by cos(18.2°) so the island keeps its shape.
+const K = Math.cos(18.2 * Math.PI / 180);
+const EXT = { w: -68.02, e: -65.15, s: 17.84, n: 18.56 };   // padded archipelago extent (Mona → Culebra)
+const W = 1000, H = Math.round(W * (EXT.n - EXT.s) / ((EXT.e - EXT.w) * K));
+const px = (lon, lat) => [ (lon - EXT.w) / (EXT.e - EXT.w) * W, (EXT.n - lat) / (EXT.n - EXT.s) * H ];
+const ringPath = r => 'M' + r.map(([x, y]) => px(x, y).map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+const geomPath = g => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(p => p.map(ringPath).join('')).join('');
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+const svg = document.getElementById('map');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+// Sea: fine horizontal rules, like a nautical chart.
+const defs = el('defs', {}, svg);
+const pat = el('pattern', { id: 'sea', width: 6, height: 6, patternUnits: 'userSpaceOnUse' }, defs);
+el('line', { x1: 0, y1: 3, x2: 6, y2: 3, stroke: '#E3E3E3', 'stroke-width': 1 }, pat);
+el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#sea)' }, svg);
+
+const gMuni = el('g', {}, svg), gSel = el('g', {}, svg), gCoast = el('g', {}, svg), gLbl = el('g', {}, svg);
+const selected = new Map();   // geoid → {name, path}
+const tip = document.getElementById('tip');
+
+Promise.all([
+  fetch('../../site/data/pr_municipios.geojson').then(r => r.json()),
+  fetch('../../site/data/pr_costa.geojson').then(r => r.json()),
+]).then(([munis, coast]) => {
+  munis.features.sort((a, b) => a.properties.municipio.localeCompare(b.properties.municipio, 'es'));
+  for (const f of munis.features) {
+    const d = geomPath(f.geometry), { geoid, municipio } = f.properties;
+    const p = el('path', { d, class: 'muni', 'data-geoid': geoid, tabindex: 0, 'aria-label': municipio }, gMuni);
+    p.addEventListener('mousemove', e => { const r = svg.parentElement.getBoundingClientRect();
+      tip.textContent = municipio; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.style.opacity = 1; });
+    p.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    p.addEventListener('click', e => toggle(geoid, municipio, d, p, e.shiftKey));
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(geoid, municipio, d, p, e.shiftKey); } });
+  }
+  for (const f of coast.features) el('path', { d: geomPath(f.geometry), class: 'coast' }, gCoast);
+
+  // Island labels, placed from the real geometry: the archipelago is the point.
+  const parts = [];
+  for (const f of munis.features) {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys) { const xs = poly[0].map(c => c[0]), ys = poly[0].map(c => c[1]);
+      parts.push({ m: f.properties.municipio, cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2, s: Math.max(...ys) });
+    }
+  }
+  const pick = (test) => parts.filter(test).sort((a, b) => (b.s - b.cy) - (a.s - a.cy))[0];
+  const islands = [
+    ['Mona', pick(p => p.m === 'Mayagüez' && p.cx < -67.7), 0, -14],
+    ['Desecheo', pick(p => p.m === 'Mayagüez' && p.cx > -67.6 && p.cx < -67.4), 0, -10],
+    ['Vieques', pick(p => p.m === 'Vieques'), 0, 26],
+    ['Culebra', pick(p => p.m === 'Culebra'), 0, -16],
+    ['Caja de Muertos', pick(p => p.m === 'Ponce' && p.cy < 17.93), 0, 20],
+  ];
+  for (const [name, p, dx, dy] of islands) if (p) { const [x, y] = px(p.cx, p.cy);
+    const t = el('text', { x: x + dx, y: y + dy, class: 'lbl', 'text-anchor': 'middle' }, gLbl); t.textContent = name; }
+  const sea = (txt, lon, lat) => { const [x, y] = px(lon, lat); const t = el('text', { x, y, class: 'lbl sea', 'text-anchor': 'middle' }, gLbl); t.textContent = txt; };
+  sea('OCÉANO ATLÁNTICO', -66.45, 18.54);
+  sea('MAR CARIBE', -67.25, 17.90);   // west of Caja de Muertos so the labels never collide
+
+  // Scale bar: 20 km at the map's current rendered width.
+  const drawScale = () => { const kmPerDeg = 111.32 * K, unitsPerKm = W / ((EXT.e - EXT.w) * kmPerDeg);
+    const pxPerUnit = svg.getBoundingClientRect().width / W, km = 20;
+    document.getElementById('bar').style.width = (km * unitsPerKm * pxPerUnit).toFixed(0) + 'px';
+    document.getElementById('barlbl').textContent = km + ' km'; };
+  drawScale(); addEventListener('resize', drawScale);
+});
+
+function toggle(geoid, name, d, path, multi) {
+  if (!multi) for (const [g, s] of selected) if (g !== geoid) { s.path.classList.remove('sel'); s.line.remove(); selected.delete(g); }
+  if (selected.has(geoid)) { const s = selected.get(geoid); s.path.classList.remove('sel'); s.line.remove(); selected.delete(geoid); }
+  else { path.classList.add('sel'); selected.set(geoid, { name, path, line: el('path', { d, class: 'selline' }, gSel) }); }
+  render();
+}
+
+function render() {
+  const n = selected.size, names = [...selected.values()].map(s => s.name);
+  document.getElementById('title').textContent = n === 0 ? 'Toca un municipio para empezar' : n === 1 ? names[0] : `${n} municipios`;
+  document.getElementById('desc').textContent = n === 0
+    ? 'Puedes elegir varios con Mayús + clic. Incluye Vieques, Culebra, Mona, Desecheo y los cayos.'
+    : 'Ahora elige un grupo de organismos, o mira todos los conjuntos de datos de esta selección.';
+  const chips = document.getElementById('chips'); chips.innerHTML = '';
+  for (const [g, s] of selected) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = s.name;
+    const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Quitar ' + s.name);
+    x.onclick = () => toggle(g, s.name, null, s.path, true); c.appendChild(x); chips.appendChild(c); }
+  document.getElementById('go').setAttribute('aria-disabled', n === 0);
+}
+</script>
+</body>
+</html>

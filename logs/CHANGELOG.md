@@ -60,3 +60,11 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Added `logs/2026-12-05_phase1_source_counts.xlsx`: all Phase 1 sources ranked by Puerto
   Rico count (31 counted, 14 not counted with reasons), plus a "Read me" sheet with caveats.
   Built from the Phase 1 notes by a throwaway scratch script (not kept in the repo).
+
+## 2026-12-05 14:40 AST — First pipeline script and map mock-up
+
+- Added `scripts/01_prepare_boundaries.py`, `site/data/pr_municipios.geojson`,
+  `site/data/pr_costa.geojson`, `site/data/README.md`.
+- Added `logs/design/2026-12-05_map_concept.html`.
+- Created the external data folder `D:\basebiobori_data\` with a README (not in git).
+- Updated `README.md` (data locations, pipeline order).

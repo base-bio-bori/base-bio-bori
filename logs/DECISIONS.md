@@ -188,3 +188,23 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **Pending minor edit:** add «y más…» under the featured-sources list, to make clear it
   is only a sample.
 - **Next:** map design.
+
+## 2026-12-05 14:40 AST — Map concept «Carta»; data location; archipelago rule
+
+- **Map concept «Carta» (nautical chart):**
+  - no third-party basemap: a white island, a thin black coast, grey municipio borders,
+    the sea in fine horizontal lines;
+  - orange only for selection; record density will be grey shading, with empty places
+    left white;
+  - text-only layer tabs (Municipios · Cuencas · Áreas protegidas · Arrecifes · Cuadrícula);
+  - click selects, shift-click selects several.
+  - The mock-up is in `logs/design/2026-12-05_map_concept.html`. Production will use
+    MapLibre GL with self-hosted vector tiles on R2.
+- **Archipelago rule (user):** always include Vieques, Culebra, Mona, Desecheo, Caja de
+  Muertos and the cays. Scripts assert that islands survive every crop and simplification.
+  Known gap: Isla Monito is missing from the Census 1:500k file; find a finer source later.
+- **Raw data location:** `D:\basebiobori_data\raw\`, outside the repo (approved by the user).
+- **Boundaries source:** US Census cartographic boundaries 2024, 1:500k (public domain).
+  Simplified as a coverage at 50 m (25 m only cut vertices 6 %).
+- **Python environment:** inline script metadata (PEP 723) with pinned versions, run with
+  `uv run`. No project-wide environment yet.
