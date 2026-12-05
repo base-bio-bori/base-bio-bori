@@ -69,3 +69,122 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   AA contrast. Fonts are self-hosted from the site's own domain on Cloudflare, so there
   are no third-party font requests (fast, and consistent with the no-tracking privacy
   policy). Palette and font options are presented in a style tile for the user to choose.
+
+## 2026-12-05 15:00 AST — Rejected the first style tile; proposed concept «Índice»
+
+- **Rejected:** all three options in the first style tile (cream paper, serif display
+  type, rounded pills, earthy green and terracotta). Reason: they look like the generic
+  AI-made aesthetic.
+- **Proposed (awaiting decision):** concept «Índice». The site as a field index: part
+  herbarium label, part nautical chart. Its moves:
+  - pure white and black ink, hairline rules, square corners;
+  - IBM Plex Sans + Plex Mono;
+  - one luminous highlighter colour, used only for selection and gaps (default:
+    bioluminescent-bay cyan);
+  - an editorial headline that names the gaps: «Todo lo que sabemos sobre la vida en
+    Borikén, y dónde aún no sabemos.»;
+  - real numbers as the hero, including the 9.4 % precision gap.
+
+## 2026-12-05 15:40 AST — Concept «Índice» v3; target adopter: PR Science, Technology & Research Trust
+
+- **v3 design changes:**
+  - Removed every small uppercase mono label. Reason: the user said they give away an AI look.
+  - Kept the headline type.
+  - Made the search a large boxed field with a «Buscar» button, plus plain-language
+    examples («Prueba con coquí, Cabo Rojo…»).
+  - Numbers are written as a sentence.
+  - One typeface (IBM Plex Sans).
+- **Target adopter:** the PR Science, Technology & Research Trust (prsciencetrust.org).
+  Checked its site on 2026-12-05. It runs a **Puerto Rico Center for Tropical
+  Biodiversity**, whose stated goals include:
+  - "a database to enable the sharing of such information on biological/data collections";
+  - a searchable curated collection of specimens or environmental genomic data;
+  - links with analogous efforts in the Caribbean;
+  - a legal framework for biodiversity resources and benefit sharing.
+
+  The portal directly serves the database and Caribbean-links goals. The genetic sources
+  (BOLD, GenBank, eDNA in GBIF) matter for its bioprospecting and benefit-sharing work.
+- **Trust visual identity** (computed CSS, 2026-12-05):
+  - colours: charcoal rgb(40,42,51) #282A33, orange rgb(255,96,0) #FF6000, yellow
+    #FFAE03, teal #39C0C4;
+  - fonts: Open Sans, Inter, Accountant-Pro;
+  - site default language: English.
+- **Implication (proposed, not decided):** make the highlighter orange (close to the
+  Trust's #FF6000) and the ink charcoal (#282A33). The site then sits comfortably beside
+  the Trust's brand if adopted, while keeping its own identity.
+
+## 2026-12-05 13:55 AST — Correction to earlier timestamps; fonts self-hosted; headline wording
+
+- **Correction:** the headers of the four entries before this one (and the matching
+  CHANGELOG entries) carry wrong times: 14:05, 15:00, 15:40 and 16:05 AST. The times
+  were estimated, not read from the clock. All of that work happened between 13:11 and
+  13:55 AST on 2026-12-05. Old entries are left unchanged, because the logs are
+  append-only.
+- **Typeface: IBM Plex Sans,** self-hosted from `site/fonts/` (weights 300/400/500/600,
+  Latin subset with all Spanish characters, about 95 KB in total). Source: Fontsource
+  5.3.0 on jsDelivr.
+  - **Licence:** SIL Open Font License 1.1 (`site/fonts/OFL-IBM-Plex.txt`). It allows
+    free use on websites, including commercial use, and redistribution, as long as the
+    licence travels with the files.
+  - The OFL forbids selling the fonts on their own, and renaming modified versions with
+    the reserved name. Neither applies here. No fee and no permission are needed.
+  - **Rendering:** WOFF2 is supported by all current browsers. `font-display: swap`
+    shows text right away in the system font until Plex loads.
+  - **Why the earlier previews looked wrong:** the browser pane has no internet, so
+    Plex never loaded and Windows' Segoe UI showed instead. Previews now go through a
+    local web server.
+- **Headline wording:** «la biodiversidad de Puerto Rico» replaces «la vida en Borikén».
+  Reason: official terminology that institutions (the Trust, DRNA, CBD) accept.
+  «Borikén» stays in the project name.
+- **Front page:** removed the coordinate-precision clause from the facts sentence.
+  Reason: too much detail for the front page. It belongs on Vacíos y metas.
+
+## 2026-12-05 14:10 AST — Tagline, accent treatment, list heading
+
+- **Tagline:** «Lo que sabemos sobre la biodiversidad de Puerto Rico, y lo que aún falta
+  por conocer.» It replaces «Todo lo que sabemos… y dónde aún no sabemos». Reasons:
+  - "Todo" overclaimed; the site indexes published data, not all knowledge.
+  - "dónde aún no sabemos" was vague (know what?) and implied only spatial gaps. The
+    user pointed out that gaps are about *what* (taxa, ecosystems) as much as *where*.
+- **Accent:** an orange underline (#FF6000, close to the PR Science Trust's orange)
+  replaces the highlight band. Text selection is a light 18 % tint, so copied text stays
+  readable. The review-only colour control is removed.
+- **List heading:** «Algunas de las fuentes que enlazamos» replaces «Arrecifes y especies
+  acuáticas en toda la isla». Reason: the list includes iNaturalist (all taxa), so the
+  old heading was wrong.
+
+## 2026-12-05 14:20 AST — Brush-stroke accent; tagline wording; source ordering rule
+
+- **Accent:** the gap phrase gets a hand-drawn orange brush stroke (an inline SVG,
+  tapered and uneven, stretched under each line). Reason: the plain underline looked like
+  a link.
+- **Tagline (user's wording):** «Lo que sabemos sobre la biodiversidad de Puerto Rico, y
+  lo que aún nos falta por conocer.»
+- **Source ordering rule:** Puerto Rico publishers come first (e.g. DRNA/NOAA PRCRMP, UPR
+  Mayagüez), then everyone else. Within each group, sources are ordered by record count,
+  largest first. Reason: highlight local data holders while keeping big sources such as
+  iNaturalist visible. Added UPR Mayagüez Invertebrate Collection (6,278 GBIF records,
+  Phase 1 count) to the homepage sample.
+
+## 2026-12-05 14:45 AST — Featured sources on the homepage
+
+- **Seven featured sources**, chosen for a mix of Puerto Rico and global publishers and
+  for a range of taxa and realms. Each shows its unit, because sources count different
+  things. Puerto Rico publishers come first, then global; each group is ordered by count:
+  - PR Coral Reef Monitoring Program (DRNA/NOAA): reef corals, fish, invertebrates.
+  - UPR Mayagüez Invertebrate Collection: marine invertebrates.
+  - Luquillo LTER: forest, streams, climate.
+  - eBird: birds.
+  - iNaturalist: all taxa, community.
+  - NYBG herbarium: plants and fungi.
+  - BOLD: DNA barcodes, which also serve the Trust's bioprospecting interest.
+- **Dropped from the homepage:** USGS Nonindigenous Aquatic Species. Invasive species
+  stay reachable through the «especies invasoras» search example and the flag filters.
+
+## 2026-12-05 14:50 AST — Homepage design signed off (for now)
+
+- **Signed off by the user:** concept «Índice», as in
+  `logs/design/2026-12-05_concept_indice.html` (commit 5c63ad3). Minor edits will come later.
+- **Pending minor edit:** add «y más…» under the featured-sources list, to make clear it
+  is only a sample.
+- **Next:** map design.

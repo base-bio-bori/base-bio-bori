@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base-bio-bori — style tile (3 opciones)</title>
+<!--
+  Style tile for choosing a palette and type pairing. NOT the site.
+  Fonts load from Google Fonts here for preview only; the real site will self-host
+  the chosen woff2 files from its own domain on Cloudflare (no third-party requests).
+  Every number on the sample cards is real, from the Phase 1 checks on 2026-12-05
+  (logs/2026-12-05_phase1_global_sources.md). No invented data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible+Next:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, sans-serif; background: #fff; color: #222; }
+  .intro { max-width: 960px; margin: 56px auto 24px; padding: 0 32px; }
+  .intro h1 { font-size: 20px; font-weight: 600; }
+  .intro p { color: #555; margin-top: 8px; line-height: 1.55; font-size: 15px; }
+
+  /* ---- each option is a themed block driven by CSS variables ---- */
+  .opt { --pad: clamp(24px, 5vw, 64px); background: var(--bg); color: var(--ink);
+         font-family: var(--body); padding: var(--pad); margin: 40px auto; max-width: 1200px;
+         border-radius: 20px; }
+  .label { font: 500 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .opt h2.name { font-family: var(--display); font-weight: var(--dw); font-size: 15px; margin-top: 6px; color: var(--muted); }
+
+  nav { display: flex; align-items: center; justify-content: space-between; margin: 36px 0 72px; flex-wrap: wrap; gap: 16px; }
+  .wordmark { font-family: var(--display); font-weight: var(--dw); font-size: 24px; letter-spacing: -.01em; color: var(--primary); }
+  .wordmark span { color: var(--accent); }
+  nav ul { display: flex; gap: 28px; list-style: none; padding: 0; font-size: 15px; flex-wrap: wrap; }
+  nav li { color: var(--muted); }
+  nav li.on { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+
+  .hero h3 { font-family: var(--display); font-weight: var(--dw); font-size: clamp(36px, 5.5vw, 64px);
+             line-height: 1.05; letter-spacing: -.02em; max-width: 14ch; }
+  .hero p { font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 52ch; margin-top: 20px; }
+  .search { margin-top: 36px; display: flex; gap: 12px; max-width: 640px; }
+  .search div { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; color: var(--muted); font-size: 16px; }
+  .btn { background: var(--primary); color: #fff; border-radius: 12px; padding: 16px 24px; font-weight: 600; font-size: 16px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; max-width: 760px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; background: var(--bg); }
+  /* small text uses the darker accent-ink so it passes WCAG AA in every option */
+  .chip.flag { border-color: var(--accent); color: var(--accent-ink); }
+
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; margin-top: 88px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .mapph { background: var(--surface); border-radius: 16px; min-height: 340px; display: grid; place-items: center;
+           color: var(--muted); font-size: 14px; text-align: center; padding: 24px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; margin-bottom: 14px; }
+  .card h4 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .badge { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--surface); color: var(--ink); }
+  .badge.warn { background: color-mix(in srgb, var(--accent) 14%, white); color: var(--accent-ink); }
+  .doi { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--secondary-ink); margin-top: 10px; }
+
+  .spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin-top: 88px;
+          padding-top: 40px; border-top: 1px solid var(--line); }
+  .sw { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw div { width: 64px; }
+  .sw i { display: block; height: 48px; border-radius: 10px; border: 1px solid rgba(0,0,0,.06); }
+  .sw small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; margin-top: 6px; color: var(--muted); }
+  .type .big { font-family: var(--display); font-weight: var(--dw); font-size: 34px; line-height: 1.1; }
+  .type .body { font-size: 15px; line-height: 1.6; margin-top: 10px; color: var(--muted); }
+  .contrast { font-size: 13px; line-height: 1.9; color: var(--muted); }
+  .contrast b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ---- Option A: Bosque nublado (El Yunque cloud forest) ---- */
+  .a { --bg:#FAFAF6; --surface:#EEF1EA; --ink:#1D2420; --muted:#59665E; --line:#DDE3D8;
+       --primary:#24493A; --secondary:#6E8F5E; --secondary-ink:#3F5E33; --accent:#B4552F; --accent-ink:#8E3F20;
+       --display:'Fraunces', Georgia, serif; --dw:600; --body:'Inter', system-ui, sans-serif; }
+  /* ---- Option B: Arrecife y manglar (reef & mangrove) ---- */
+  .b { --bg:#FBF9F5; --surface:#F1ECE3; --ink:#142A30; --muted:#52656A; --line:#E4DDD1;
+       --primary:#0E5560; --secondary:#3A9C8F; --secondary-ink:#1F6E64; --accent:#C9603F; --accent-ink:#9C4529;
+       --display:'Instrument Serif', Georgia, serif; --dw:400; --body:'Instrument Sans', system-ui, sans-serif; }
+  /* ---- Option C: Karst y flamboyán (limestone karst & flamboyant tree) ---- */
+  .c { --bg:#F7F5F0; --surface:#ECE9E2; --ink:#22211F; --muted:#64615B; --line:#DEDAD1;
+       --primary:#2E5A4F; --secondary:#7C9DB3; --secondary-ink:#3E6680; --accent:#C24E22; --accent-ink:#97391A;
+       --display:'Bricolage Grotesque', system-ui, sans-serif; --dw:700; --body:'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>base-bio-bori — style tile</h1>
+  <p>Three directions for colour and type. Each block uses the same layout so only the palette and fonts change.
+  Contrast ratios are computed live in your browser (WCAG AA needs ≥ 4.5 for body text). Sample cards use real values from the
+  Phase 1 checks (2026-12-05). Mixing is fine, e.g. the colours of A with the fonts of C.</p>
+</div>
+
+<template id="tpl">
+  <span class="label"></span>
+  <h2 class="name"></h2>
+  <nav>
+    <div class="wordmark">base<span>·</span>bio<span>·</span>bori</div>
+    <ul><li class="on">Explorar</li><li>Especies</li><li>Lugares</li><li>Vacíos y metas</li><li>Acerca de</li></ul>
+  </nav>
+  <section class="hero">
+    <h3>¿Qué vive aquí?</h3>
+    <p>Encuentra, descarga y cita los datos de biodiversidad de Puerto Rico, de la montaña al arrecife. Enlazamos cada dato a su fuente original.</p>
+    <div class="search"><div>Busca una especie, municipio o área protegida…</div><span class="btn">Explorar</span></div>
+    <div class="chips">
+      <span class="chip">Aves</span><span class="chip">Plantas</span><span class="chip">Corales</span><span class="chip">Peces</span>
+      <span class="chip">Anfibios y reptiles</span><span class="chip">Invertebrados</span><span class="chip">Hongos</span>
+      <span class="chip flag">Invasoras</span><span class="chip flag">Amenazadas</span><span class="chip flag">Endémicas</span>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="mapph">Mapa interactivo (MapLibre)<br>— marcador de posición, no datos —</div>
+    <div>
+      <div class="card">
+        <h4>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico (DRNA / NOAA)</h4>
+        <div class="meta"><span><span class="num">74,892</span> registros</span><span><span class="num">535</span> taxones</span><span>1999–2020</span><span>OBIS</span></div>
+        <div class="meta"><span class="badge">CC0</span><span class="badge">Fuente primaria</span></div>
+      </div>
+      <div class="card">
+        <h4>iNaturalist — observaciones de grado de investigación</h4>
+        <div class="meta"><span><span class="num">314,325</span> registros</span><span><span class="num">11,199</span> especies (todas)</span></div>
+        <div class="meta"><span class="badge">Precisión indicada en 86 %</span><span class="badge warn">41,112 ubicaciones ocultas</span></div>
+      </div>
+      <div class="card">
+        <h4>USGS Nonindigenous Aquatic Species — Puerto Rico</h4>
+        <div class="meta"><span><span class="num">3,160</span> registros</span><span><span class="num">137</span> especies</span><span class="badge warn">Invasoras</span></div>
+        <div class="doi">nas.er.usgs.gov/api/v2/occurrence/search?state=PR</div>
+      </div>
+    </div>
+  </section>
+  <section class="spec">
+    <div><span class="label">Paleta</span><div class="sw" style="margin-top:14px"></div></div>
+    <div class="type"><span class="label">Tipografía</span>
+      <div class="big" style="margin-top:14px">Áéíóú ñ ¿¡ Borikén</div>
+      <div class="body">Cuerpo de texto con números tabulares: <span class="num">4,281,650</span> registros, <span class="num">95.2 %</span> con coordenadas.</div>
+      <div class="body fonts"></div>
+    </div>
+    <div><span class="label">Contraste (WCAG)</span><div class="contrast" style="margin-top:14px"></div></div>
+  </section>
+</template>
+
+<div class="opt a" data-label="Opción A" data-name="Bosque nublado — El Yunque" data-fonts="Fraunces (títulos) + Inter (texto)"></div>
+<div class="opt b" data-label="Opción B" data-name="Arrecife y manglar" data-fonts="Instrument Serif (títulos) + Instrument Sans (texto)"></div>
+<div class="opt c" data-label="Opción C" data-name="Karst y flamboyán" data-fonts="Bricolage Grotesque (títulos) + Atkinson Hyperlegible Next (texto, diseñada para baja visión)"></div>
+
+<script>
+// Fill each option from the template, then show its swatches and live WCAG contrast ratios.
+const lum = hex => { const c = hex.match(/\w\w/g).map(h => parseInt(h, 16) / 255)
+  .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+document.querySelectorAll('.opt').forEach(el => {
+  el.appendChild(document.getElementById('tpl').content.cloneNode(true));
+  el.querySelector('.label').textContent = el.dataset.label;
+  el.querySelector('.name').textContent = el.dataset.name;
+  el.querySelector('.fonts').textContent = el.dataset.fonts;
+  const cs = getComputedStyle(el), v = n => cs.getPropertyValue('--' + n).trim();
+  el.querySelector('.sw').innerHTML = ['bg','surface','line','muted','ink','primary','secondary','accent']
+    .map(n => `<div><i style="background:${v(n)}"></i><small>${n}<br>${v(n)}</small></div>`).join('');
+  const rows = [['texto / fondo', v('ink'), v('bg')], ['texto secundario / fondo', v('muted'), v('bg')],
+    ['botón (blanco / primario)', '#FFFFFF', v('primary')], ['acento / blanco', v('accent'), '#FFFFFF'],
+    ['texto acento / blanco', v('accent-ink'), '#FFFFFF']];
+  el.querySelector('.contrast').innerHTML = rows.map(([l, f, b]) => {
+    const r = ratio(f, b); return `${l}: <b>${r.toFixed(1)}</b> ${r >= 4.5 ? '✓ AA' : r >= 3 ? '◐ solo texto grande' : '✗'}`; }).join('<br>');
+});
+</script>
+</body>
+</html>

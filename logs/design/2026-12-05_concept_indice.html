@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base bio bori</title>
+<!--
+  Concept «Índice», v3. Changes after feedback: the small uppercase labels looked AI-made;
+  keep the headline type; make the search more obvious; it must feel institutional enough
+  for the PR Science, Technology & Research Trust to adopt.
+  Rules for this version:
+    - No decorative labels, eyebrows, numbering or tags. Every piece of text has a job.
+    - One typeface (IBM Plex Sans): light weights for display, regular for reading.
+    - The search is the biggest interactive object on the page.
+    - Numbers are written as sentences, not dashboard tiles.
+    - One accent colour (orange, close to the PR Science Trust #FF6000): an underline on the gap phrase, plus light tints for selection and hover.
+  Fonts are self-hosted from site/fonts/.
+  Every number is real (Phase 1 checks, 2026-12-05). The map area is a placeholder.
+-->
+<style>
+  /* Self-hosted IBM Plex Sans (OFL 1.1), served from our own domain: no third-party requests.
+     font-display: swap shows text immediately in the fallback font while Plex loads. */
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 300; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../../site/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+  :root { --paper:#FFFFFF; --ink:#0B0B0B; --soft:#5F5F5F; --hair:#E6E6E6; --mark:#FF6000; --mark-ink:#D24E00;
+          --sans:'IBM Plex Sans', system-ui, sans-serif; --gut:clamp(20px, 5vw, 80px); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { padding: 0 var(--gut); }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: color-mix(in srgb, var(--mark) 18%, transparent); color: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+
+  /* header: name on the left, five words on the right */
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0; gap: 24px; flex-wrap: wrap; }
+  .name { font-size: 19px; font-weight: 600; }
+  .name span { font-weight: 300; }
+  nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex-wrap: wrap; }
+  nav a { color: var(--soft); }
+  nav a.on, nav a:hover { color: var(--ink); }
+  nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.6vw, 40px); }
+
+  /* hero */
+  .hero { padding: clamp(64px, 11vw, 160px) 0 0; }
+  h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.12; letter-spacing: -.022em; max-width: 13.5em; }
+  h1 b { font-weight: 600; }
+  /* the gap phrase: a hand-drawn brush stroke under the words, not a link-style underline.
+     The stroke is an SVG drawn once and stretched under each line (box-decoration-break: clone),
+     tapered at both ends and slightly uneven, like a marker pass in a field notebook. */
+  mark { color: inherit; padding-bottom: .24em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M2 13 C 30 6, 90 4.5, 150 6 C 215 7.5, 270 3, 330 4 C 368 4.5, 392 5, 398 9 C 399.5 13, 393 17.5, 372 17 C 318 15.5, 262 19, 200 20 C 140 21, 70 22.5, 26 21.5 C 8 21, 1 18, 2 13 Z' fill='%23FF6000' fill-opacity='.88'/%3E%3C/svg%3E")
+                     left bottom / 100% .37em no-repeat; }
+  .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
+
+  /* search: the obvious next step */
+  form { margin-top: 48px; max-width: 920px; display: flex; border: 2px solid var(--ink); background: #fff; }
+  form:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 30%, transparent); }
+  input { flex: 1; min-width: 0; border: 0; outline: 0; font: 400 clamp(19px, 1.9vw, 24px)/1 var(--sans); padding: 26px; background: transparent; color: var(--ink); }
+  input::placeholder { color: #8A8A8A; }
+  button { border: 0; background: var(--ink); color: #fff; font: 500 clamp(17px, 1.6vw, 20px)/1 var(--sans); padding: 0 clamp(24px, 3vw, 44px); cursor: pointer; }
+  button:hover { background: #2A2A2A; }
+  .try { margin-top: 18px; font-size: 17px; color: var(--soft); max-width: 920px; line-height: 1.7; }
+  .try a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }
+  .try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 12%, white); }
+
+  /* the numbers, as a sentence */
+  .facts { margin-top: clamp(96px, 12vw, 180px); padding-top: 40px; border-top: 1px solid var(--ink);
+           font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.35; letter-spacing: -.005em; max-width: 26em; }
+  .facts b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .facts small { display: block; margin-top: 20px; font-size: 16px; letter-spacing: 0; color: var(--soft); line-height: 1.5; }
+
+  /* explorer: map left, list right */
+  .explore { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); margin-top: clamp(96px, 12vw, 180px); align-items: start; }
+  @media (max-width: 960px) { .explore { grid-template-columns: 1fr; } }
+  .map { aspect-ratio: 1 / 1; background: #F4F4F2; display: grid; place-items: center; color: #9A9A9A; font-size: 15px; }
+  h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: 0; line-height: 1.2; }
+  h2 span { color: var(--soft); font-weight: 300; }
+  ol { list-style: none; margin-top: 28px; border-top: 1px solid var(--ink); }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
+  li:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 7%, white), transparent); }
+  li strong { font-weight: 500; font-size: 18px; line-height: 1.3; }
+  /* the unit sits under each number, because sources count different things */
+  li .n small { display: block; font-size: 13px; color: var(--soft); line-height: 1.3; }
+  li .n { font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
+  li p { grid-column: 1 / -1; font-size: 15px; color: var(--soft); line-height: 1.45; }
+  .get { margin-top: 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .get a { background: var(--ink); color: #fff; font-size: 18px; font-weight: 500; padding: 20px 30px; }
+  .get a:hover { background: #2A2A2A; }
+  .get p { font-size: 15px; color: var(--soft); line-height: 1.5; max-width: 26em; }
+
+  footer { margin: clamp(120px, 14vw, 200px) 0 48px; padding-top: 28px; border-top: 1px solid var(--hair);
+           display: flex; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; font-size: 15px; color: var(--soft); line-height: 1.6; }
+  footer p { max-width: 34em; }
+  footer p b { color: var(--ink); font-weight: 500; }
+  footer nav { font-size: 15px; gap: 24px; }
+
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="#">base bio <span>bori</span></a>
+  <nav><a class="on" href="#">Explorar</a><a href="#">Especies</a><a href="#">Lugares</a><a href="#">Vacíos y metas</a><a href="#">Acerca de</a><a class="en" href="#">English</a></nav>
+</header>
+
+<section class="hero">
+  <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>lo que aún nos falta por conocer.</mark></h1>
+  <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
+
+  <form onsubmit="return false">
+    <input type="search" placeholder="Busca una especie, un municipio o un arrecife" aria-label="Buscar">
+    <button type="submit">Buscar</button>
+  </form>
+  <p class="try">Prueba con <a href="#">coquí</a>, <a href="#">Cabo Rojo</a>, <a href="#">El Yunque</a>, <a href="#">corales de Culebra</a> o <a href="#">especies invasoras</a>.</p>
+</section>
+
+<section class="facts">
+  Hoy enlazamos <b>4,281,650</b> registros de Puerto Rico publicados en GBIF, de la montaña al arrecife.
+  <small>Conteos del 5 de diciembre de 2026, tomados directamente de GBIF.</small>
+</section>
+
+<section class="explore">
+  <div class="map">Mapa</div>
+  <div>
+    <h2>Algunas de las fuentes <span>que enlazamos</span></h2>
+    <!-- featured sources: a mix of Puerto Rico and global publishers, chosen to show a range of
+         taxa and realms. Order: Puerto Rico publishers first, then global; within each group,
+         largest count first. Counts are Phase 1 values (2026-12-05). -->
+    <ol>
+      <li><strong>Programa de Monitoreo de Arrecifes de Coral de Puerto Rico</strong><span class="n">74,892<small>registros</small></span>
+          <p>DRNA y NOAA. Corales, peces e invertebrados de arrecife, de 1999 a 2020.</p></li>
+      <li><strong>Colección de Invertebrados, UPR Mayagüez</strong><span class="n">6,278<small>especímenes</small></span>
+          <p>Universidad de Puerto Rico en Mayagüez. Invertebrados marinos de colección.</p></li>
+      <li><strong>Luquillo LTER</strong><span class="n">205<small>conjuntos de datos</small></span>
+          <p>Investigación ecológica a largo plazo en El Yunque: bosque, ríos y clima.</p></li>
+      <li><strong>eBird</strong><span class="n">1,894,898<small>registros</small></span>
+          <p>Aves. Las ubicaciones de especies sensibles, como la cotorra puertorriqueña, se generalizan.</p></li>
+      <li><strong>iNaturalist, observaciones verificadas</strong><span class="n">314,325<small>observaciones</small></span>
+          <p>Todas las especies y ambientes, registradas por la comunidad.</p></li>
+      <li><strong>Herbario del Jardín Botánico de Nueva York</strong><span class="n">58,194<small>especímenes</small></span>
+          <p>Plantas y hongos de Puerto Rico; 37,010 especímenes con coordenadas.</p></li>
+      <li><strong>BOLD, códigos de barras de ADN</strong><span class="n">26,535<small>especímenes</small></span>
+          <p>Secuencias de ADN de 1,706 especies, útiles para identificación y bioprospección.</p></li>
+    </ol>
+    <div class="get"><a href="#">Descargar y citar</a><p>Te damos los enlaces a los datos originales, las citas y un script listo para R, Python o tu asistente de IA.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="#">Privacidad</a><a href="#">Términos</a><a href="#">Datos sensibles</a><a href="#">Accesibilidad</a><a href="#">API e IA</a><a href="#">GitHub</a></nav>
+</footer>
+
+</div>
+</body>
+</html>

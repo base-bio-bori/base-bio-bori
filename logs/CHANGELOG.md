@@ -22,3 +22,41 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Moved a duplicate root copy of the Phase 1 catalog (created when the app moved the
   session folder; identical to the logs copy) to
   `archive/2026-12-05/phase1_global_sources_rootcopy.md`.
+
+## 2026-12-05 14:30 AST — Style tile
+
+- Added `logs/design/2026-12-05_style_tile.html`: three palette and type options (Bosque
+  nublado, Arrecife y manglar, Karst y flamboyán), with live WCAG contrast checks. On
+  branch `design/style-tile`.
+
+## 2026-12-05 15:00 AST — Style tile v1 archived; concept «Índice» added
+
+- Moved `logs/design/2026-12-05_style_tile.html` to
+  `archive/2026-12-05/style_tile_v1_rejected.html`.
+- Added `logs/design/2026-12-05_concept_indice.html` (single-concept homepage mock-up).
+
+## 2026-12-05 15:40 AST — Concept «Índice» v3
+
+- Rewrote `logs/design/2026-12-05_concept_indice.html` in place (v3: no labels, larger
+  search, numbers as a sentence). v2 is in git history (commit 7f94a0e).
+
+## 2026-12-05 16:05 AST — Concept «Índice» v3.1
+
+- Highlight is now full-height and translucent (24 %) and wraps cleanly across lines.
+  Added a review toggle for "colour the words instead".
+- Loosened letter spacing (headline -0.022em; everything else 0).
+- Found that the preview has no internet, so IBM Plex never loaded. The previews showed
+  the Windows fallback (Segoe UI).
+
+## 2026-12-05 13:55 AST — Self-hosted fonts
+
+- Added `site/fonts/` with four IBM Plex Sans WOFF2 files and `OFL-IBM-Plex.txt`.
+- The concept mock-up now loads fonts from `site/fonts/`. Headline line-height is
+  1.12, so the highlights no longer overlap.
+- Note: the four entries before this one carry wrong times (see DECISIONS.md, 13:55 entry).
+
+## 2026-12-05 14:35 AST — Source counts spreadsheet
+
+- Added `logs/2026-12-05_phase1_source_counts.xlsx`: all Phase 1 sources ranked by Puerto
+  Rico count (31 counted, 14 not counted with reasons), plus a "Read me" sheet with caveats.
+  Built from the Phase 1 notes by a throwaway scratch script (not kept in the repo).
