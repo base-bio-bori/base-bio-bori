@@ -100,3 +100,13 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - New snapshot `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`, with a README
   in `raw\phase2_repositories\`.
 - Updated `README.md` (pipeline steps 02–03) and `D:\basebiobori_data\README.md`.
+
+## 2026-12-05 15:52 AST — Phase 2 screening step and first catalog
+
+- Added `scripts/03_screen_datasets.py`, `catalog/datasets.jsonl` (1,827 entries),
+  `catalog/overrides.yaml` (empty) and `catalog/README.md` (data dictionary).
+- Added `logs/phase2/2026-12-05_screening_report.md`, `_borderline.csv` and
+  `_audit_sample.csv`.
+- `scripts/02_harvest_repositories.py`: added the GBIF and OBIS reference lists.
+- New derived files in `D:\basebiobori_data\derived\phase2\2026-12-05\`, and an updated
+  derived README.

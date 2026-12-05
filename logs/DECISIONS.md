@@ -326,3 +326,48 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - These are hits, not datasets: they include duplicates across repositories, and
     topics that are not biodiversity.
 - **Dependency:** `tzdata` pinned, because Windows has no time-zone database.
+
+## 2026-12-05 15:52 AST — Phase 2 screening rules (phase2-rules-1) and first catalog
+
+- **GBIF and OBIS reference lists (user approved).** Dataset-level metadata only: 1,294
+  GBIF datasets with country = PR, and 138 OBIS datasets in area 276. They are used to
+  join duplicates, and they start the Phase 1 dataset-level entries.
+- **Rules,** in `scripts/03_screen_datasets.py`:
+  - **Place.**
+    - The 9 nmi zones decide whenever there is a bounding box.
+    - A global extent from a repository counts only if Puerto Rico is named in the title
+      or keywords.
+    - With no extent, Puerto Rico must be named in the title or keywords. If it is named
+      only in the abstract, the record goes to borderline.
+    - Gazetteer: "Puerto Rico" and related terms, plus unambiguous place names.
+      Ambiguous municipio names (Florida, Arroyo, Salinas, Ceiba, Dorado…) are left out
+      on purpose.
+  - **Topic.**
+    - Keyword scores for biology, environment and other topics, with title and keywords
+      counting double.
+    - Dataverse social-science subjects are excluded.
+    - A short list of known ancillary products (PAD-US, HF radar) goes straight to Phase 4.
+  - **Combining place and topic.**
+    - Environmental with place unsure: Phase 4 queue, flagged `place_unconfirmed`.
+    - Abstract-only mention with an unclear topic: excluded.
+  - **Duplicates.**
+    - Joined on a shared DOI, GBIF↔OBIS `gbif_uuid`, EDI package id (any revision), NEON
+      data product code (one entry per product, sites listed), and identifiers listed in
+      GBIF registry records.
+    - Identical titles are flagged and sent to borderline, never merged automatically.
+    - The home copy is the original publisher repository; aggregators come last.
+- **Rules tuned from trial runs, on evidence:**
+  - "population" removed from the biology terms. It let in the LTER EcoTrends human
+    socio-economic series.
+  - Cruise and ocean-physics terms added to the environmental list.
+  - Census geography terms added to the out-of-scope list.
+  - PAD-US (155 copies) and HF radar products sent to Phase 4.
+  - Borderline went from 2,425 to 363 datasets.
+- **Result:** 14,537 hits → 10,409 distinct datasets → **1,827 catalog entries**.
+  - By scope: 1,100 Puerto Rico, 213 regional, 514 global.
+  - Phase 4 queue: 3,553. Borderline: 363. Excluded: 4,738.
+  - Licence not stated (NA, never guessed): 390. Extent unknown: 813.
+- **Finding:** none of the 239 Luquillo LTER and EDI datasets are in GBIF. This catalog
+  is the only place they appear alongside GBIF data.
+- **Known issue:** iNaturalist's GBIF dataset is scoped «regional», not «global»: its GBIF
+  registry record has a small bounding box. To fix with an override or a rule.

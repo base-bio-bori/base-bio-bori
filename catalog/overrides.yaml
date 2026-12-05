@@ -1,0 +1,23 @@
+# catalog/overrides.yaml — human rulings that win over the screening rules
+#
+# scripts/03_screen_datasets.py applies these first on every run. Use them to settle
+# cases from logs/phase2/<date>_borderline.csv, or to correct a rule's mistake found in
+# the audit sample. Append-only in spirit: to reverse a ruling, change its action and
+# add a note saying why and when.
+#
+# Each ruling names ONE dataset, by repository + source_id (as in the borderline CSV) or
+# by DOI, and says what to do with it:
+#   action: include   → catalog entry (give scope: puerto_rico | regional | global)
+#           phase4    → environmental; goes to the Phase 4 queue
+#           exclude   → not part of base-bio-bori
+#
+# Example (commented out):
+# - repo: dataone
+#   source_id: "https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/20/1"
+#   action: include
+#   scope: puerto_rico
+#   note: "Luquillo LTER; abstract-only mention but study site is El Yunque"
+#   decided_by: "project lead"
+#   date: 2026-12-05
+
+overrides: []

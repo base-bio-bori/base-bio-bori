@@ -14,9 +14,15 @@
 # Inputs  : public search APIs (no keys, no accounts):
 #             DataONE (federates LTER, EDI, Dryad, USGS, NCEI, BCO-DMO, …), Harvard
 #             Dataverse, Zenodo, Dryad, PANGAEA
+#           plus two REFERENCE lists (dataset-level metadata only, no occurrence records),
+#           so screening can spot repository datasets that are also published there:
+#             GBIF  every dataset with Puerto Rico occurrences (facet on country=PR),
+#                   then each dataset's registry record (title, DOI, licence, publisher)
+#             OBIS  every dataset in OBIS area 276 (Puerto Rico + USVI); carries gbif_uuid
 # Outputs : D:\basebiobori_data\raw\phase2_repositories\<RUN_LABEL>\
 #             <repo>\page_00001.json …   raw API responses, byte for byte
 #             <repo>\manifest.json       query, totals, pages, status, errors
+#             gbif\datasets\<key>.json   one GBIF registry record per dataset
 #             harvest.log                timestamped progress (watch this during a run)
 #             summary.json               one row per repository
 # Run     : uv run scripts/02_harvest_repositories.py                      full run
@@ -33,7 +39,8 @@ from zoneinfo import ZoneInfo
 
 RUN_LABEL = datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d")  # one snapshot folder per day; set by hand to resume an older run
 RESUME = True                  # True = keep pages already on disk; False = fetch everything again into this RUN_LABEL
-REPOS = ["dataone", "dataverse", "zenodo", "dryad", "pangaea"]   # the "core five" (decision 2026-12-05)
+REPOS = ["dataone", "dataverse", "zenodo", "dryad", "pangaea",   # the "core five" (decision 2026-12-05)
+         "gbif", "obis"]                                            # reference lists for duplicate checks (decision 2026-12-05)
 MAX_PAGES = None               # None = all pages; a small number for a test run (also --max-pages)
 TIMEOUT_S = 90                 # per request
 MAX_RETRIES = 5                # per page, with exponential backoff; 429 honours Retry-After
@@ -48,8 +55,11 @@ WINDOW = {"w": -68.5, "e": -63.9, "s": 14.9, "n": 21.9}
 REGION_LIMIT = {"w": -100, "e": -40, "s": -10, "n": 40}
 
 # Page size and politeness per repository (limits checked against each live API, 2026-12-05).
-PAGE_SIZE = {"dataone": 500, "dataverse": 100, "zenodo": 25, "dryad": 100, "pangaea": 500}   # Zenodo refuses >25 without an account
-PAUSE_S = {"dataone": 1.0, "dataverse": 1.0, "zenodo": 2.5, "dryad": 1.0, "pangaea": 1.0}    # Zenodo allows 30 requests/min
+PAGE_SIZE = {"dataone": 500, "dataverse": 100, "zenodo": 25, "dryad": 100, "pangaea": 500,   # Zenodo refuses >25 without an account
+             "gbif": 1000, "obis": 500}                                                         # GBIF caps facet pages at 1,000
+PAUSE_S = {"dataone": 1.0, "dataverse": 1.0, "zenodo": 2.5, "dryad": 1.0, "pangaea": 1.0,    # Zenodo allows 30 requests/min
+           "gbif": 1.0, "obis": 1.0}
+GBIF_DETAIL_PAUSE_S = 0.4      # between the ~1,300 single-dataset registry calls
 
 # %% 📁 Paths
 # =============================================================================
@@ -125,6 +135,18 @@ REPO_SPECS = {
         total=lambda j: j["hits"]["total"] if isinstance(j["hits"]["total"], int) else j["hits"]["total"]["value"],
         items=lambda j: j["hits"]["hits"],
         query=f"q={PANGAEA_Q}"),
+    "gbif": dict(        # facet pages: dataset keys + Puerto Rico record counts. No total of datasets is
+                         # reported, so paging stops at the first short page.
+        url=lambda i, k: url("https://api.gbif.org/v1/occurrence/search", {
+            "country": "PR", "limit": 0, "facet": "datasetKey", "facetLimit": k, "facetOffset": i * k}),
+        total=lambda j: None,
+        items=lambda j: j["facets"][0]["counts"] if j.get("facets") else [],
+        query="occurrence/search country=PR, facet=datasetKey (dataset keys + PR record counts)"),
+    "obis": dict(        # area 276 = Puerto Rico + USVI in OBIS; the 9 nmi zones split them in screening
+        url=lambda i, k: url("https://api.obis.org/v3/dataset", {"areaid": 276, "size": k, "skip": i * k}),
+        total=lambda j: j["total"],
+        items=lambda j: j["results"],
+        query="dataset?areaid=276"),
 }
 
 # %% 2. Helpers: timestamped log, polite fetch with retries, atomic write
@@ -205,6 +227,14 @@ if __name__ == "__main__":
                 status["total_reported"] = total
                 status["pages"] += 1
                 status["items"] += len(items)
+                if total is None:   # GBIF facets: no total, stop at the first short page
+                    log(f"   {repo} page {i + 1}: +{len(items)} → {status['items']:,}")
+                    if len(items) < k:
+                        status["total_reported"] = status["items"]
+                        status["status"] = "complete"
+                        break
+                    i += 1
+                    continue
                 pages_needed = -(-total // k) if total else 1
                 done_frac = status["items"] / total if total else 1
                 eta = (time.time() - t0) / max(i + 1 - status["pages_reused"], 1) * (pages_needed - i - 1)
@@ -217,6 +247,33 @@ if __name__ == "__main__":
         except Exception as err:   # record and move on to the next repository; never fail silently
             status["status"], status["error"] = "failed", f"{type(err).__name__}: {err}"
             log(f"   ❌ {repo} failed on page {i + 1}: {status['error']} (rerun to resume)")
+        # GBIF: one registry record per dataset key found in the facet pages (title, DOI, licence…).
+        if repo == "gbif" and status["status"] == "complete":
+            det_dir = out_dir / "datasets"
+            det_dir.mkdir(exist_ok=True)
+            keys = [c["name"] for p in sorted(out_dir.glob("page_*.json")) for c in REPO_SPECS["gbif"]["items"](json.loads(p.read_bytes()))]
+            if args.max_pages:
+                keys = keys[: args.max_pages * 5]   # test runs fetch only a handful
+            fetched = reused = failed = 0
+            t1 = time.time()
+            for n_done, key in enumerate(keys, 1):
+                f = det_dir / f"{key}.json"
+                if RESUME and f.exists():
+                    reused += 1
+                else:
+                    try:
+                        write_atomic(f, fetch(f"https://api.gbif.org/v1/dataset/{key}"))
+                        fetched += 1
+                    except Exception as err:   # record, keep going; a rerun retries just the missing ones
+                        failed += 1
+                        log(f"   ❌ gbif dataset {key}: {type(err).__name__}: {err}")
+                    time.sleep(GBIF_DETAIL_PAUSE_S)
+                if n_done % 100 == 0 or n_done == len(keys):
+                    eta = (time.time() - t1) / max(fetched + failed, 1) * (len(keys) - n_done)
+                    log(f"   gbif dataset records {n_done:,}/{len(keys):,} (new {fetched}, reused {reused}, failed {failed}) ETA {eta / 60:.1f} min")
+            status["dataset_records"] = dict(keys=len(keys), fetched=fetched, reused=reused, failed=failed)
+            if failed:
+                status["status"] = f"complete facets; {failed} dataset records failed (rerun to retry)"
         status["finished"] = now()
         write_atomic(out_dir / "manifest.json", json.dumps(status, indent=2, ensure_ascii=False).encode("utf-8"))
         summary.append(status)
