@@ -188,3 +188,60 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 - **Pending minor edit:** add «y más…» under the featured-sources list, to make clear it
   is only a sample.
 - **Next:** map design.
+
+## 2026-12-05 14:40 AST — Map concept «Carta»; data location; archipelago rule
+
+- **Map concept «Carta» (nautical chart):**
+  - no third-party basemap: a white island, a thin black coast, grey municipio borders,
+    the sea in fine horizontal lines;
+  - orange only for selection; record density will be grey shading, with empty places
+    left white;
+  - text-only layer tabs (Municipios · Cuencas · Áreas protegidas · Arrecifes · Cuadrícula);
+  - click selects, shift-click selects several.
+  - The mock-up is in `logs/design/2026-12-05_map_concept.html`. Production will use
+    MapLibre GL with self-hosted vector tiles on R2.
+- **Archipelago rule (user):** always include Vieques, Culebra, Mona, Desecheo, Caja de
+  Muertos and the cays. Scripts assert that islands survive every crop and simplification.
+  Known gap: Isla Monito is missing from the Census 1:500k file; find a finer source later.
+- **Raw data location:** `D:\basebiobori_data\raw\`, outside the repo (approved by the user).
+- **Boundaries source:** US Census cartographic boundaries 2024, 1:500k (public domain).
+  Simplified as a coverage at 50 m (25 m only cut vertices 6 %).
+- **Python environment:** inline script metadata (PEP 723) with pinned versions, run with
+  `uv run`. No project-wide environment yet.
+
+## 2026-12-05 14:31 AST — Map: start with the whole archipelago; larimar sea; «Selecciona»
+
+- **Correction:** the entry above headed 14:40 was written before 14:31. Its header time
+  was estimated, not read from the clock.
+- **Default is everything (user):** most users want all the data first.
+  - The first map tab is now «Todo el archipiélago», and it is on when the page opens.
+  - Panel links: «Seleccionar todo» and «Borrar selección».
+  - Dragging a rectangle selects every municipio it touches; Shift + drag adds to the selection.
+- **Sea:** the horizontal hatching is gone, because it carried no information (Tufte's
+  data-ink ratio). The sea is now a flat larimar wash (#8FD0E0 at 28 % opacity), and the
+  sea labels use a deeper blue (#4E93A8).
+- **Wording:** «Toca» (touch only) became «Selecciona», which works for mouse and touch.
+
+## 2026-12-05 14:37 AST — Map: filter by coordinates (box, point + radius); turquoise sea
+
+- **The drawn box is a lat/long filter, not a municipio picker (user):** selecting by
+  municipio over-reaches. A box around Mona returned all of Mayagüez.
+  - Records are now kept by their own coordinates.
+  - The panel shows the box edges (3 decimals, about 100 m) and its approximate size.
+  - It says that records without coordinates are left out.
+- **Point + radius search (user), on a new «Coordenadas» tab:**
+  - Paste a point, or click the map.
+  - The radius can be in miles (the default, for general users) or km (for scientists),
+    and the panel shows the other unit too.
+  - The parser reads:
+    - decimal degrees in either order, with or without N/S/E/W (or Spanish O);
+    - degrees-minutes-seconds and degrees-decimal-minutes;
+    - Spanish decimal commas;
+    - «Lat:/Lon:» labels;
+    - Google Maps links.
+  - Anything it has to guess (a reversed order, a positive west longitude) is shown to
+    the user. Points outside Puerto Rico and its waters (16.5–20.5° N, 64–69° W) are refused.
+- **Sea colour (user):** the larimar blue read as a typical encyclopedia atlas. It is now
+  a light Caribbean turquoise: #4FCFBF at 22 % opacity, with labels in #2A8F84.
+- **Code:** the selection logic was rewritten around a single `mode`
+  (all / muni / area / point), replacing three overlapping flags.

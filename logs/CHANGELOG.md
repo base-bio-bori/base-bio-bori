@@ -60,3 +60,23 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Added `logs/2026-12-05_phase1_source_counts.xlsx`: all Phase 1 sources ranked by Puerto
   Rico count (31 counted, 14 not counted with reasons), plus a "Read me" sheet with caveats.
   Built from the Phase 1 notes by a throwaway scratch script (not kept in the repo).
+
+## 2026-12-05 14:40 AST — First pipeline script and map mock-up
+
+- Added `scripts/01_prepare_boundaries.py`, `site/data/pr_municipios.geojson`,
+  `site/data/pr_costa.geojson`, `site/data/README.md`.
+- Added `logs/design/2026-12-05_map_concept.html`.
+- Created the external data folder `D:\basebiobori_data\` with a README (not in git).
+- Updated `README.md` (data locations, pipeline order).
+
+## 2026-12-05 14:31 AST — Map mock-up revised
+
+- `logs/design/2026-12-05_map_concept.html`: «Todo el archipiélago» tab, drag-rectangle
+  selection, larimar sea, new panel wording.
+
+## 2026-12-05 14:37 AST — Map mock-up: coordinate filters
+
+- `logs/design/2026-12-05_map_concept.html`:
+  - added the «Dibujar un área» lat/long box and the «Coordenadas» point + radius tabs;
+  - the sea is now turquoise;
+  - the selection code was restructured.
