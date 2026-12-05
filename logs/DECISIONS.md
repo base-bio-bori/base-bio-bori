@@ -450,3 +450,32 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   their decision: Mineral Resources Data System (a narrow box at the antimeridian, before
   misread as global) and HF radar surface velocities. Still 1,833 entries; global 516,
   regional 215.
+
+## 2026-12-05 17:08 AST — Licences read from home metadata (new step 04); PANGAEA licence bug fixed
+- **Problem:** 390 entries had licence «no indicada». 367 were DataONE or Dataverse, whose
+  search results carry no licence; 20 were PANGAEA.
+- **Decision:** a new step, `04_fetch_licences.py`, runs after screening. It fetches only the
+  home record of each DataONE / Dataverse entry that lacks a licence (367 requests, not the
+  ~11,000 harvested hits), saves it byte for byte, and pulls out the licence text.
+  - Step 03 reads the resulting table on its next run, so the run order is 01, 02, 03, 04,
+    then 03 again.
+  - Rejected: fetching every DataONE hit in step 02 (about 3 hours, mostly for datasets that
+    are then excluded); writing licences into the catalog from step 04 (the catalog has one
+    writer, step 03).
+- **What counts as a licence:**
+  - EML `licensed` (EML 2.2), then `intellectualRights`.
+  - ISO 19139 / FGDC constraints only when they speak of a licence or rights.
+  - schema.org `license`; the Dataverse API `license`.
+  - Disclaimers, «Cite as», "accessLevel: Public" and a bare «None» are not licences.
+  - LTER, EcoTrends and NEON data policies are kept verbatim, not relabelled as an open
+    licence.
+- **Result:** 335 of 367 home records state a licence; 0 fetch failures. Catalog «no indicada»
+  390 → 35.
+  - Main labels: CC-BY-4.0 141, EcoTrends policy 95, LTER policies 64, NEON policy 11,
+    CC0-1.0 9, CC-BY-3.0 7, CC-BY-NC-4.0 2.
+  - The 35 that remain: 27 NCEI (disclaimers only), 2 FGDC «None», 3 EML with no rights
+    field, 3 OBIS.
+- **PANGAEA bug:** the tag regex in step 03 expected a bare `<md:license>`, but PANGAEA writes
+  `<md:license id="…">`, so every PANGAEA licence was missed. Fixed. All 20 PANGAEA entries now
+  state a licence (CC-BY-4.0 15, CC-BY-3.0 5).
+- No entry id, DOI, title, URL or scope changed.

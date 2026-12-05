@@ -141,3 +141,12 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/03_screen_datasets.py`: new function `box_of`, which replaces two copies of the
   box code in `place`; rules `phase2-rules-4`. Reran step 03: `catalog/datasets.jsonl`, the
   report and the borderline queue were regenerated.
+
+## 2026-12-05 17:08 AST — New step 04_fetch_licences.py; catalog fields home_id, licence_source
+- New `scripts/04_fetch_licences.py`. Writes raw documents to
+  `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\licence_docs\` and the table to
+  `D:\basebiobori_data\derived\phase2\2026-12-05\licences.csv`.
+- `scripts/03_screen_datasets.py`: reads `licences.csv` when present; new entry fields
+  `home_id` and `licence_source`; the PANGAEA tag regex accepts attributes. Reran.
+- READMEs updated: project (step 4), `catalog/`, `D:\basebiobori_data\derived\`,
+  `D:\basebiobori_data\raw\phase2_repositories\`.
