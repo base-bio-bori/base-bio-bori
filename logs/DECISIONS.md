@@ -786,3 +786,30 @@ entry.
   the prose in step, but the site has no build step and only four pages; all numbers and interface text already come
   from the shared scripts. Revisit if keeping the two copies of the prose in step becomes a chore. Also rejected: a
   language toggle on one page (no English URLs to share or index).
+
+## 2026-12-06 13:01 AST — Privacy section rewritten to describe what really happens; italic fonts
+- **Asked by the project lead:** check that the privacy policy meets industry standards. The old three bullets were
+  true but incomplete: they did not name who is responsible or how to reach them, the host, the security cookies,
+  log retention, the IP address sent to GBIF, links to other sites, people's rights, children, or a date.
+- **Checked against the live setup, not assumed:**
+  - Cloudflare Web Analytics: not on basebiobori.org.
+  - Worker logs (Workers Logs): on, every request, with query strings kept; at most 7 days.
+  - Bot Fight Mode with JavaScript detections: on. The injected script and cookies are `__cf_bm` (30 minutes of
+    inactivity) and `cf_clearance`, which Cloudflare's documentation calls strictly necessary.
+  - Network Error Logging: Cloudflare says reports keep no client IP.
+  - Outside requests: only the GBIF live fallback.
+- **New section** (Acerca de and About), with the same content in both languages: summary, who is responsible, what is
+  processed and why (hosting, security cookies, searches, GBIF lookups, downloads, email), links to other sites,
+  rights (GDPR and U.S. state laws; reply within 30 days), children, last updated date with the GitHub history.
+  No consent banner, because the only cookies are strictly necessary security cookies.
+- **Homepage search moved after «#»:** with JavaScript on, homepage searches open `explorar/#q=…`, so the words are
+  never sent to the server and cannot reach the logs. Without JavaScript, the form still works with `?q=`, and the
+  policy says so.
+- **Not changed (account settings, the project lead's call):** Worker logs keep query strings
+  (`redact_query_string: false`), and Bot Fight Mode is on. Turning on redaction would add protection for
+  people without JavaScript; turning off persisted logs would remove the 7-day log line from the policy.
+- **Unverified link:** `https://www.gbif.org/privacy` sits behind a Cloudflare bot check that scripts can't pass. Check
+  it by hand.
+- **Italic fonts:** IBM Plex Sans italic 300, 400 and 500, the weights set in italic (lede and map labels, citation
+  titles, scientific names). Before this, browsers slanted the upright letters. Source: Fontsource
+  `@fontsource/ibm-plex-sans` 5.3.1 (OFL-1.1), the same package as the four upright files.

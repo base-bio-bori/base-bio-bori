@@ -227,3 +227,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - The four Spanish pages: the «English» link now opens the English page (it was a disabled placeholder); `hreflang`
   links added to each `<head>`.
 - README: the website section lists the English pages and the shared scripts.
+
+## 2026-12-06 13:01 AST — Italic fonts; privacy section
+- New: `site/fonts/ibm-plex-sans-latin-300-italic.woff2`, `-400-italic.woff2`, `-500-italic.woff2`; declared in
+  `site/css/site.css`.
+- `site/acerca/index.html` and `site/en/about/index.html`: privacy section rewritten (subsections; same content in both).
+- `site/js/inicio.js`: the homepage search goes to Explorar with `#q=` instead of `?q=` when JavaScript runs.

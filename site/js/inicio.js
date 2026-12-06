@@ -7,6 +7,13 @@ const $ = id => document.getElementById(id), { t } = BBB;
 const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
 const EXPLORE = t('explorar/', 'explore/');   // both homepages sit one level above their Explorar page
 $('legend').innerHTML = BBB.heatLegendHTML;
+// Search: hand the words to Explorar after «#», which browsers never send to the server, so searches stay out of
+// the hosting logs (privacy section of Acerca de). Without JavaScript the form still works, sending ?q=.
+$('search').addEventListener('submit', e => {
+  const q = $('q').value.trim();
+  e.preventDefault();
+  location.href = EXPLORE + (q ? '#q=' + encodeURIComponent(q) : '');
+});
 BBB.load().then(([munisFC, coast, cat, grid]) => {
   const { g } = BBB.drawBase($('map'), munisFC, coast);
   BBB.drawHeat(g.grid, grid, c => c[2]);
