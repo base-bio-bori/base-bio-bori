@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/acerca/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/about/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/acerca/">
+<title>About — base bio bori</title>
+<meta name="description" content="What base bio bori is, how it works, how to cite it, how it protects sensitive data and who coordinates it.">
+<!--
+  English «Acerca de»: the mirror of ../../acerca/ (Spanish is the default language). Same script,
+  ../../js/acerca.js. The contact email is never in the HTML: the script assembles it only on click.
+  Keep the text in step with the Spanish page.
+-->
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="../"><img src="../../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="../explore/">Explore</a><a href="../gaps/">Gaps and goals</a><a class="on" href="./">About</a><a class="en" href="../../acerca/" hreflang="es" lang="es">Español</a></nav>
+</header>
+
+<section class="page-top">
+  <h1>About</h1>
+  <p class="lede">base bio bori, the <em lang="es">Base de Datos de Biodiversidad de Borikén</em> (Borikén Biodiversity Database), is an index of the data on Puerto Rico's biodiversity: where they are, who published them and how to download and cite them.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#what-it-is">What it is</a><a href="#how-it-works">How it works</a><a href="#cite">How to cite</a><a href="#sensitive">Sensitive data</a><a href="#licences">Licences</a><a href="#privacy">Privacy</a><a href="#ai">For AI assistants</a><a href="#team">Team and contact</a>
+  </nav>
+</section>
+
+<article class="doc">
+
+<section id="what-it-is">
+  <h2>What it is</h2>
+  <p>A catalog of links for Puerto Rico: species occurrences, surveys and monitoring, species lists, traits, genetics, animal movement and, soon, environmental layers such as climate, elevation and soils. It covers the whole archipelago and its waters, on land, in fresh water and at sea.</p>
+  <p><b>We link, we don't host.</b> Every dataset stays in its permanent home, with its DOI, licence and authorship. Here you find what exists for a place or a group of organisms, and we take you to the original source.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>We search</b> open repositories for datasets about Puerto Rico: GBIF, OBIS, DataONE, Harvard Dataverse, Zenodo, Dryad and PANGAEA.</li>
+    <li><b>We apply rules, not case-by-case judgements.</b> The inclusion rules are public, and every run leaves a report of what got in, what did not and why.</li>
+    <li><b>One entry per dataset.</b> When the same dataset appears in several repositories, we name one main source and note the others as copies, so the same records are never counted twice.</li>
+    <li><b>We check the links</b> from time to time. A broken link is noted; the entry is never deleted.</li>
+    <li><b>We count, we don't copy.</b> The map uses GBIF record counts per ≈ 2 km cell, and species search uses our own index of <span id="nsp">…</span> species with records in Puerto Rico, with Spanish and English names. No individual record is stored here.</li>
+  </ol>
+  <p class="honest">Updates are made by hand, in phases. Species index: <span id="spbuilt">…</span>. The code for every step is on <a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a>.</p>
+</section>
+
+<section id="cite">
+  <h2>How to cite</h2>
+  <p>Cite <b>each dataset by its own DOI</b>: the credit belongs to the people who collected and published it. The list you download in Explore (CSV) includes a suggested citation for each one.</p>
+  <p>If the catalog helped you, cite it too, with the version you used:</p>
+  <blockquote class="cite">base-bio-bori contributors and Catherine Hulshof (2026). <i>base-bio-bori: Base de Datos de Biodiversidad de Borikén</i>. https://github.com/base-bio-bori/base-bio-bori</blockquote>
+  <p class="honest">The <a href="https://github.com/base-bio-bori/base-bio-bori/blob/main/CITATION.cff">CITATION.cff</a> file has the citation in machine-readable form.</p>
+</section>
+
+<section id="sensitive">
+  <h2>Sensitive data</h2>
+  <p>Publishing where a threatened species lives can put it at risk. That is why:</p>
+  <ul>
+    <li>Species in the IUCN Red List categories <b>Critically Endangered, Endangered and Vulnerable</b> are shown only in ≈ 10 km blocks, never in ≈ 2 km cells.</li>
+    <li>We do not try to recover precise locations that publishers generalised on purpose.</li>
+    <li>For precise data, contact the data custodian; their name is in each entry.</li>
+  </ul>
+  <p class="honest">To do: add the species protected under the U.S. Endangered Species Act and DRNA Regulation 6766.</p>
+</section>
+
+<section id="licences">
+  <h2>Licences</h2>
+  <ul>
+    <li><b>Each dataset</b> keeps its own licence, given in its entry and in the CSV list. Respect it.</li>
+    <li><b>Catalog metadata:</b> CC0 (public domain).</li>
+    <li><b>Text on this site:</b> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; you may reuse it with credit.</li>
+    <li><b>Code:</b> MIT licence.</li>
+    <li><b>Municipio boundaries:</b> U.S. Census, 2024 (public domain).</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2>Privacy</h2>
+  <ul>
+    <li>No accounts, no advertising, no tracking cookies.</li>
+    <li>Your searches and filters stay in your browser and in the page address.</li>
+    <li>If you search for a name our index does not have (a genus or a family, for example), we look it up live in GBIF: the words you typed are sent to <code>api.gbif.org</code>. Nothing else leaves your browser.</li>
+  </ul>
+</section>
+
+<section id="ai">
+  <h2>For AI assistants</h2>
+  <p>The catalog is designed for people and for their AI tools. The rules for agents (<a href="https://github.com/base-bio-bori/base-bio-bori/blob/main/AGENTS.md">AGENTS.md</a>):</p>
+  <ol>
+    <li>Cite every dataset by its DOI, and the catalog version.</li>
+    <li>Don't add up duplicate sources: each entry names one main source.</li>
+    <li>Don't try to recover precise locations of sensitive species.</li>
+    <li>Missing values stay missing: “precision unknown” is not “precise”, and a gap is not a zero.</li>
+    <li>Respect each dataset's licence.</li>
+  </ol>
+  <p class="honest">Being planned: an open API and an MCP server to connect assistants directly.</p>
+</section>
+
+<section id="team">
+  <h2>Team and contact</h2>
+  <p><b>Coordination:</b> Catherine Hulshof, <a href="https://biodiversityresearchlab.com">Biodiversity Research Lab</a>.</p>
+  <p><b>Email:</b> <button type="button" class="reveal" id="reveal">Show email</button><a id="mail" hidden></a></p>
+  <p><b>Errors, suggestions or a missing dataset:</b> open an issue on <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a> (issues there are public).</p>
+</section>
+
+</article>
+
+<footer>
+  <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
+  <nav><a href="#privacy">Privacy</a><a href="#licences">Licences</a><a href="#sensitive">Sensitive data</a><a href="#" aria-disabled="true">Accessibility</a><a href="#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../../js/map.js"></script>
+<script src="../../js/acerca.js"></script>
+</body>
+</html>

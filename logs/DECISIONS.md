@@ -771,3 +771,18 @@ entry.
 - **Files:** text turned into outlines (fontTools + harfbuzz shaping), so the logo renders the same without the
   font. New step `scripts/10_build_logo.py`; it is not rerun routinely, because a logo should not drift with
   every data update. Rerunning after a new grid changes the colours slightly; do it on purpose.
+
+## 2026-12-06 12:35 AST — English pages: a mirror under /en/
+- **Decided by the project lead:** English pages as hand-written mirrors under `site/en/`, the English text translated
+  closely from the Spanish and published without a separate wording review. Spanish stays the default (decision of
+  2026-12-05: «Spanish is the default site language; English is the mirror»).
+- **URLs:** English names under `/en/`: `/en/`, `/en/explore/`, `/en/gaps/`, `/en/about/`, as ACG Atlas does
+  (English home at `/en/`, English page names). Each page links to its counterpart and declares both with `hreflang`
+  (absolute `https://basebiobori.org/` URLs; update them if the site moves to bori.basebio.org).
+- **One script per page for both languages:** the Vacíos, homepage and Acerca scripts moved out of the HTML into
+  `site/js/` so the English pages run the same code; text is chosen by `<html lang>`. Data values stay in Spanish
+  (the catalog tags are the keys), with English labels in `map.js`; URL filters keep the Spanish values.
+- **Rejected:** a build step that generates both languages from one source (how ACG Atlas does it with Quarto). It keeps
+  the prose in step, but the site has no build step and only four pages; all numbers and interface text already come
+  from the shared scripts. Revisit if keeping the two copies of the prose in step becomes a chore. Also rejected: a
+  language toggle on one page (no English URLs to share or index).

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/vacios/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/gaps/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/vacios/">
+<title>Gaps and goals — base bio bori</title>
+<meta name="description" content="Where, what and when data on Puerto Rico's biodiversity are missing, and what comes next.">
+<!--
+  English «Vacíos y metas»: the mirror of ../../vacios/ (Spanish is the default language). Same script,
+  ../../js/vacios.js; every number is read from the data files when the page loads. Keep the text in step.
+-->
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="../"><img src="../../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="../explore/">Explore</a><a class="on" href="./">Gaps and goals</a><a href="../about/">About</a><a class="en" href="../../vacios/" hreflang="es" lang="es">Español</a></nav>
+</header>
+
+<section class="page-top">
+  <h1>Gaps and goals</h1>
+  <p class="lede">What we have yet to learn: <mark>where</mark> records are few, <mark>what</mark> groups of organisms are poorly documented and <mark>when</mark> the records were made. And what comes next to fill those gaps.</p>
+  <nav class="toc" aria-label="On this page"><a href="#where">Where</a><a href="#what">What</a><a href="#when">When</a><a href="#goals">Goals</a></nav>
+</section>
+
+<article class="doc">
+
+<section id="where">
+  <h2><mark>Where</mark> <span>records are few</span></h2>
+  <p class="big" id="donde-head">…</p>
+  <figure class="vmap">
+    <svg class="map" id="map-donde" role="img" aria-label="Map of Puerto Rico showing the ≈ 2 km land cells with fewer than 100 GBIF records"></svg>
+    <div class="tip" id="tip-donde" role="status"></div>
+    <figcaption class="legend" id="donde-legend"></figcaption>
+  </figure>
+  <h3>Municipios with the fewest records per cell</h3>
+  <table class="vtable" id="munis">
+    <thead><tr><th>Municipio</th><th class="num">Records per cell (median)</th><th class="num">Cells</th><th class="num">GBIF records</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="honest">Land only: each cell counts for the municipio that holds its centre, and cells whose centre falls in the sea are left out. The sea is not shown because the marine zone we queried is a search rectangle, not a biological boundary: its empty cells are almost all at its edge, far from the coast. The median says how many records a typical cell in the municipio has, without a few heavily visited places weighing more. Mayagüez includes Mona and Desecheo. “Few records” means few records with coordinates published in GBIF, not that there is little life there.</p>
+</section>
+
+<section id="what">
+  <h2><mark>What</mark> <span>groups are poorly documented</span></h2>
+  <p class="big" id="que-head">…</p>
+  <p class="key">Each bar is the group's share of Puerto Rico's total: <span class="li"><i class="k rec"></i>of all records</span> and <span class="li"><i class="k spp"></i>of all species</span>. If the black bar is shorter than the orange one, the group has few records for the number of species it has.</p>
+  <table class="vtable bars" id="groups">
+    <thead><tr><th>Group</th><th>% of all records</th><th>% of all species</th><th class="num">Species</th><th class="num">With a Spanish name</th><th class="num">Assessed by the IUCN</th><th class="num">Threatened</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="honest">Records: with coordinates in GBIF, in the ≈ 2 km grid. Species: index of species with records in Puerto Rico (identified to species). Spanish names: those GBIF has; many local names are missing. Assessed: with an IUCN Red List category other than “Not Evaluated”. Threatened: Critically Endangered, Endangered or Vulnerable. Chromists (diatoms, brown algae…) have no group and do not appear.</p>
+</section>
+
+<section id="when">
+  <h2><mark>When</mark> <span>the records were made</span></h2>
+  <p class="big" id="cuando-head">…</p>
+  <figure class="years" id="years"></figure>
+  <p class="legend" id="years-legend"></p>
+  <p class="honest" id="years-note"></p>
+</section>
+
+<section id="goals">
+  <h2>Goals</h2>
+  <h3>What comes next in this project</h3>
+  <ul class="road">
+    <li><b>Island-wide layers:</b> climate, elevation, soils, land cover and satellite imagery, with their resolution, years and source.</li>
+    <li><b>Publications:</b> data that exist only in scientific papers, group by group.</li>
+    <li><b>Puerto Rican common names,</b> from local sources: today GBIF gives a Spanish name for <span id="es-share">…</span> of the species.</li>
+    <li><b>More protected species:</b> those under the U.S. Endangered Species Act and DRNA Regulation 6766, as well as the IUCN.</li>
+    <li><b>Data outside GBIF with no precise location:</b> read their files where the licence allows, or help publish them in GBIF.</li>
+    <li><b>Search for several species at once,</b> from a list.</li>
+    <li><b>More places in the search:</b> barrios, forests, reserves, bays and cays, as well as municipios.</li>
+    <li><b>An open API and an MCP server</b> to connect AI assistants.</li>
+  </ul>
+  <h3>The global goals</h3>
+  <p>The <a href="https://www.cbd.int/gbf/targets">Kunming-Montreal Global Biodiversity Framework</a>, adopted in 2022 under the Convention on Biological Diversity, sets 23 targets for 2030. Knowing the data gaps helps plan and measure progress on several of them:</p>
+  <table class="vtable gbf">
+    <thead><tr><th>Target</th><th>What it is about</th><th>What this page contributes</th></tr></thead>
+    <tbody>
+      <tr><td>1 and 3</td><td>Spatial planning of all areas; conserving 30% of land and sea</td><td><a href="#where">Where</a> records are missing: areas being planned with little information</td></tr>
+      <tr><td>4</td><td>Halting the extinction of threatened species and recovering them</td><td><a href="#what">What</a> species have an IUCN assessment, and how many are threatened</td></tr>
+      <tr><td>6</td><td>Invasive alien species</td><td>The “Invasive” filter in <a href="../explore/#flags=invasoras">Explore</a> gathers the datasets about them</td></tr>
+      <tr><td>21</td><td>Making data, information and knowledge available to decision makers and the public</td><td>The reason for this catalog: to gather what exists, open it and show what is missing, including <a href="#when">when</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</article>
+
+<footer>
+  <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
+  <nav><a href="../about/#privacy">Privacy</a><a href="../about/#licences">Licences</a><a href="../about/#sensitive">Sensitive data</a><a href="#" aria-disabled="true">Accessibility</a><a href="../about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../../js/map.js"></script>
+<script src="../../js/vacios.js"></script>
+</body>
+</html>

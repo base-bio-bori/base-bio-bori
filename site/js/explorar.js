@@ -5,6 +5,9 @@
 // Inputs  : ../data/catalog.json, ../data/grid.json (scripts/09_build_site_data.py),
 //           ../data/pr_municipios.geojson, ../data/pr_costa.geojson (step 01). Map drawing: map.js.
 // Outputs : a CSV built in the browser (nothing is sent anywhere)
+// Language: the same script runs site/explorar/ (Spanish) and site/en/explore/ (English); t(es, en) picks
+//           the text, tag() labels the Spanish data values. URL filters (#taxa=corales) keep the Spanish values,
+//           so a shared link works in both languages.
 // Groups  : where each matching dataset goes once a place is picked (decision 2026-12-05):
 //   reg  «Registros en este lugar»  in GBIF, with records in the selected grid cells (count = those records)
 //   est  «Estudios en este lugar»   not in GBIF; its extent is a site (< 1° wide) touching the place
@@ -21,9 +24,12 @@ const KM_PER_MI = 1.609344;
 const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
 const FLAGS = ['invasoras', 'amenazadas', 'endémicas'];
 const TYPES = ['registros', 'listas de especies', 'muestreos y monitoreo', 'rasgos', 'genética', 'movimiento'];
-const FLAG_LABEL = { invasoras: 'especies invasoras', amenazadas: 'especies amenazadas', endémicas: 'especies endémicas' };
+const { t, tag } = BBB;
+const FLAG_LABEL = t({ invasoras: 'especies invasoras', amenazadas: 'especies amenazadas', endémicas: 'especies endémicas' },
+                     { invasoras: 'invasive species', amenazadas: 'threatened species', endémicas: 'endemic species' });
 const REPO_LABEL = { gbif: 'GBIF', obis: 'OBIS', zenodo: 'Zenodo', dryad: 'Dryad', pangaea: 'PANGAEA', dataverse: 'Harvard Dataverse', dataone: 'DataONE' };
-const GROUPS = { reg: 'Registros en este lugar', est: 'Estudios en este lugar', isla: 'Cubren toda la isla', sin: 'Sin ubicación precisa' };
+const GROUPS = t({ reg: 'Registros en este lugar', est: 'Estudios en este lugar', isla: 'Cubren toda la isla', sin: 'Sin ubicación precisa' },
+                 { reg: 'Records in this place', est: 'Studies in this place', isla: 'Cover the whole island', sin: 'No precise location' });
 
 const $ = id => document.getElementById(id);
 const { px, el, fmt, EXT, W, H, K } = BBB;
@@ -45,9 +51,12 @@ const muniCells = new Map();   // geoid → Set of grid cell indexes (computed w
 let placeN = null;             // Map row → records in the selected cells (null = no place picked)
 let last = null;               // the groups as last rendered, for the CSV
 
-const LEGEND_SETS = '<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio';
-const LEGEND_SP = '<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio';
-const LEGEND_SP_BLOCK = '<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie, en bloques de ≈ 10 km (especie amenazada) <i class="site"></i>estudios en un sitio';
+const LEGEND_SETS = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio',
+                      '<b>What you found</b><i class="found"></i>GBIF records from those datasets (≈ 2 km cells) <i class="site"></i>studies at a site');
+const LEGEND_SP = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio',
+                    '<b>What you found</b><i class="found"></i>GBIF records of the species (≈ 2 km cells) <i class="site"></i>studies at a site');
+const LEGEND_SP_BLOCK = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie, en bloques de ≈ 10 km (especie amenazada) <i class="site"></i>estudios en un sitio',
+                          '<b>What you found</b><i class="found"></i>GBIF records of the species, in ≈ 10 km blocks (threatened species) <i class="site"></i>studies at a site');
 Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, coast, cat, grid], syn]) => {
   SYN = syn.groups; STOP = new Set(syn.stop);
   ({ g: G, munis } = BBB.drawBase(svg, munisFC, coast));
@@ -67,8 +76,9 @@ Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, c
   render();
 }).catch(err => {
   const msg = location.protocol === 'file:'
-    ? 'No se pudo cargar: abre esta página desde un servidor (por ejemplo http://127.0.0.1:8765/site/explorar/), no como archivo.'
-    : 'No se pudo cargar el catálogo o el mapa: ' + err.message;
+    ? t('No se pudo cargar: abre esta página desde un servidor (por ejemplo http://127.0.0.1:8765/site/explorar/), no como archivo.',
+        'Could not load: open this page from a server (for example http://127.0.0.1:8765/site/en/explore/), not as a file.')
+    : t('No se pudo cargar el catálogo o el mapa: ', 'Could not load the catalog or the map: ') + err.message;
   el('text', { x: W / 2, y: H / 2, class: 'lbl', 'text-anchor': 'middle' }, svg).textContent = msg;
   $('count').textContent = msg;
   console.error(err);
@@ -88,13 +98,14 @@ function loadCatalog(cat) {
     if (e.box) { const [w, s, ea, n] = e.box; e.bbox = { w, s, e: ea, n }; }
     // Accent-insensitive haystack: title, keywords, authors, series, repository and the tags themselves.
     // Words only, padded with spaces, so a term can be matched at the start of a word (« ave» never hits «wave»).
-    e.hay = ' ' + norm([e.title, e.keywords, e.authors, e.series, repoName(e.repo), ...e.taxa, ...e.types, ...e.flags].join(' ')).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    e.hay = ' ' + norm([e.title, e.keywords, e.authors, e.series, repoName(e.repo), ...e.taxa, ...e.types, ...e.flags,
+                        ...[...e.taxa, ...e.types, ...e.flags].map(tag)].join(' '))   // the tags' English labels too (same words again on the Spanish page).replace(/[^a-z0-9]+/g, ' ') + ' ';
     return e;
   });
   CAT = { built: cat.built, rules: cat.rules_version, entries };
-  makeChips('chips-taxa', TAXA, 'taxa', cap);
-  makeChips('chips-flags', FLAGS, 'flags', cap);   // under the heading «Especies»: «Invasoras», not «Especies invasoras»
-  makeChips('chips-types', TYPES, 'types', cap);
+  makeChips('chips-taxa', TAXA, 'taxa', v => cap(tag(v)));
+  makeChips('chips-flags', FLAGS, 'flags', v => cap(tag(v)));   // under the heading «Especies»: «Invasoras», not «Especies invasoras»
+  makeChips('chips-types', TYPES, 'types', v => cap(tag(v)));
 }
 
 function makeChips(id, values, key, label) {
@@ -189,10 +200,11 @@ function render() {
   for (const e of CAT.entries) { const w = where[e.row]; if (w && matchesExcept(e, null)) groups[w].push(e); }
   drawResults(groups);
   const recs = e => filt.sp ? spCount(e) : placeN ? placeN.get(e.row) : e.pr_records;
-  groups.reg.sort((a, b) => (recs(b) ?? -1) - (recs(a) ?? -1) || a.title.localeCompare(b.title, 'es'));
-  const newest = (a, b) => (b.years[1] ?? -1) - (a.years[1] ?? -1) || a.title.localeCompare(b.title, 'es');
+  const L = t('es', 'en');
+  groups.reg.sort((a, b) => (recs(b) ?? -1) - (recs(a) ?? -1) || a.title.localeCompare(b.title, L));
+  const newest = (a, b) => (b.years[1] ?? -1) - (a.years[1] ?? -1) || a.title.localeCompare(b.title, L);
   groups.est.sort(newest); groups.isla.sort(newest);
-  groups.sin.sort((a, b) => (b.pr_records ?? -1) - (a.pr_records ?? -1) || a.title.localeCompare(b.title, 'es'));
+  groups.sin.sort((a, b) => (b.pr_records ?? -1) - (a.pr_records ?? -1) || a.title.localeCompare(b.title, L));
   last = groups;
 
   // Chip counts: how many datasets (all four groups) each chip would give, the other filters as they are.
@@ -205,19 +217,26 @@ function render() {
 
   const total = Object.values(groups).reduce((s, g) => s + g.length, 0);
   $('count').innerHTML = '';
-  $('count').append(total === 0 ? 'Ningún conjunto de datos ' : `${fmt(total)} ${total === 1 ? 'conjunto' : 'conjuntos'} de datos `);
-  const sp = document.createElement('span'); sp.textContent = placeActive() ? 'para el lugar elegido' : 'del archipiélago'; $('count').append(sp);
+  $('count').append(total === 0 ? t('Ningún conjunto de datos ', 'No datasets ')
+    : t(`${fmt(total)} ${total === 1 ? 'conjunto' : 'conjuntos'} de datos `, `${fmt(total)} ${total === 1 ? 'dataset' : 'datasets'} `));
+  const sp = document.createElement('span');
+  sp.textContent = placeActive() ? t('para el lugar elegido', 'for the chosen place') : t('del archipiélago', 'for the archipelago'); $('count').append(sp);
   const small = document.createElement('small');
-  small.textContent = total === 0 ? 'Nada coincide con todo a la vez. Quita un filtro o amplía el lugar.'
-    : Object.entries(groups).map(([k, g]) => `${fmt(g.length)} ${k === 'reg' ? 'con registros en GBIF' : k === 'est' ? 'estudios' : k === 'isla' ? 'de toda la isla' : 'sin ubicación precisa'}`).join(' · ');
+  const PARTS = t({ reg: 'con registros en GBIF', est: 'estudios', isla: 'de toda la isla', sin: 'sin ubicación precisa' },
+                  { reg: 'with GBIF records', est: 'studies', isla: 'island-wide', sin: 'with no precise location' });
+  small.textContent = total === 0 ? t('Nada coincide con todo a la vez. Quita un filtro o amplía el lugar.', 'Nothing matches everything at once. Remove a filter or widen the place.')
+    : Object.entries(groups).map(([k, g]) => `${fmt(g.length)} ${PARTS[k]}`).join(' · ');
   $('count').appendChild(small);
   if (filt.sp && cells && placeActive() && (filt.sp.cells || filt.sp.blocks)) {
     const here = document.createElement('small');
     if (filt.sp.cells) {
       let nc = 0; for (const i of cells) if (filt.sp.cells.has(i)) nc++;
-      here.textContent = nc ? `${filt.sp.short}: con registros en GBIF en ${fmt(nc)} de las ${fmt(cells.size)} celdas de ≈ 2 km del lugar.`
-        : `${filt.sp.short}: sin registros con coordenadas en GBIF en este lugar (lo que no quiere decir que no esté).`;
-    } else here.textContent = `${filt.sp.short} es una especie amenazada: su mapa se generaliza a bloques de ≈ 10 km y no se cruza con el lugar. Para datos precisos, contacta a quien tiene los datos.`;
+      here.textContent = nc ? t(`${filt.sp.short}: con registros en GBIF en ${fmt(nc)} de las ${fmt(cells.size)} celdas de ≈ 2 km del lugar.`,
+                                `${filt.sp.short}: GBIF records in ${fmt(nc)} of the place's ${fmt(cells.size)} ≈ 2 km cells.`)
+        : t(`${filt.sp.short}: sin registros con coordenadas en GBIF en este lugar (lo que no quiere decir que no esté).`,
+            `${filt.sp.short}: no GBIF records with coordinates in this place (which does not mean it is absent).`);
+    } else here.textContent = t(`${filt.sp.short} es una especie amenazada: su mapa se generaliza a bloques de ≈ 10 km y no se cruza con el lugar. Para datos precisos, contacta a quien tiene los datos.`,
+                                `${filt.sp.short} is a threatened species: its map is generalised to ≈ 10 km blocks and is not matched against the place. For precise data, contact the data holder.`);
     $('count').appendChild(here);
   }
   $('download').disabled = total === 0;
@@ -258,33 +277,33 @@ function drawResults(groups) {
 
 function renderGroup(k, list) {
   const box = $('g-' + k), ol = box.querySelector('ol'), more = box.querySelector('.more');
-  box.querySelector('summary h3').textContent = k === 'reg' && !placeActive() ? 'Registros en GBIF' : k === 'est' && !placeActive() ? 'Estudios en sitios' : GROUPS[k];
+  box.querySelector('summary h3').textContent = k === 'reg' && !placeActive() ? t('Registros en GBIF', 'GBIF records') : k === 'est' && !placeActive() ? t('Estudios en sitios', 'Site studies') : GROUPS[k];
   box.querySelector('summary span').textContent = fmt(list.length);
   ol.innerHTML = '';
-  if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Ninguno con estos filtros.'; ol.appendChild(li); }
+  if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('Ninguno con estos filtros.', 'None with these filters.'); ol.appendChild(li); }
   for (const e of list.slice(0, shown[k])) ol.appendChild(row(e, k));
   more.hidden = list.length <= shown[k];
-  more.textContent = `y ${fmt(list.length - shown[k])} más…`;
+  more.textContent = t(`y ${fmt(list.length - shown[k])} más…`, `and ${fmt(list.length - shown[k])} more…`);
   more.onclick = () => { shown[k] += PAGE * 2; renderGroup(k, list); };
 }
 
 function row(e, k) {
   const li = document.createElement('li');
   const a = document.createElement('a'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener';
-  const t = document.createElement('strong'); t.textContent = e.title; a.appendChild(t); li.appendChild(a);
+  const ttl = document.createElement('strong'); ttl.textContent = e.title; a.appendChild(ttl); li.appendChild(a);
   const n = document.createElement('span'); n.className = 'n';
   const yrs = e.years[0] == null ? '' : e.years[0] === e.years[1] ? String(e.years[0]) : `${e.years[0]}–${e.years[1]}`;
-  if (k === 'reg' && filt.sp && spCount(e) != null) n.innerHTML = `${fmt(spCount(e))}<small>de ${filt.sp.short} en PR</small>`;
-  else if (k === 'reg' && placeN) n.innerHTML = `${fmt(placeN.get(e.row))}<small>registros aquí</small>`;
-  else if (e.gbif && e.pr_records != null) n.innerHTML = `${fmt(e.pr_records)}<small>registros en PR</small>`;
-  else n.innerHTML = yrs ? `${yrs}<small>años</small>` : '—<small>sin años</small>';   // missing stays missing, never 0
+  if (k === 'reg' && filt.sp && spCount(e) != null) n.innerHTML = `${fmt(spCount(e))}<small>${t('de', 'of')} ${filt.sp.short} ${t('en PR', 'in PR')}</small>`;
+  else if (k === 'reg' && placeN) n.innerHTML = `${fmt(placeN.get(e.row))}<small>${t('registros aquí', 'records here')}</small>`;
+  else if (e.gbif && e.pr_records != null) n.innerHTML = `${fmt(e.pr_records)}<small>${t('registros en PR', 'records in PR')}</small>`;
+  else n.innerHTML = yrs ? `${yrs}<small>${t('años', 'years')}</small>` : `—<small>${t('sin años', 'no years')}</small>`;   // missing stays missing, never 0
   li.appendChild(n);
   const p = document.createElement('p');
-  const bits = [repoName(e.repo), (e.gbif && yrs) ? yrs : '', e.licence === 'no indicada' ? 'licencia no indicada' : e.licence,
-                [...e.taxa, ...e.types].join(', ')].filter(Boolean);
+  const bits = [repoName(e.repo), (e.gbif && yrs) ? yrs : '', e.licence === 'no indicada' ? t('licencia no indicada', 'licence not stated') : tag(e.licence),
+                [...e.taxa, ...e.types].map(tag).join(', ')].filter(Boolean);
   p.textContent = bits.join(' · ');
-  if (e.series) p.append(` · Parte de: ${e.series}`);
-  if (e.link === 'sin acceso') { const d = document.createElement('span'); d.className = 'dead'; d.textContent = ' · enlace sin acceso en la última comprobación'; p.appendChild(d); }
+  if (e.series) p.append(t(` · Parte de: ${e.series}`, ` · Part of: ${e.series}`));
+  if (e.link === 'sin acceso') { const d = document.createElement('span'); d.className = 'dead'; d.textContent = t(' · enlace sin acceso en la última comprobación', ' · link unreachable at the last check'); p.appendChild(d); }
   li.appendChild(p);
   // Hover: outline the entry's extent on the map, when it is a box worth drawing.
   if (e.bbox && e.coverage !== 'amplio') {
@@ -299,10 +318,10 @@ const gHitClear = () => G && G.hit.replaceChildren();
 
 function renderActive() {
   const box = $('active'); box.innerHTML = '';
-  const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text + ' ×'; b.setAttribute('aria-label', 'Quitar ' + text); b.onclick = fn; box.appendChild(b); };
-  if (filt.sp) add(`Especie: ${filt.sp.label}`, () => { filt.sp = null; resetPages(); render(); });
-  if (filt.q.length) add(`«${$('q').value.trim()}»`, () => { $('q').value = ''; filt.q = []; resetPages(); render(); });
-  for (const key of ['taxa', 'flags', 'types']) for (const v of filt[key]) add(key === 'flags' ? FLAG_LABEL[v] : v, () => { filt[key].delete(v); resetPages(); render(); });
+  const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text + ' ×'; b.setAttribute('aria-label', t('Quitar ', 'Remove ') + text); b.onclick = fn; box.appendChild(b); };
+  if (filt.sp) add(`${t('Especie', 'Species')}: ${filt.sp.label}`, () => { filt.sp = null; resetPages(); render(); });
+  if (filt.q.length) add(t(`«${$('q').value.trim()}»`, `“${$('q').value.trim()}”`), () => { $('q').value = ''; filt.q = []; resetPages(); render(); });
+  for (const key of ['taxa', 'flags', 'types']) for (const v of filt[key]) add(key === 'flags' ? FLAG_LABEL[v] : tag(v), () => { filt[key].delete(v); resetPages(); render(); });
 }
 
 function renderPlace() {
@@ -315,31 +334,40 @@ function renderPlace() {
   $('act-all').hidden = mode === 'all';
   $('act-clear').hidden = !placeActive();
   let title, desc, box = '';
+  const WEST = t('O', 'W');   // oeste / west
   if (mode === 'all') {
-    title = 'Todo el archipiélago';
-    desc = 'Los 78 municipios y sus aguas: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos y los cayos. Para acotar, haz clic en un municipio, dibuja un área o busca por coordenadas.';
+    title = t('Todo el archipiélago', 'The whole archipelago');
+    desc = t('Los 78 municipios y sus aguas: Isla Grande, Vieques, Culebra, Mona, Desecheo, Caja de Muertos y los cayos. Para acotar, haz clic en un municipio, dibuja un área o busca por coordenadas.',
+             'All 78 municipios and their waters: the main island, Vieques, Culebra, Mona, Desecheo, Caja de Muertos and the cays. To narrow it down, click a municipio, draw an area or search by coordinates.');
   } else if (mode === 'muni') {
-    title = n === 0 ? 'Selecciona un municipio' : n === 1 ? names[0] : `${n} municipios`;
-    desc = n === 0 ? 'Haz clic en un municipio del mapa.' : n > 1 ? names.join(', ') + '.' : '';
+    title = n === 0 ? t('Selecciona un municipio', 'Select a municipio') : n === 1 ? names[0] : `${n} municipios`;
+    desc = n === 0 ? t('Haz clic en un municipio del mapa.', 'Click a municipio on the map.') : n > 1 ? names.join(', ') + '.' : '';
   } else if (mode === 'area') {
-    if (!area) { title = 'Dibuja un área'; desc = 'Arrastra un rectángulo sobre el mapa, en tierra o en el mar. Sirve para una isla sola, como Mona, o un tramo de costa.'; }
+    if (!area) { title = t('Dibuja un área', 'Draw an area');
+      desc = t('Arrastra un rectángulo sobre el mapa, en tierra o en el mar. Sirve para una isla sola, como Mona, o un tramo de costa.',
+               'Drag a rectangle on the map, on land or at sea. Useful for a single island, such as Mona, or a stretch of coast.'); }
     else {
       const mid = (area.s + area.n) / 2 * Math.PI / 180;   // approximate size, for orientation only
-      title = 'Área dibujada';
+      title = t('Área dibujada', 'Drawn area');
       desc = `≈ ${((area.e - area.w) * 111.32 * Math.cos(mid)).toFixed(1)} × ${((area.n - area.s) * 110.57).toFixed(1)} km.`;
-      box = `Oeste ${hemi(area.w, 'E', 'O', 3)} · Este ${hemi(area.e, 'E', 'O', 3)}<br>Sur ${hemi(area.s, 'N', 'S', 3)} · Norte ${hemi(area.n, 'N', 'S', 3)}`;
+      box = t(`Oeste ${hemi(area.w, 'E', 'O', 3)} · Este ${hemi(area.e, 'E', 'O', 3)}<br>Sur ${hemi(area.s, 'N', 'S', 3)} · Norte ${hemi(area.n, 'N', 'S', 3)}`,
+              `West ${hemi(area.w, 'E', 'W', 3)} · East ${hemi(area.e, 'E', 'W', 3)}<br>South ${hemi(area.s, 'N', 'S', 3)} · North ${hemi(area.n, 'N', 'S', 3)}`);
     }
   } else {
-    if (!point) { title = 'Busca por coordenadas'; desc = 'Pega un punto en el formato que tengas, o haz clic en el mapa, y elige un radio.'; }
+    if (!point) { title = t('Busca por coordenadas', 'Search by coordinates');
+      desc = t('Pega un punto en el formato que tengas, o haz clic en el mapa, y elige un radio.', 'Paste a point in whatever format you have, or click the map, and choose a radius.'); }
     else {
       const km = point.unit === 'km' ? point.r : point.r * KM_PER_MI;
-      const other = point.unit === 'km' ? `${(point.r / KM_PER_MI).toFixed(2)} millas` : `${km.toFixed(2)} km`;
-      title = 'Punto y radio';
-      desc = `A menos de ${point.r} ${point.unit === 'km' ? 'km' : (point.r === 1 ? 'milla' : 'millas')} (${other}) del punto. Los registros se cuentan por celdas de ≈ 2 km que tocan el círculo.`;
-      box = `${hemi(point.lat, 'N', 'S')} · ${hemi(point.lon, 'E', 'O')}` + (point.notes.length ? `<br><span class="note">${point.notes.join(' ')}</span>` : '');
+      const other = point.unit === 'km' ? `${(point.r / KM_PER_MI).toFixed(2)} ${t('millas', 'miles')}` : `${km.toFixed(2)} km`;
+      const unitName = point.unit === 'km' ? 'km' : point.r === 1 ? t('milla', 'mile') : t('millas', 'miles');
+      title = t('Punto y radio', 'Point and radius');
+      desc = t(`A menos de ${point.r} ${unitName} (${other}) del punto. Los registros se cuentan por celdas de ≈ 2 km que tocan el círculo.`,
+               `Within ${point.r} ${unitName} (${other}) of the point. Records are counted by the ≈ 2 km cells that touch the circle.`);
+      box = `${hemi(point.lat, 'N', 'S')} · ${hemi(point.lon, 'E', WEST)}` + (point.notes.length ? `<br><span class="note">${point.notes.join(' ')}</span>` : '');
     }
   }
-  if (placeFromText && placeActive() && (mode === 'muni' || mode === 'area')) desc = `Elegido por tu búsqueda («${placeFromText}»). ` + desc;
+  if (placeFromText && placeActive() && (mode === 'muni' || mode === 'area'))
+    desc = t(`Elegido por tu búsqueda («${placeFromText}»). `, `Chosen from your search (“${placeFromText}”). `) + desc;
   $('ptitle').textContent = title; $('pdesc').textContent = desc;
   $('bbox').hidden = !box; $('bbox').innerHTML = box;
 }
@@ -400,7 +428,7 @@ svg.addEventListener('pointerup', e => {
 function parseCoords(raw) {
   const notes = [];
   let s = raw.trim();
-  if (!s) return { error: 'Escribe o pega unas coordenadas.' };
+  if (!s) return { error: t('Escribe o pega unas coordenadas.', 'Type or paste some coordinates.') };
   const link = s.match(/(?:@|[?&](?:q|ll|query)=)(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
   if (/^https?:|maps\./i.test(s) && link) s = `${link[1]}, ${link[2]}`;
   s = s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -424,7 +452,7 @@ function parseCoords(raw) {
   if (groups.length === 1 && !groups[0].hem && [2, 4, 6].includes(groups[0].nums.length)) {
     const g = groups[0].nums, h = g.length / 2; groups.splice(0, 1, { nums: g.slice(0, h), hem: null }, { nums: g.slice(h), hem: null });
   }
-  if (groups.length !== 2) return { error: 'No reconocimos dos coordenadas (latitud y longitud).' };
+  if (groups.length !== 2) return { error: t('No reconocimos dos coordenadas (latitud y longitud).', 'We could not find two coordinates (latitude and longitude).') };
   const toDeg = g => { const [d, m = 0, sec = 0] = g.nums;
     if (g.nums.length > 3 || m < 0 || m >= 60 || sec < 0 || sec >= 60 || (g.nums.length > 1 && !Number.isInteger(d))) return NaN;
     const neg = d < 0 || g.hem === 'S' || g.hem === 'W';
@@ -433,22 +461,22 @@ function parseCoords(raw) {
   const isLat = g => g.hem === 'N' || g.hem === 'S', isLon = g => g.hem === 'E' || g.hem === 'W';
   if (isLon(a) || isLat(b)) [a, b] = [b, a];
   let lat = toDeg(a), lon = toDeg(b);
-  if (Number.isNaN(lat) || Number.isNaN(lon)) return { error: 'Los minutos y segundos deben ser menores de 60.' };
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return { error: t('Los minutos y segundos deben ser menores de 60.', 'Minutes and seconds must be less than 60.') };
   if (!a.hem && !b.hem && Math.abs(lat) > Math.abs(lon)) {
     // In Puerto Rico latitude is about 18 and longitude about 65–68, so the larger number is the longitude.
     [lat, lon] = [lon, lat]; [a, b] = [b, a];
-    notes.push('Venía la longitud primero; la reconocimos por su valor.');
+    notes.push(t('Venía la longitud primero; la reconocimos por su valor.', 'The longitude came first; we recognised it by its value.'));
   }
-  if (lon > 0 && b.hem !== 'E') { lon = -lon; notes.push(`Leímos ${Math.abs(lon)} como longitud oeste.`); }
+  if (lon > 0 && b.hem !== 'E') { lon = -lon; notes.push(t(`Leímos ${Math.abs(lon)} como longitud oeste.`, `We read ${Math.abs(lon)} as west longitude.`)); }
   // Puerto Rico and its waters (roughly the EEZ): 16.5–20.5° N, 64–69° W.
-  if (lat < 16.5 || lat > 20.5 || lon < -69 || lon > -64) return { error: `${hemi(lat, 'N', 'S')}, ${hemi(lon, 'E', 'O')} queda fuera de Puerto Rico y sus aguas.` };
+  if (lat < 16.5 || lat > 20.5 || lon < -69 || lon > -64) return { error: t(`${hemi(lat, 'N', 'S')}, ${hemi(lon, 'E', 'O')} queda fuera de Puerto Rico y sus aguas.`, `${hemi(lat, 'N', 'S')}, ${hemi(lon, 'E', 'W')} is outside Puerto Rico and its waters.`) };
   return { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, notes };
 }
 
 function searchPoint() {
   const p = parseCoords($('coords').value), r = Number($('radius').value);
   if (p.error) { $('coorderr').textContent = p.error; return; }
-  if (!(r > 0 && r <= 100)) { $('coorderr').textContent = 'El radio debe estar entre 0.1 y 100.'; return; }
+  if (!(r > 0 && r <= 100)) { $('coorderr').textContent = t('El radio debe estar entre 0.1 y 100.', 'The radius must be between 0.1 and 100.'); return; }
   $('coorderr').textContent = '';
   clearSel(); area = null; mode = 'point';
   point = { ...p, r, unit };
@@ -511,7 +539,8 @@ function setQuery(text) {
 // searched as text, and the place panel says so. Mona, Desecheo and Caja de Muertos (islands inside
 // Mayagüez and Ponce) select a box around the island. Applied once per new set of names, so editing the
 // rest of the query never undoes a selection made on the map.
-const ISLANDS = { 'isla de mona': 'Mona', 'mona': 'Mona', 'desecheo': 'Desecheo', 'isla desecheo': 'Desecheo', 'caja de muertos': 'Caja de Muertos' };
+const ISLANDS = { 'isla de mona': 'Mona', 'mona island': 'Mona', 'mona': 'Mona', 'desecheo': 'Desecheo', 'isla desecheo': 'Desecheo', 'desecheo island': 'Desecheo',
+                  'caja de muertos': 'Caja de Muertos' };   // English names too, for site/en/explore/
 let lastPlaces = '', placeFromText = '';
 function findPlaces(text) {
   let s = ' ' + norm(text).replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -562,7 +591,8 @@ function applyPlaces(places) {
 // Nothing is stored. If GBIF can't be reached, the text search still works and the page says so.
 const API = 'https://api.gbif.org/v1', BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
 const RANKS = ['SPECIES', 'SUBSPECIES', 'GENUS', 'FAMILY', 'ORDER', 'CLASS'];
-const RANK_LABEL = { SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' };
+const RANK_LABEL = t({ SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' },
+                     { SPECIES: 'species', SUBSPECIES: 'subspecies', GENUS: 'genus', FAMILY: 'family', ORDER: 'order', CLASS: 'class' });
 const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 09
 const cache = new Map();
 let SPMETA;                                                         // undefined: not asked yet; null: no index
@@ -614,7 +644,9 @@ async function suggestSpecies(text) {
   try {
     const fromIndex = await indexSuggest(q);
     if (seq !== suggestSeq) return;
-    if (fromIndex && fromIndex.length) { showSuggestions(fromIndex, 'En Puerto Rico, según el índice de especies (registros de GBIF):', 'Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.'); return; }
+    if (fromIndex && fromIndex.length) { showSuggestions(fromIndex, t('En Puerto Rico, según el índice de especies (registros de GBIF):', 'In Puerto Rico, according to the species index (GBIF records):'),
+      t('Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.',
+        'Common names from GBIF, in Spanish and English; local Puerto Rican names may be missing. Choose one to see the datasets that hold it and where it has records.')); return; }
     const enc = encodeURIComponent(q);
     const [sci, ver] = await Promise.all([
       gbif(`/species/suggest?q=${enc}&datasetKey=${BACKBONE}&limit=10`),
@@ -639,10 +671,12 @@ async function suggestSpecies(text) {
     }));
     if (seq !== suggestSeq) return;
     const found = list.filter(c => c.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
-    showSuggestions(found, 'En Puerto Rico, según GBIF (consulta en vivo):', 'Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen.');
+    showSuggestions(found, t('En Puerto Rico, según GBIF (consulta en vivo):', 'In Puerto Rico, according to GBIF (live lookup):'),
+      t('Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen.',
+        'Common names from GBIF, in Spanish and English; local Puerto Rican names may be missing. Choose one to see the datasets that hold it.'));
   } catch (err) {
     if (seq !== suggestSeq) return;
-    box.innerHTML = '<p class="fine">No pudimos consultar GBIF ahora para buscar especies; la búsqueda por texto sigue funcionando.</p>';
+    box.innerHTML = `<p class="fine">${t('No pudimos consultar GBIF ahora para buscar especies; la búsqueda por texto sigue funcionando.', 'We could not reach GBIF to look up species just now; text search still works.')}</p>`;
     box.hidden = false; console.error(err);
   }
 }
@@ -655,8 +689,8 @@ function showSuggestions(found, head, fine) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sp';
     b.innerHTML = '<i></i><span></span><small></small>';
     b.children[0].textContent = c.name;
-    b.children[1].textContent = [c.es[0], c.en[0]].filter(Boolean).join(' · ');
-    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} registros`, c.iucn ? `UICN ${c.iucn}` : ''].filter(Boolean).join(' · ');
+    b.children[1].textContent = (BBB.EN ? [c.en[0], c.es[0]] : [c.es[0], c.en[0]]).filter(Boolean).join(' · ');   // the page's language first
+    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} ${t('registros', 'records')}`, c.iucn ? `${t('UICN', 'IUCN')} ${c.iucn}` : ''].filter(Boolean).join(' · ');
     b.onclick = () => chooseSpecies(c);
     box.appendChild(b);
   }
@@ -681,12 +715,13 @@ async function chooseSpecies(c) {
     // Entries whose own text names it count too (datasets outside GBIF): the scientific name and the common names.
     const phrases = [c.name, ...c.es, ...c.en].map(t => ' ' + words(t) + ' ').filter(t => t.trim().length > 3);
     const short = c.name.includes(' ') ? c.name.replace(/^(\S)\S+ /, '$1. ') : c.name;
-    const label = c.name + (c.es[0] || c.en[0] ? ` (${c.es[0] || c.en[0]})` : '') + (c.iucn ? ` · UICN ${c.iucn}` : '');
+    const common = BBB.EN ? c.en[0] || c.es[0] : c.es[0] || c.en[0];
+    const label = c.name + (common ? ` (${common})` : '') + (c.iucn ? ` · ${t('UICN', 'IUCN')} ${c.iucn}` : '');
     filt.sp = { key, name: c.name, short, label, n: c.n, byRow, phrases, cells, blocks, iucn: c.iucn || null };
     filt.q = []; $('q').value = ''; $('sugg').hidden = true; lastPlaces = '';
     resetPages(); render();
   } catch (err) {
-    $('sugg').innerHTML = '<p class="fine">No pudimos consultar GBIF ahora. Prueba de nuevo en un momento.</p>'; $('sugg').hidden = false; console.error(err);
+    $('sugg').innerHTML = `<p class="fine">${t('No pudimos consultar GBIF ahora. Prueba de nuevo en un momento.', 'We could not reach GBIF just now. Try again in a moment.')}</p>`; $('sugg').hidden = false; console.error(err);
   }
 }
 const spCount = e => filt.sp.byRow.get(e.row) ?? null;
@@ -728,32 +763,40 @@ addEventListener('hashchange', () => { for (const k of ['taxa', 'flags', 'types'
 const csvCell = v => { const s = v == null ? '' : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function citation(e) {
   const who = e.authors ? e.authors.replace(/;\s*$/, '') : repoName(e.repo);
-  return `${who} (${e.published ?? 's. f.'}). ${e.title}. ${repoName(e.repo)}. ${e.url}`;   // «s. f.»: no year given
+  return `${who} (${e.published ?? t('s. f.', 'n.d.')}). ${e.title}. ${repoName(e.repo)}. ${e.url}`;   // «s. f.» / «n.d.»: no year given
 }
 $('download').onclick = () => {
-  const head = ['grupo', 'entry_id', 'titulo', 'enlace', 'repositorio', 'licencia', 'estado_del_enlace', 'autores', 'anio_publicacion',
-                'anios_cubiertos', 'registros_en_el_lugar_gbif', 'registros_de_la_especie_pr_gbif', 'registros_pr_gbif', 'grupos_taxonomicos', 'tipos', 'temas', 'serie', 'cita_sugerida'];
+  const head = t(['grupo', 'entry_id', 'titulo', 'enlace', 'repositorio', 'licencia', 'estado_del_enlace', 'autores', 'anio_publicacion',
+                  'anios_cubiertos', 'registros_en_el_lugar_gbif', 'registros_de_la_especie_pr_gbif', 'registros_pr_gbif', 'grupos_taxonomicos', 'tipos', 'temas', 'serie', 'cita_sugerida'],
+                 ['group', 'entry_id', 'title', 'link', 'repository', 'licence', 'link_status', 'authors', 'year_published',
+                  'years_covered', 'gbif_records_in_place', 'gbif_records_of_species_pr', 'gbif_records_pr', 'taxon_groups', 'types', 'themes', 'series', 'suggested_citation']);
   const lines = [head.join(',')];
   let n = 0;
   for (const [k, list] of Object.entries(last)) for (const e of list) {
     n++;
     lines.push([
-      GROUPS[k], e.id, e.title, e.url, repoName(e.repo), e.licence, e.link, e.authors, e.published,
+      GROUPS[k], e.id, e.title, e.url, repoName(e.repo), tag(e.licence), tag(e.link), e.authors, e.published,
       e.years[0] == null ? '' : `${e.years[0]}-${e.years[1]}`,
       placeN && k === 'reg' ? placeN.get(e.row) : '',   // empty = no place picked, or not placed by GBIF records; never 0
       filt.sp ? spCount(e) : '',                         // empty = no species chosen, or the entry names it but GBIF has no count
       e.pr_records,                                      // empty = not in GBIF, never 0
-      e.taxa.join('; '), e.types.join('; '), e.flags.join('; '), e.series, citation(e),
+      e.taxa.map(tag).join('; '), e.types.map(tag).join('; '), e.flags.map(tag).join('; '), e.series, citation(e),
     ].map(csvCell).join(','));
   }
-  const q = $('q').value.trim(), chosen = [...(filt.sp ? ['especie ' + filt.sp.name + ' (GBIF taxonKey ' + filt.sp.key + ')'] : []), ...['taxa', 'flags', 'types'].flatMap(k => [...filt[k]])];
-  lines.push('', `# base-bio-bori, catálogo versión ${CAT.built} (reglas ${CAT.rules}). https://github.com/base-bio-bori/base-bio-bori`,
-             `# Búsqueda: ${[q && '«' + q + '»', ...chosen, $('ptitle').textContent].filter(Boolean).join(' · ')}`,
-             `# Registros en el lugar: cuadrícula de GBIF de ≈ 2 km consultada ${GRID.gbif_asked_between[0].slice(0, 10)}; cuenta celdas que tocan el lugar.`,
+  const q = $('q').value.trim(), chosen = [...(filt.sp ? [t('especie ', 'species ') + filt.sp.name + ' (GBIF taxonKey ' + filt.sp.key + ')'] : []), ...['taxa', 'flags', 'types'].flatMap(k => [...filt[k]].map(tag))];
+  const asked = GRID.gbif_asked_between[0].slice(0, 10), search = [q && t('«' + q + '»', '“' + q + '”'), ...chosen, $('ptitle').textContent].filter(Boolean).join(' · ');
+  lines.push('', ...t([`# base-bio-bori, catálogo versión ${CAT.built} (reglas ${CAT.rules}). https://github.com/base-bio-bori/base-bio-bori`,
+             `# Búsqueda: ${search}`,
+             `# Registros en el lugar: cuadrícula de GBIF de ≈ 2 km consultada ${asked}; cuenta celdas que tocan el lugar.`,
              '# Cita cada conjunto por su propio DOI o enlace y respeta su licencia. «no indicada» no significa libre de uso.',
-             '# Celdas vacías = dato no disponible (no es cero).');
+             '# Celdas vacías = dato no disponible (no es cero).'],
+            [`# base-bio-bori, catalog version ${CAT.built} (rules ${CAT.rules}). https://github.com/base-bio-bori/base-bio-bori`,
+             `# Search: ${search}`,
+             `# Records in the place: GBIF ≈ 2 km grid queried ${asked}; counts the cells that touch the place.`,
+             '# Cite each dataset by its own DOI or link and respect its licence. "not stated" does not mean free to use.',
+             '# Empty cells = value not available (not zero).']));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });   // BOM so Excel reads the accents
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `base-bio-bori_${CAT.built.slice(0, 10)}_${n}-conjuntos.csv`;
+  a.download = `base-bio-bori_${CAT.built.slice(0, 10)}_${n}-${t('conjuntos', 'datasets')}.csv`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
