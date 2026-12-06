@@ -813,3 +813,33 @@ entry.
 - **Italic fonts:** IBM Plex Sans italic 300, 400 and 500, the weights set in italic (lede and map labels, citation
   titles, scientific names). Before this, browsers slanted the upright letters. Source: Fontsource
   `@fontsource/ibm-plex-sans` 5.3.1 (OFL-1.1), the same package as the four upright files.
+
+## 2026-12-06 13:17 AST — Accessibility: WCAG 2.2 AA as the target, audit, fixes and a statement
+- **Target:** WCAG 2.2 level AA, the standard most accessibility laws and funders point to. The statement says the
+  site **partially meets** it, because known limitations remain; claiming full conformance would be untrue.
+- **How it was checked:** a scripted check in the browser on all eight pages, Spanish and English (text contrast,
+  links in running text, accessible names, visible focus, target size, headings, landmarks, focusable elements
+  inside `role="img"`, ARIA tab misuse), plus keyboard runs and the 1280/375/320 px layout check. Not done: testing
+  with screen readers or with users with disabilities; the statement says so.
+- **Found and fixed:**
+  - Links in the text of Acerca de and Vacíos y metas had no underline and the text colour: invisible as links (1.4.1).
+    Now underlined.
+  - Text below 4.5:1: sea labels (`--sea-ink` #2A8F84, 3.9:1 → #1F7168, 5.8:1); greys #8A8A8A and #8C8C8C (placeholder,
+    format hints, chip counts; 3.0–3.4:1 → #6B6B6B); hover colour `--mark-ink` #D24E00 (4.35:1 → #C04800, 5.0:1) (1.4.3).
+  - No focus outline on Explorar's place buttons, radius units, «Todo el archipiélago / Borrar selección» and the
+    remove-filter buttons: their `all: unset` beat the global `button:focus-visible` rule. The global rule now uses
+    `:is(...)`, which outranks them; focused municipios also change fill (2.4.7).
+  - Explorar's map was `role="img"` with focusable municipios inside, which screen readers hide. In Explorar it is now
+    a `role="group"` of municipio buttons with `aria-pressed` (4.1.2).
+  - The place selector used `role="tab"` without tab panels or arrow keys; now toggle buttons with `aria-pressed`, as
+    are the radius units (4.1.2).
+  - Drawing an area needed a drag; two clicks on opposite corners now do the same (2.5.7).
+  - The result count changed silently; it is now announced (`aria-live="polite"`) (4.1.3).
+  - The records-per-year chart had no text alternative; its numbers are now in a folded table under it (1.1.1).
+  - No `<main>` landmark and no skip link on any page; both added (2.4.1, 1.3.1).
+- **Left as known limitations (in the statement, each with an alternative):** colour-only record maps; small municipio
+  targets; drawing an area needs a pointer; hover boxes can't be reached by keyboard; dataset titles (mostly English)
+  have no `lang` marked, since their language isn't recorded in the catalog; no screen-reader testing yet.
+- **Rejected:** removing the footer link until a statement existed. A short honest statement is more useful than
+  none, and it gives people a way to report problems.
+- **Needs the project lead's confirmation:** the reply time in the statement (10 working days).

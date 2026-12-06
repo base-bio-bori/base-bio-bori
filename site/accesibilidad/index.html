@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/accesibilidad/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/accessibility/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/accesibilidad/">
+<title>Accesibilidad — base bio bori</title>
+<meta name="description" content="Qué tan accesible es base bio bori, qué limitaciones conocemos y cómo avisarnos de un problema.">
+<!--
+  Declaración de accesibilidad. Static text, no script. It describes the site as checked on the date at the
+  bottom (logs/DECISIONS.md, 2026-12-06): update it in the same change as any fix or new limitation, and keep
+  it in step with the English page, ../en/accessibility/.
+-->
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body><a class="skip" href="#main">Saltar al contenido</a><div class="wrap">
+
+<header>
+  <a class="name" href="../"><img src="../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="../explorar/">Explorar</a><a href="../vacios/">Vacíos y metas</a><a href="../acerca/">Acerca de</a><a class="en" href="../en/accessibility/" hreflang="en" lang="en">English</a></nav>
+</header>
+
+<main id="main">
+
+<section class="page-top">
+  <h1>Accesibilidad</h1>
+  <p class="lede">Queremos que cualquier persona pueda encontrar y usar los datos de biodiversidad de Puerto Rico, use o no un lector de pantalla, el teclado, la ampliación de pantalla u otra tecnología de apoyo.</p>
+  <nav class="toc" aria-label="En esta página">
+    <a href="#estado">Estado</a><a href="#funciona">Qué funciona</a><a href="#limitaciones">Limitaciones conocidas</a><a href="#revision">Cómo lo revisamos</a><a href="#avisanos">Avísanos</a>
+  </nav>
+</section>
+
+<article class="doc">
+
+<section id="estado">
+  <h2>Estado</h2>
+  <p>Nuestra meta es cumplir las <a href="https://www.w3.org/TR/WCAG22/">Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2</a>, nivel AA. Hoy el sitio las <b>cumple parcialmente</b>: la mayor parte del contenido las cumple, y las excepciones que conocemos están en <a href="#limitaciones">Limitaciones conocidas</a>, cada una con otra forma de llegar a la misma información.</p>
+</section>
+
+<section id="funciona">
+  <h2>Qué funciona</h2>
+  <ul>
+    <li><b>Teclado.</b> Casi todo se puede usar con el teclado (las excepciones están en <a href="#limitaciones">Limitaciones conocidas</a>), y el elemento enfocado siempre lleva un contorno naranja. Un enlace «Saltar al contenido», el primero al pulsar <kbd>Tab</kbd>, evita el menú.</li>
+    <li><b>Lectores de pantalla.</b> Cada página tiene su idioma declarado, títulos en orden y regiones marcadas (encabezado, contenido, pie). Los filtros de Explorar dicen si están activos, y el número de resultados se anuncia cuando cambia.</li>
+    <li><b>Mapa de Explorar.</b> Cada municipio es un botón con su nombre: <kbd>Tab</kbd> para recorrerlos, <kbd>Enter</kbd> o la barra espaciadora para elegir uno, y <kbd>Mayús</kbd> + <kbd>Enter</kbd> para sumar varios. Escribir el nombre de un municipio en el buscador también lo elige.</li>
+    <li><b>Sin arrastrar.</b> Para dibujar un área basta con hacer clic en dos esquinas opuestas. Las coordenadas se pueden escribir o pegar en un formulario con etiquetas, y los errores se anuncian.</li>
+    <li><b>Mapas y gráficos con texto.</b> Cada mapa tiene una descripción. En Vacíos y metas, los municipios con menos registros están también en una tabla, y el gráfico de registros por año se puede abrir como tabla.</li>
+    <li><b>Lectura.</b> El texto tiene un contraste de al menos 4.5 a 1 con el fondo, los enlaces del texto van subrayados y las páginas se adaptan a pantallas de 320 px de ancho sin desplazamiento horizontal.</li>
+    <li><b>Sin prisas.</b> No hay límites de tiempo, sonido, vídeo que arranque solo ni contenido que parpadee.</li>
+  </ul>
+</section>
+
+<section id="limitaciones">
+  <h2>Limitaciones conocidas</h2>
+  <ul>
+    <li><b>Los mapas de registros usan solo el color.</b> La cantidad de registros por celda se distingue por tonos de naranja, y los más claros contrastan poco con el fondo blanco. Las cifras exactas están en la lista de Explorar, en la descarga CSV y en las tablas de Vacíos y metas.</li>
+    <li><b>Los municipios pequeños son blancos pequeños en el mapa</b> (Cataño, por ejemplo). Se pueden elegir con el teclado o escribiendo su nombre en el buscador.</li>
+    <li><b>Dibujar un área necesita un ratón o una pantalla táctil.</b> Con el teclado, usa los municipios o busca por coordenadas con un radio.</li>
+    <li><b>Los recuadros que aparecen al pasar el ratón</b> sobre el mapa o el gráfico no se pueden alcanzar con el teclado. La misma información está en las listas y tablas de cada página.</li>
+    <li><b>Los títulos de los conjuntos de datos</b> vienen de sus fuentes, casi siempre en inglés, y no llevan marcado su idioma, así que un lector de pantalla puede leerlos con pronunciación española.</li>
+    <li><b>Aún no lo hemos probado con lectores de pantalla</b> (NVDA, JAWS, VoiceOver) ni con personas usuarias con discapacidad. Puede haber problemas que no conocemos.</li>
+    <li><b>Los sitios a los que enlazamos</b> (GBIF, Zenodo, Dryad, GitHub y otros) tienen su propia accesibilidad, que no depende de nosotros.</li>
+  </ul>
+</section>
+
+<section id="revision">
+  <h2>Cómo lo revisamos</h2>
+  <p>Revisamos las ocho páginas, en español y en inglés, con pruebas automáticas en el navegador: contraste del texto, apariencia de los enlaces, nombres de botones y campos, foco visible, tamaño de los blancos táctiles, estructura de títulos y regiones. También las recorrimos con el teclado y en anchos de 1280, 375 y 320 px. Las pruebas automáticas no encuentran todos los problemas; por eso tu aviso nos ayuda.</p>
+  <p>El sitio usa HTML, CSS, SVG y JavaScript. Explorar y los mapas necesitan JavaScript; el texto de las demás páginas se lee sin él.</p>
+</section>
+
+<section id="avisanos">
+  <h2>Avísanos</h2>
+  <p>Si algo no te funciona, o necesitas la información en otro formato, escríbenos al correo de <a href="../acerca/#equipo">Equipo y contacto</a> o abre un issue en <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a> (allí los issues son públicos). Dinos en qué página estabas, qué intentabas hacer y qué tecnología usas, si quieres. Te respondemos en un plazo de 10 días laborables.</p>
+  <p class="honest">Declaración preparada el 6 de diciembre de 2026, a partir de la revisión de ese día. Cada cambio queda en el <a href="https://github.com/base-bio-bori/base-bio-bori/commits/main/site/accesibilidad/index.html">historial de GitHub</a>.</p>
+</section>
+
+</article>
+
+</main>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="../acerca/#privacidad">Privacidad</a><a href="../acerca/#licencias">Licencias</a><a href="../acerca/#sensibles">Datos sensibles</a><a href="./" aria-current="page">Accesibilidad</a><a href="../acerca/#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+</body>
+</html>

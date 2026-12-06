@@ -17,12 +17,14 @@
 -->
 <link rel="stylesheet" href="../css/site.css">
 </head>
-<body><div class="wide">
+<body><a class="skip" href="#main">Saltar al contenido</a><div class="wide">
 
 <header>
   <a class="name" href="../"><img src="../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
   <nav><a class="on" href="./">Explorar</a><a href="../vacios/">Vacíos y metas</a><a href="../acerca/">Acerca de</a><a class="en" href="../en/explore/" hreflang="en" lang="en">English</a></nav>
 </header>
+
+<main id="main">
 
 <section class="ex-top">
   <h1>Explorar</h1>
@@ -42,11 +44,11 @@
 <section class="ex">
   <div class="ex-map">
     <div class="mapbox">
-      <div class="layers" role="tablist" aria-label="Cómo elegir el lugar">
-        <button class="on" role="tab" id="tab-all">Todo el archipiélago</button>
-        <button role="tab" id="tab-muni">Municipios</button>
-        <button role="tab" id="tab-area">Dibujar un área</button>
-        <button role="tab" id="tab-point">Coordenadas</button>
+      <div class="layers" role="group" aria-label="Cómo elegir el lugar">
+        <button class="on" type="button" aria-pressed="true" id="tab-all">Todo el archipiélago</button>
+        <button type="button" aria-pressed="false" id="tab-muni">Municipios</button>
+        <button type="button" aria-pressed="false" id="tab-area">Dibujar un área</button>
+        <button type="button" aria-pressed="false" id="tab-point">Coordenadas</button>
       </div>
       <svg class="map" id="map" role="img" aria-label="Mapa del archipiélago de Puerto Rico por municipios"></svg>
       <div class="tip" id="tip"></div>
@@ -64,7 +66,7 @@
         <div class="ptrow">
           <label for="radius">Radio</label>
           <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
-          <div class="units" role="group" aria-label="Unidad del radio"><button type="button" data-u="mi" class="on">millas</button><button type="button" data-u="km">km</button></div>
+          <div class="units" role="group" aria-label="Unidad del radio"><button type="button" data-u="mi" class="on" aria-pressed="true">millas</button><button type="button" data-u="km" aria-pressed="false">km</button></div>
         </div>
         <button type="submit" class="find">Buscar en este punto</button>
         <p class="fmt">Acepta 18.08, -67.89 · 18°04′48″N 67°53′24″O · 18 04.8 N 67 53.4 W · enlaces de Google Maps. También puedes hacer clic en el mapa.</p>
@@ -77,7 +79,7 @@
 
   <div>
     <div class="sum">
-      <h2 id="count">Cargando el catálogo…</h2>
+      <h2 id="count" aria-live="polite">Cargando el catálogo…</h2>
       <button class="csv" id="download" disabled>Descargar lista (CSV)</button>
     </div>
     <div class="active" id="active"></div>
@@ -105,9 +107,11 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
-  <nav><a href="../acerca/#privacidad">Privacidad</a><a href="../acerca/#licencias">Licencias</a><a href="../acerca/#sensibles">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="../acerca/#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+  <nav><a href="../acerca/#privacidad">Privacidad</a><a href="../acerca/#licencias">Licencias</a><a href="../acerca/#sensibles">Datos sensibles</a><a href="../accesibilidad/">Accesibilidad</a><a href="../acerca/#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
 </footer>
 
 </div>
