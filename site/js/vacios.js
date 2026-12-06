@@ -107,7 +107,10 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   const FROM = 1950, years = Object.entries(V.by_year).map(([y, n]) => [+y, n]);
   const before = years.filter(([y]) => y < FROM).reduce((a, [, n]) => a + n, 0);
   const shown = years.filter(([y]) => y >= FROM), last = Math.max(...shown.map(([y]) => y));
-  const maxN = Math.max(...shown.map(([, n]) => n)), W = 1000, H = 340, pad = { l: 90, r: 8, t: 10, b: 26 };
+  // Drawn at the figure's own width, so the axis text stays readable on phones (a 1000-wide drawing shrunk to a
+  // phone made it ≈ 6 px); narrow screens get a shorter chart, a narrower margin and a label every 20 years.
+  const narrow = $('years').clientWidth < 600, W = narrow ? Math.max(300, $('years').clientWidth) : 1000;
+  const maxN = Math.max(...shown.map(([, n]) => n)), H = narrow ? 240 : 340, pad = { l: narrow ? 58 : 90, r: 8, t: 10, b: 26 };
   const cw = (W - pad.l - pad.r) / (last - FROM + 1);
   const yv = n => pad.t + (H - pad.t - pad.b) * (1 - n / maxN);
   const recs = t('registros', 'records');
@@ -122,7 +125,7 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   }
   const xm = pad.l + (2017 - FROM + 0.5) * cw;
   svg += `<line class="maria" x1="${xm}" x2="${xm}" y1="${pad.t}" y2="${H - pad.b}"/><text class="ax" x="${xm - 6}" y="${pad.t + 12}" text-anchor="end">María (2017)</text>`;
-  for (let y = FROM; y <= last; y += 10) svg += `<text class="ax" x="${pad.l + (y - FROM + 0.5) * cw}" y="${H - 8}" text-anchor="middle">${y}</text>`;
+  for (let y = FROM; y <= last; y += narrow ? 20 : 10) svg += `<text class="ax" x="${pad.l + (y - FROM + 0.5) * cw}" y="${H - 8}" text-anchor="middle">${y}</text>`;
   $('years').innerHTML = svg + '</svg>';
   const sinceR = years.filter(([y]) => y >= R).reduce((a, [, n]) => a + n, 0), allDated = years.reduce((a, [, n]) => a + n, 0);
   // The second sentence is only said when the data say it.
