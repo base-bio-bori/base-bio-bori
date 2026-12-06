@@ -21,14 +21,14 @@
 
 <section class="page-top">
   <h1>Vacíos y metas</h1>
-  <p class="lede">Lo que aún nos falta por conocer: <b>dónde</b> no hay registros, <b>qué</b> grupos de organismos están poco documentados y <b>cuándo</b> se registró cada lugar por última vez. Y lo que sigue para llenar esos vacíos.</p>
+  <p class="lede">Lo que aún nos falta por conocer: <mark>dónde</mark> hay pocos registros, <mark>qué</mark> grupos de organismos están poco documentados y <mark>cuándo</mark> se hicieron los registros. Y lo que sigue para llenar esos vacíos.</p>
   <nav class="toc" aria-label="En esta página"><a href="#donde">Dónde</a><a href="#que">Qué</a><a href="#cuando">Cuándo</a><a href="#metas">Metas</a></nav>
 </section>
 
 <article class="doc">
 
 <section id="donde">
-  <h2>Dónde <span>hay pocos registros</span></h2>
+  <h2><mark>Dónde</mark> <span>hay pocos registros</span></h2>
   <p class="big" id="donde-head">…</p>
   <figure class="vmap">
     <svg class="map" id="map-donde" role="img" aria-label="Mapa de Puerto Rico con las celdas de tierra de ≈ 2 km que tienen menos de 100 registros en GBIF"></svg>
@@ -44,7 +44,7 @@
 </section>
 
 <section id="que">
-  <h2>Qué <span>grupos están poco documentados</span></h2>
+  <h2><mark>Qué</mark> <span>grupos están poco documentados</span></h2>
   <p class="big" id="que-head">…</p>
   <p class="key">Cada barra es la parte del total de Puerto Rico que le toca al grupo: <span class="li"><i class="k rec"></i>de todos los registros</span> y <span class="li"><i class="k spp"></i>de todas las especies</span>. Si la barra negra es más corta que la naranja, el grupo tiene pocos registros para la cantidad de especies que tiene.</p>
   <table class="vtable bars" id="groups">
@@ -55,7 +55,7 @@
 </section>
 
 <section id="cuando">
-  <h2>Cuándo <span>se hicieron los registros</span></h2>
+  <h2><mark>Cuándo</mark> <span>se hicieron los registros</span></h2>
   <p class="big" id="cuando-head">…</p>
   <figure class="years" id="years"></figure>
   <p class="legend" id="years-legend"></p>
@@ -164,7 +164,7 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   mapD.addEventListener('pointerleave', () => { tipD.style.opacity = 0; outline.setAttribute('d', ''); });
   $('donde-head').innerHTML = `<b>${fmt(few)}</b> de las ${fmt(landCounts.length)} celdas de tierra de ≈ 2 km (${pct(few, landCounts.length)}) tienen menos de ${lastFew} registros con coordenadas en GBIF. Una celda típica (la mediana) tiene ${fmt(median(landCounts))}.`;
   $('donde-legend').innerHTML = '<b>Registros por celda</b> ' + FEW.map((f, k) => `<span class="li"><i class="cell ${f.cls}"></i>${k ? `${FEW[k - 1].below}–${f.below - 1}` : `menos de ${f.below}`} (${fmt(nFew[k])})</span>`).join(' ')
-    + ` <span class="li"><i class="cell blank"></i>${lastFew} o más</span> <span class="li hint">Pasa el cursor (o toca) un municipio para ver sus números.</span>`;
+    + ` <span class="li"><i class="cell blank"></i>${lastFew} o más</span> <span class="li maphint">Pasa el cursor (o toca) un municipio para ver sus números.</span>`;
 
   // ── Qué ──────────────────────────────────────────────────────────────────
   const G = V.groups, totR = G.reduce((a, g) => a + g.records, 0), totS = G.reduce((a, g) => a + g.species, 0);
