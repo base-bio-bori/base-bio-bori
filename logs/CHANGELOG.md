@@ -206,3 +206,14 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Unused: `D:\basebiobori_data\raw\gbif_species\2026-12-06\` (833 lines from a stray rerun that started a
   new date folder; step 07 now takes a run label). Left in place, not read by anything.
 - READMEs updated: project, `site/data/`, `D:\basebiobori_data\`, `D:\basebiobori_data\derived\`.
+
+## 2026-12-06 11:37 AST — Logo, icon and favicon
+- New: `scripts/10_build_logo.py`; `site/img/` (`logo-apilado.svg`, `logo-apilado-oscuro.svg`, `logo-horizontal.svg`,
+  `logo-horizontal-oscuro.svg`, `icono.svg`, `icono-180.png`, `icono-512.png`); `site/favicon.ico`.
+- New design records: `logs/design/2026-12-06_logo_concepts.html` (four directions), `logs/design/2026-12-06_logo_B.html`
+  (the chosen one, refined).
+- All four pages: the text name in the header is replaced by `img/logo-horizontal.svg`; favicon and Apple touch icon
+  links added to each `<head>`. `site/css/site.css`: header centred vertically, `.name img` at 36 px.
+- README: pipeline step 10 and `site/img/`.
+- Deleted merged local branches: design/homepage-y-mas, design/map, design/style-tile, phase2/antimeridian-scope,
+  phase2/gbif-coordinates-and-series, phase2/licences, phase2/link-checker, phase2/repositories (all in main).

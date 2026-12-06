@@ -20,9 +20,9 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, .muni:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 
 /* header: name on the left, the menu on the right */
-header { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0; gap: 24px; flex-wrap: wrap; }
-.name { font-size: 19px; font-weight: 600; }
-.name span { font-weight: 300; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; gap: 24px; flex-wrap: wrap; }
+.name { display: block; line-height: 0; }
+.name img { height: 36px; width: auto; }   /* logo: scripts/10_build_logo.py */
 header nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex-wrap: wrap; }
 header nav a { color: var(--soft); }
 header nav a.on, header nav a:hover { color: var(--ink); }

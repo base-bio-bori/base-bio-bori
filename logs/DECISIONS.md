@@ -750,3 +750,24 @@ entry.
   more than all earlier years combined (that sentence is only shown when the data say it). The share of
   cells last recorded before 2018 stays in the note. The note also says the latest year is incomplete,
   since records reach GBIF months or years later.
+
+## 2026-12-06 11:37 AST — Logo: Puerto Rico's coastline filled with record-count cells
+- **Correction to two earlier entries today:** the entries headed «2026-12-06 14:57 AST» and «2026-12-06 15:05 AST»
+  were really written at 10:57 and 11:05 AST. The `date` command in Git Bash ignored the time zone and printed
+  UTC. Times now come from Python with America/Puerto_Rico.
+- **Chosen by the project lead** from four directions (`logs/design/2026-12-06_logo_concepts.html`): A) the site's
+  orange swash under «bori», B) the island as cells coloured by records, C) the island's outline as the underline,
+  D) «bbb». B won, then was refined on `logs/design/2026-12-06_logo_B.html`.
+- **What it is:** the true coastline of the main island (Census 2024, simplified to ≈ 200 m), filled with ≈ 4 km
+  cells coloured by real GBIF record counts in quintiles (darker = more), cut at the coast; the coastline in the
+  ramp's darkest orange (#B84300, softer than black). Name: «base bio» bold, «bori» light, as in the site header.
+- **Tried and dropped:** the whole archipelago (Mona, Desecheo, Vieques, Culebra, cays): the small islands read as
+  noise at logo sizes, so main island only. Cells without an outline: at header and icon sizes the island was hard
+  to recognise; the outline fixes that. A black coastline: too heavy. A 3 × 3 block of cells as the icon: readable
+  but not recognisably Puerto Rico; the outlined island holds its shape down to 16 px.
+- **Layout rules** (computed from the font, not by eye): stacked, the name is exactly as wide as the island and
+  sits 0.8 x-height below it; horizontal, ascenders at 55 % of the island's height, centred, 0.8 x-height away;
+  clear space one x-height. Cells get gaps only where they are ≥ 4 px on screen; smaller gaps read as grey haze.
+- **Files:** text turned into outlines (fontTools + harfbuzz shaping), so the logo renders the same without the
+  font. New step `scripts/10_build_logo.py`; it is not rerun routinely, because a logo should not drift with
+  every data update. Rerunning after a new grid changes the colours slightly; do it on purpose.
