@@ -45,6 +45,7 @@ let inGrid = new Set();        // catalog rows with any record in the grid
 let mode = 'all';              // 'all' | 'muni' | 'area' | 'point'
 const selected = new Map();    // geoid → {name, path, line, muni}
 let area = null, point = null, unit = 'mi', dragged = false;
+let corner = null;             // first corner of an area set by clicks, in SVG units
 const filt = { q: [], taxa: new Set(), flags: new Set(), types: new Set(), sp: null };   // sp: the species chosen (see «Species search»)
 const shown = { reg: PAGE, est: PAGE, isla: PAGE, sin: PAGE };
 const muniCells = new Map();   // geoid → Set of grid cell indexes (computed when first selected)
@@ -60,12 +61,17 @@ const LEGEND_SP_BLOCK = t('<b>Lo que encontraste</b><i class="found"></i>registr
 Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, coast, cat, grid], syn]) => {
   SYN = syn.groups; STOP = new Set(syn.stop);
   ({ g: G, munis } = BBB.drawBase(svg, munisFC, coast));
+  // Here the map is a control, not a picture: a group of municipio buttons that screen readers can reach
+  // (children of role="img" are hidden from them). WCAG 4.1.2.
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', t('Mapa de Puerto Rico: elige uno o más municipios', 'Map of Puerto Rico: choose one or more municipios'));
   for (const m of munis) {
     m.path.setAttribute('tabindex', 0);
+    m.path.setAttribute('role', 'button'); m.path.setAttribute('aria-pressed', 'false');
     m.path.addEventListener('mousemove', e => { const r = svg.parentElement.getBoundingClientRect();
       tip.textContent = m.name; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.style.opacity = 1; });
     m.path.addEventListener('mouseleave', () => tip.style.opacity = 0);
-    m.path.addEventListener('click', e => { if (dragged || mode === 'point') return; toggle(m.geoid, e.shiftKey); });
+    m.path.addEventListener('click', e => { if (dragged || mode === 'point' || mode === 'area') return; toggle(m.geoid, e.shiftKey); });   // area: clicks set corners
     m.path.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(m.geoid, e.shiftKey); } });
   }
   drawScale(); addEventListener('resize', drawScale);
@@ -328,7 +334,8 @@ function renderPlace() {
   const n = selected.size, names = [...selected.values()].map(s => s.name);
   svg.classList.toggle('all', mode === 'all');
   for (const [id, m] of [['tab-all', 'all'], ['tab-muni', 'muni'], ['tab-area', 'area'], ['tab-point', 'point']]) {
-    $(id).classList.toggle('on', mode === m); $(id).setAttribute('aria-selected', mode === m); }
+    $(id).classList.toggle('on', mode === m); $(id).setAttribute('aria-pressed', mode === m); }
+  for (const m of munis) m.path.setAttribute('aria-pressed', selected.has(m.geoid));
   $('pointform').hidden = mode !== 'point';
   $('shifthint').hidden = mode !== 'muni';
   $('act-all').hidden = mode === 'all';
@@ -344,8 +351,9 @@ function renderPlace() {
     desc = n === 0 ? t('Haz clic en un municipio del mapa.', 'Click a municipio on the map.') : n > 1 ? names.join(', ') + '.' : '';
   } else if (mode === 'area') {
     if (!area) { title = t('Dibuja un área', 'Draw an area');
-      desc = t('Arrastra un rectángulo sobre el mapa, en tierra o en el mar. Sirve para una isla sola, como Mona, o un tramo de costa.',
-               'Drag a rectangle on the map, on land or at sea. Useful for a single island, such as Mona, or a stretch of coast.'); }
+      desc = corner ? t('Ahora haz clic en la esquina opuesta.', 'Now click the opposite corner.')
+        : t('Arrastra un rectángulo sobre el mapa, en tierra o en el mar, o haz clic en dos esquinas opuestas. Sirve para una isla sola, como Mona, o un tramo de costa.',
+            'Drag a rectangle on the map, on land or at sea, or click two opposite corners. Useful for a single island, such as Mona, or a stretch of coast.'); }
     else {
       const mid = (area.s + area.n) / 2 * Math.PI / 180;   // approximate size, for orientation only
       title = t('Área dibujada', 'Drawn area');
@@ -375,7 +383,7 @@ function renderPlace() {
 // ── Selection on the map ──────────────────────────────────────────────────────
 function clearSel() { for (const s of selected.values()) { s.path.classList.remove('sel'); s.line.remove(); } selected.clear(); }
 function addMuni(m) { if (!selected.has(m.geoid)) { m.path.classList.add('sel'); selected.set(m.geoid, { name: m.name, path: m.path, muni: m, line: el('path', { d: m.d, class: 'selline' }, G.sel) }); } }
-function clearShapes() { G.drag.replaceChildren(); area = null; point = null; }
+function clearShapes() { G.drag.replaceChildren(); area = null; point = null; corner = null; }
 function setMode(m) { placeFromText = ''; if (m !== mode) { clearSel(); clearShapes(); $('coorderr').textContent = ''; } mode = m; resetPages(); render(); }
 function toggle(geoid, multi) {
   placeFromText = '';
@@ -406,20 +414,30 @@ svg.addEventListener('pointermove', e => {
   const r = { x: Math.min(x, start[0]), y: Math.min(y, start[1]), width: Math.abs(x - start[0]), height: Math.abs(y - start[1]) };
   for (const k in r) dbox.setAttribute(k, r[k]);
 });
+function setArea([x1, y1], [x2, y2]) {   // two opposite corners, in SVG units → the area filter
+  const [w, nn] = toLonLat(Math.min(x1, x2), Math.min(y1, y2));
+  const [ea, s] = toLonLat(Math.max(x1, x2), Math.max(y1, y2));
+  clearSel(); point = null; corner = null; mode = 'area';
+  area = { w: r3(w), s: r3(s), e: r3(ea), n: r3(nn) };
+  G.drag.replaceChildren();   // redrawn on the rounded coordinates so what you see is exactly the filter
+  const [ax, ay] = px(area.w, area.n), [bx, by] = px(area.e, area.s);
+  el('rect', { x: ax, y: ay, width: bx - ax, height: by - ay, class: 'dragbox' }, G.drag);
+  resetPages(); render();
+}
 svg.addEventListener('pointerup', e => {
   if (dbox) {
-    const [x, y] = toSvg(e);
-    const [w, nn] = toLonLat(Math.min(x, start[0]), Math.min(y, start[1]));
-    const [ea, s] = toLonLat(Math.max(x, start[0]), Math.max(y, start[1]));
-    clearSel(); point = null; mode = 'area';
-    area = { w: r3(w), s: r3(s), e: r3(ea), n: r3(nn) };
-    G.drag.replaceChildren();   // redrawn on the rounded coordinates so what you see is exactly the filter
-    const [ax, ay] = px(area.w, area.n), [bx, by] = px(area.e, area.s);
-    el('rect', { x: ax, y: ay, width: bx - ax, height: by - ay, class: 'dragbox' }, G.drag);
-    dbox = null; resetPages(); render();
+    setArea(start, toSvg(e)); dbox = null;
     dragged = true; setTimeout(() => dragged = false, 0);
   }
   start = null;
+});
+// Without dragging: in «Dibujar un área» two clicks set opposite corners. Dragging must never be the only way
+// (WCAG 2.5.7), and some people cannot hold a button down while moving.
+svg.addEventListener('click', e => {
+  if (mode !== 'area' || dragged || !G) return;
+  const p = toSvg(e);
+  if (!corner || area) { area = null; corner = p; G.drag.replaceChildren(); el('circle', { cx: p[0], cy: p[1], r: 4, class: 'pin' }, G.drag); render(); }
+  else setArea(corner, p);
 });
 
 // Point and radius. Reads the formats people paste: decimal degrees in either order, with or without
@@ -493,7 +511,7 @@ $('pointform').addEventListener('submit', e => { e.preventDefault(); searchPoint
 $('radius').addEventListener('change', () => { if (point) searchPoint(); });
 for (const btn of document.querySelectorAll('.units button')) btn.onclick = () => {
   unit = btn.dataset.u;
-  for (const b of document.querySelectorAll('.units button')) b.classList.toggle('on', b === btn);
+  for (const b of document.querySelectorAll('.units button')) { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); }
   if (point) searchPoint();
 };
 svg.addEventListener('click', e => {   // in «Coordenadas» mode a click on the map sets the point

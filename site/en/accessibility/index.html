@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/accesibilidad/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/accessibility/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/accesibilidad/">
+<title>Accessibility — base bio bori</title>
+<meta name="description" content="How accessible base bio bori is, the limitations we know of and how to tell us about a problem.">
+<!--
+  English accessibility statement: the mirror of ../../accesibilidad/ (Spanish is the default language).
+  Static text, no script. Keep the text in step with the Spanish page.
+-->
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a><div class="wrap">
+
+<header>
+  <a class="name" href="../"><img src="../../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="../explore/">Explore</a><a href="../gaps/">Gaps and goals</a><a href="../about/">About</a><a class="en" href="../../accesibilidad/" hreflang="es" lang="es">Español</a></nav>
+</header>
+
+<main id="main">
+
+<section class="page-top">
+  <h1>Accessibility</h1>
+  <p class="lede">We want anyone to be able to find and use the data on Puerto Rico's biodiversity, whether or not they use a screen reader, a keyboard, screen magnification or other assistive technology.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#status">Status</a><a href="#what-works">What works</a><a href="#limitations">Known limitations</a><a href="#review">How we checked</a><a href="#tell-us">Tell us</a>
+  </nav>
+</section>
+
+<article class="doc">
+
+<section id="status">
+  <h2>Status</h2>
+  <p>Our goal is to meet the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>, level AA. Today the site <b>partially meets</b> them: most of the content meets them, and the exceptions we know of are listed under <a href="#limitations">Known limitations</a>, each with another way to reach the same information.</p>
+</section>
+
+<section id="what-works">
+  <h2>What works</h2>
+  <ul>
+    <li><b>Keyboard.</b> Almost everything can be used with the keyboard (the exceptions are under <a href="#limitations">Known limitations</a>), and the focused element always has an orange outline. A “Skip to content” link, the first stop when you press <kbd>Tab</kbd>, jumps past the menu.</li>
+    <li><b>Screen readers.</b> Every page declares its language, has headings in order and marked regions (header, content, footer). Explore's filters say whether they are on, and the number of results is announced when it changes.</li>
+    <li><b>Explore's map.</b> Each municipio is a button with its name: <kbd>Tab</kbd> to move through them, <kbd>Enter</kbd> or the space bar to choose one, and <kbd>Shift</kbd> + <kbd>Enter</kbd> to add more. Typing a municipio's name in the search box also chooses it.</li>
+    <li><b>No dragging needed.</b> To draw an area, click two opposite corners. Coordinates can be typed or pasted into a labelled form, and errors are announced.</li>
+    <li><b>Maps and charts with text.</b> Every map has a description. On Gaps and goals, the municipios with the fewest records are also in a table, and the records-per-year chart can be opened as a table.</li>
+    <li><b>Reading.</b> Text has a contrast of at least 4.5 to 1 with its background, links in the text are underlined, and pages fit screens 320 px wide without sideways scrolling.</li>
+    <li><b>No rush.</b> There are no time limits, no sound, no video that starts on its own and nothing that flashes.</li>
+  </ul>
+</section>
+
+<section id="limitations">
+  <h2>Known limitations</h2>
+  <ul>
+    <li><b>The record maps use colour alone.</b> The number of records per cell is shown by shades of orange, and the lightest ones have little contrast with the white background. The exact numbers are in Explore's list, in the CSV download and in the tables on Gaps and goals.</li>
+    <li><b>Small municipios are small targets on the map</b> (Cataño, for example). They can be chosen with the keyboard or by typing their name in the search box.</li>
+    <li><b>Drawing an area needs a mouse or a touch screen.</b> With a keyboard, use the municipios or search by coordinates with a radius.</li>
+    <li><b>The boxes that appear when you hover</b> over the map or the chart cannot be reached with the keyboard. The same information is in the lists and tables on each page.</li>
+    <li><b>Dataset titles</b> come from their sources, almost always in English, and their language is not marked, so on the Spanish pages a screen reader may read them with Spanish pronunciation.</li>
+    <li><b>We have not yet tested with screen readers</b> (NVDA, JAWS, VoiceOver) or with users with disabilities. There may be problems we don't know about.</li>
+    <li><b>The sites we link to</b> (GBIF, Zenodo, Dryad, GitHub and others) have their own accessibility, which we don't control.</li>
+  </ul>
+</section>
+
+<section id="review">
+  <h2>How we checked</h2>
+  <p>We checked all eight pages, in Spanish and English, with automated tests in the browser: text contrast, how links look, names of buttons and fields, visible focus, size of touch targets, and the structure of headings and regions. We also went through them with the keyboard and at widths of 1280, 375 and 320 px. Automated tests don't find every problem, which is why your report helps.</p>
+  <p>The site uses HTML, CSS, SVG and JavaScript. Explore and the maps need JavaScript; the text of the other pages can be read without it.</p>
+</section>
+
+<section id="tell-us">
+  <h2>Tell us</h2>
+  <p>If something doesn't work for you, or you need the information in another format, write to the email in <a href="../about/#team">Team and contact</a> or open an issue on <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a> (issues there are public). Tell us which page you were on, what you were trying to do and, if you like, what technology you use. We reply within 10 working days.</p>
+  <p class="honest">Statement prepared on 6 December 2026, from the review made that day. Every change is kept in the <a href="https://github.com/base-bio-bori/base-bio-bori/commits/main/site/en/accessibility/index.html">GitHub history</a>.</p>
+</section>
+
+</article>
+
+</main>
+
+<footer>
+  <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
+  <nav><a href="../about/#privacy">Privacy</a><a href="../about/#licences">Licences</a><a href="../about/#sensitive">Sensitive data</a><a href="./" aria-current="page">Accessibility</a><a href="../about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+</body>
+</html>

@@ -233,3 +233,15 @@ Append-only record of structural changes (created, archived, moved, renamed).
   `site/css/site.css`.
 - `site/acerca/index.html` and `site/en/about/index.html`: privacy section rewritten (subsections; same content in both).
 - `site/js/inicio.js`: the homepage search goes to Explorar with `#q=` instead of `?q=` when JavaScript runs.
+
+## 2026-12-06 13:17 AST — Accessibility statement and fixes
+- New: `site/accesibilidad/index.html` and `site/en/accessibility/index.html` (accessibility statement, both languages).
+- All eight pages: the footer's Accesibilidad / Accessibility link opens the statement (it was a disabled `#`
+  placeholder); a skip link and a `<main>` landmark added.
+- `site/explorar/index.html`, `site/en/explore/index.html`: place selector changed from tabs to toggle buttons
+  (`aria-pressed`); radius units get `aria-pressed`; the result count gets `aria-live="polite"`.
+- `site/js/explorar.js`: the map is a group of municipio buttons; areas can be set with two clicks; toggle states kept
+  in `aria-pressed`. `site/js/vacios.js`: a folded table of records per year under the chart.
+- `site/css/site.css`: colours `--sea-ink`, `--mark-ink` and three greys darkened for contrast; links in running text
+  underlined; focus outline rule that reaches every button; skip-link, chart-table and focused-municipio styles.
+- README: the website section lists the statement pages and the accessibility house rules.

@@ -126,7 +126,12 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   const xm = pad.l + (2017 - FROM + 0.5) * cw;
   svg += `<line class="maria" x1="${xm}" x2="${xm}" y1="${pad.t}" y2="${H - pad.b}"/><text class="ax" x="${xm - 6}" y="${pad.t + 12}" text-anchor="end">María (2017)</text>`;
   for (let y = FROM; y <= last; y += narrow ? 20 : 10) svg += `<text class="ax" x="${pad.l + (y - FROM + 0.5) * cw}" y="${H - 8}" text-anchor="middle">${y}</text>`;
-  $('years').innerHTML = svg + '</svg>';
+  // The same numbers as a table, folded under the chart: screen readers cannot read the columns of an image,
+  // and the hover counts need a mouse (WCAG 1.1.1).
+  const rows = shown.map(([y, n]) => `<tr><td>${y}</td><td class="num">${fmt(n)}</td></tr>`).join('');
+  const table = `<details class="ytable"><summary>${t('Ver los datos como tabla', 'See the data as a table')}</summary>`
+    + `<table class="vtable"><thead><tr><th scope="col">${t('Año', 'Year')}</th><th scope="col" class="num">${t('Registros', 'Records')}</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+  $('years').innerHTML = svg + '</svg>' + table;
   const sinceR = years.filter(([y]) => y >= R).reduce((a, [, n]) => a + n, 0), allDated = years.reduce((a, [, n]) => a + n, 0);
   // The second sentence is only said when the data say it.
   const more = sinceR > allDated - sinceR;

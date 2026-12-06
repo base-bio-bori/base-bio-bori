@@ -17,12 +17,14 @@
 -->
 <link rel="stylesheet" href="../../css/site.css">
 </head>
-<body><div class="wide">
+<body><a class="skip" href="#main">Skip to content</a><div class="wide">
 
 <header>
   <a class="name" href="../"><img src="../../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
   <nav><a class="on" href="./">Explore</a><a href="../gaps/">Gaps and goals</a><a href="../about/">About</a><a class="en" href="../../explorar/" hreflang="es" lang="es">Español</a></nav>
 </header>
+
+<main id="main">
 
 <section class="ex-top">
   <h1>Explore</h1>
@@ -41,11 +43,11 @@
 <section class="ex">
   <div class="ex-map">
     <div class="mapbox">
-      <div class="layers" role="tablist" aria-label="How to choose the place">
-        <button class="on" role="tab" id="tab-all">Whole archipelago</button>
-        <button role="tab" id="tab-muni">Municipios</button>
-        <button role="tab" id="tab-area">Draw an area</button>
-        <button role="tab" id="tab-point">Coordinates</button>
+      <div class="layers" role="group" aria-label="How to choose the place">
+        <button class="on" type="button" aria-pressed="true" id="tab-all">Whole archipelago</button>
+        <button type="button" aria-pressed="false" id="tab-muni">Municipios</button>
+        <button type="button" aria-pressed="false" id="tab-area">Draw an area</button>
+        <button type="button" aria-pressed="false" id="tab-point">Coordinates</button>
       </div>
       <svg class="map" id="map" role="img" aria-label="Map of the Puerto Rico archipelago by municipio"></svg>
       <div class="tip" id="tip"></div>
@@ -63,7 +65,7 @@
         <div class="ptrow">
           <label for="radius">Radius</label>
           <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
-          <div class="units" role="group" aria-label="Radius unit"><button type="button" data-u="mi" class="on">miles</button><button type="button" data-u="km">km</button></div>
+          <div class="units" role="group" aria-label="Radius unit"><button type="button" data-u="mi" class="on" aria-pressed="true">miles</button><button type="button" data-u="km" aria-pressed="false">km</button></div>
         </div>
         <button type="submit" class="find">Search at this point</button>
         <p class="fmt">Accepts 18.08, -67.89 · 18°04′48″N 67°53′24″W · 18 04.8 N 67 53.4 W · Google Maps links. You can also click the map.</p>
@@ -76,7 +78,7 @@
 
   <div>
     <div class="sum">
-      <h2 id="count">Loading the catalog…</h2>
+      <h2 id="count" aria-live="polite">Loading the catalog…</h2>
       <button class="csv" id="download" disabled>Download list (CSV)</button>
     </div>
     <div class="active" id="active"></div>
@@ -104,9 +106,11 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
-  <nav><a href="../about/#privacy">Privacy</a><a href="../about/#licences">Licences</a><a href="../about/#sensitive">Sensitive data</a><a href="#" aria-disabled="true">Accessibility</a><a href="../about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+  <nav><a href="../about/#privacy">Privacy</a><a href="../about/#licences">Licences</a><a href="../about/#sensitive">Sensitive data</a><a href="../accessibility/">Accessibility</a><a href="../about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
 </footer>
 
 </div>
