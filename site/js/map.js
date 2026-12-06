@@ -2,11 +2,25 @@
 // map.js — the archipelago map, shared by the homepage and Explorar
 // Draws the municipios, the coastline, island and sea labels (from the «Carta» design) and the
 // GBIF record grid. Pages load it before their own script and call BBB.* below.
-// Paths: <html data-root="…"> says where site/ is from the page ("./" or "../").
+// Paths: <html data-root="…"> says where site/ is from the page ("./", "../" or "../../").
+// Language: <html lang="en"> pages (site/en/) get English text from BBB.t(es, en); the data stay in Spanish
+// (taxon groups, data types…), and BBB.tag() gives their English labels.
 // =============================================================================
 
 const BBB = (() => {
   const ROOT = document.documentElement.dataset.root || './';
+  const EN = document.documentElement.lang === 'en';
+  const t = (es, en) => EN ? en : es;              // the page's language picks the text
+  // English labels for the Spanish values in the data files (catalog tags, licence and link states).
+  const TAG_EN = {
+    'aves': 'birds', 'plantas': 'plants', 'corales': 'corals', 'peces': 'fish', 'anfibios y reptiles': 'amphibians and reptiles',
+    'mamíferos': 'mammals', 'invertebrados': 'invertebrates', 'hongos': 'fungi', 'microorganismos': 'microorganisms',
+    'registros': 'occurrences', 'listas de especies': 'species lists', 'muestreos y monitoreo': 'surveys and monitoring',
+    'rasgos': 'traits', 'genética': 'genetics', 'movimiento': 'movement',
+    'invasoras': 'invasive', 'amenazadas': 'threatened', 'endémicas': 'endemic',
+    'no indicada': 'not stated', 'varias': 'various', 'activo': 'active', 'no comprobable': 'cannot be checked', 'sin acceso': 'no access',
+  };
+  const tag = v => EN ? (TAG_EN[v] || v) : v;
   // Projection: lon/lat → SVG units. Equirectangular, x scaled by cos(18.2°) so the island keeps its shape.
   const K = Math.cos(18.2 * Math.PI / 180);
   const EXT = { w: -68.02, e: -65.15, s: 17.84, n: 18.56 };   // padded archipelago extent (Mona → Culebra)
@@ -67,8 +81,8 @@ const BBB = (() => {
     for (const [name, p, dx, dy] of islands) if (p) { const [x, y] = px(p.cx, p.cy);
       el('text', { x: x + dx, y: y + dy, class: 'lbl', 'text-anchor': 'middle' }, g.lbl).textContent = name; }
     const sea = (txt, lon, lat) => { const [x, y] = px(lon, lat); el('text', { x, y, class: 'lbl sea', 'text-anchor': 'middle' }, g.lbl).textContent = txt; };
-    sea('OCÉANO ATLÁNTICO', -66.45, 18.54);
-    sea('MAR CARIBE', -67.25, 17.90);   // west of Caja de Muertos so the labels never collide
+    sea(t('OCÉANO ATLÁNTICO', 'ATLANTIC OCEAN'), -66.45, 18.54);
+    sea(t('MAR CARIBE', 'CARIBBEAN SEA'), -67.25, 17.90);   // west of Caja de Muertos so the labels never collide
     return { g, munis };
   }
 
@@ -180,10 +194,10 @@ const BBB = (() => {
     bctx.putImageData(img, 0, 0);
     el('image', { href: big.toDataURL('image/png'), x: x1, y: y1, width: x2 - x1, height: y2 - y1, preserveAspectRatio: 'none', class: 'heat' }, layer);
   }
-  const heatLegendHTML = '<b>Registros en GBIF</b><span class="rampbox"><span class="ramp" style="background:linear-gradient(90deg,'
-    + RAMP.map((c, i) => `rgba(${c},${alphaAt(RAMP_AT[i]).toFixed(2)}) ${i * 25}%`).join(',') + ')"></span><span class="ticks"><span>1–10</span><span>1,000</span><span>más de 10,000</span></span></span>';
-  const legendHTML = '<b>Registros en GBIF por celda de ≈ 2 km</b>'
-    + ['1–10', '11–100', '101–1,000', '1,001–10,000', 'más de 10,000'].map((t, i) => `<i class="cell c${i + 1}"></i>${t}`).join(' ');
+  const heatLegendHTML = `<b>${t('Registros en GBIF', 'GBIF records')}</b>` + '<span class="rampbox"><span class="ramp" style="background:linear-gradient(90deg,'
+    + RAMP.map((c, i) => `rgba(${c},${alphaAt(RAMP_AT[i]).toFixed(2)}) ${i * 25}%`).join(',') + `)"></span><span class="ticks"><span>1–10</span><span>1,000</span><span>${t('más de 10,000', 'over 10,000')}</span></span></span>`;
+  const legendHTML = `<b>${t('Registros en GBIF por celda de ≈ 2 km', 'GBIF records per ≈ 2 km cell')}</b>`
+    + ['1–10', '11–100', '101–1,000', '1,001–10,000', t('más de 10,000', 'over 10,000')].map((t, i) => `<i class="cell c${i + 1}"></i>${t}`).join(' ');
 
-  return { ROOT, K, EXT, W, H, px, el, fmt, load, getJSON, inRings, drawBase, drawGrid, drawHeat, legendHTML, heatLegendHTML };
+  return { ROOT, EN, t, tag, K, EXT, W, H, px, el, fmt, load, getJSON, inRings, drawBase, drawGrid, drawHeat, legendHTML, heatLegendHTML };
 })();

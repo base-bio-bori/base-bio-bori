@@ -217,3 +217,13 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - README: pipeline step 10 and `site/img/`.
 - Deleted merged local branches: design/homepage-y-mas, design/map, design/style-tile, phase2/antimeridian-scope,
   phase2/gbif-coordinates-and-series, phase2/licences, phase2/link-checker, phase2/repositories (all in main).
+
+## 2026-12-06 12:35 AST — English pages
+- New: `site/en/index.html`, `site/en/explore/index.html`, `site/en/gaps/index.html`, `site/en/about/index.html`.
+- Moved out of the HTML into shared scripts: the homepage script → `site/js/inicio.js`, the Vacíos y metas script →
+  `site/js/vacios.js`, the Acerca de script → `site/js/acerca.js`.
+- `site/js/map.js`: `BBB.EN`, `BBB.t(es, en)` and `BBB.tag()` (English labels for the Spanish data values); sea labels and
+  legends in both languages. `site/js/explorar.js`: every interface string in both languages, CSV headers too.
+- The four Spanish pages: the «English» link now opens the English page (it was a disabled placeholder); `hreflang`
+  links added to each `<head>`.
+- README: the website section lists the English pages and the shared scripts.

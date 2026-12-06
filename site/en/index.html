@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/">
+<title>base bio bori — Puerto Rico biodiversity</title>
+<meta name="description" content="An index of Puerto Rico's biodiversity data: links to the original data, ready to download and cite.">
+<!--
+  English homepage: the mirror of ../index.html (Spanish is the default language). Same script, ../js/inicio.js.
+  Keep the text in step with the Spanish page.
+-->
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="./"><img src="../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="explore/">Explore</a><a href="gaps/">Gaps and goals</a><a href="about/">About</a><a class="en" href="../" hreflang="es" lang="es">Español</a></nav>
+</header>
+
+<section class="hero">
+  <h1>What we know about <b>Puerto Rico</b>'s biodiversity, and <mark>what we have yet to learn.</mark></h1>
+  <p class="lede">Choose a place and a group of organisms. We take you to the original data, ready to download and cite.</p>
+  <!-- Without JavaScript the form still works: explore/ reads ?q= too. -->
+  <form class="search" id="search" role="search" action="explore/" method="get">
+    <input id="q" name="q" type="search" placeholder="Search for a species, a place or a topic" aria-label="Search the catalog" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <p class="try">Try <a href="explore/#q=coqu%C3%AD">coquí</a>, <a href="explore/#q=El%20Yunque">El Yunque</a>, <a href="explore/#q=Luquillo">Luquillo</a>, <a href="explore/#taxa=corales">corals</a> or <a href="explore/#flags=invasoras">invasive species</a>.</p>
+</section>
+
+<section class="facts">
+  Today we link <b>4,281,650</b> Puerto Rico records published in GBIF, from the mountains to the reef, and <b id="nsets">…</b> datasets.
+  <small>Records: GBIF count of 5 December 2026. Datasets: base-bio-bori catalog, <span id="built">…</span>.</small>
+</section>
+
+<section class="section">
+  <h2>Where the records are <span>and where they are missing</span></h2>
+  <p class="sub">Where GBIF has records with coordinates, and how many (smoothed map; the ≈ 2 km cell detail is in Explore). Click the map to choose a place and see every dataset that covers it, from every source.</p>
+  <a class="preview" href="explore/" aria-label="Open the map to explore">
+    <svg class="map" id="map" role="img" aria-label="Map of Puerto Rico showing the density of GBIF records"></svg>
+    <span class="go">Explore the map →</span>
+  </a>
+  <div class="legend" id="legend"></div>
+  <p class="honest">The map shows only records published in GBIF; the list in Explore includes every source.</p>
+</section>
+
+<section class="section">
+  <h2>By group of organisms</h2>
+  <div class="tiles" id="tiles"></div>
+  <p class="honest">Datasets: those in GBIF, by the organisms in their records; the rest, by their keywords. Records: with coordinates in GBIF, inside the grid.</p>
+</section>
+
+<section class="section">
+  <div class="soon">
+    <strong>Island-wide layers</strong>
+    <em>Coming soon</em>
+    <p>Climate, elevation, soils, land cover and satellite imagery: layers covering the whole archipelago, with their resolution, years and source, and how to clip them to your area.</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
+  <nav><a href="about/#privacy">Privacy</a><a href="about/#licences">Licences</a><a href="about/#sensitive">Sensitive data</a><a href="#" aria-disabled="true">Accessibility</a><a href="about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../js/map.js"></script>
+<script src="../js/inicio.js"></script>
+</body>
+</html>

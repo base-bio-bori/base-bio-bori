@@ -6,6 +6,9 @@
 <link rel="icon" href="../img/icono.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/acerca/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/about/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/acerca/">
 <title>Acerca de — base bio bori</title>
 <meta name="description" content="Qué es base bio bori, cómo funciona, cómo citarlo, cómo protege los datos sensibles y quién lo coordina.">
 <!--
@@ -19,7 +22,7 @@
 
 <header>
   <a class="name" href="../"><img src="../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
-  <nav><a href="../explorar/">Explorar</a><a href="../vacios/">Vacíos y metas</a><a class="on" href="./">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+  <nav><a href="../explorar/">Explorar</a><a href="../vacios/">Vacíos y metas</a><a class="on" href="./">Acerca de</a><a class="en" href="../en/about/" hreflang="en" lang="en">English</a></nav>
 </header>
 
 <section class="page-top">
@@ -118,19 +121,6 @@
 
 </div>
 <script src="../js/map.js"></script>
-<script>
-// Numbers from the species index, so the text never goes stale.
-BBB.getJSON('data/species/meta.json').then(m => {
-  document.getElementById('nsp').textContent = BBB.fmt(m.species);
-  document.getElementById('spbuilt').textContent = 'versión del ' + m.built.slice(0, 10);
-}).catch(() => { document.getElementById('nsp').textContent = 'miles de'; document.getElementById('spbuilt').textContent = 'fecha no disponible'; });
-// Contact email: kept out of the HTML; assembled only on click (reversed character codes, XOR 23).
-document.getElementById('reveal').addEventListener('click', () => {
-  const a = document.getElementById('mail');
-  const addr = [122, 120, 116, 57, 123, 126, 118, 122, 112, 87, 113, 120, 127, 100, 123, 98, 127, 57, 114, 121, 126, 101, 114, 127, 99, 118, 116].map(c => String.fromCharCode(c ^ 23)).reverse().join('');
-  a.href = 'mailto:' + addr; a.textContent = addr; a.hidden = false;
-  document.getElementById('reveal').hidden = true;
-});
-</script>
+<script src="../js/acerca.js"></script>
 </body>
 </html>

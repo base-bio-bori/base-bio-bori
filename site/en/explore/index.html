@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/explorar/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/explore/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/explorar/">
+<title>Explore — base bio bori</title>
+<meta name="description" content="Choose a place in Puerto Rico and find every biodiversity dataset that covers it, ready to download and cite.">
+<!--
+  English Explore: the mirror of ../../explorar/ (Spanish is the default language). Same logic, ../../js/explorar.js,
+  which reads the element ids below. Keep the text in step with the Spanish page.
+-->
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body><div class="wide">
+
+<header>
+  <a class="name" href="../"><img src="../../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a class="on" href="./">Explore</a><a href="../gaps/">Gaps and goals</a><a href="../about/">About</a><a class="en" href="../../explorar/" hreflang="es" lang="es">Español</a></nav>
+</header>
+
+<section class="ex-top">
+  <h1>Explore</h1>
+  <form class="search" id="search" role="search">
+    <input id="q" type="search" placeholder="Search for a species, a municipio or a topic (coquí, Isabela, mangroves…)" aria-label="Search the catalog" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div class="sugg" id="sugg" hidden aria-live="polite"></div>
+  <div class="filters">
+    <div class="facet"><h2 id="f-taxa">Group of organisms</h2><div class="chips" id="chips-taxa" role="group" aria-labelledby="f-taxa"></div></div>
+    <div class="facet"><h2 id="f-flags">Species</h2><div class="chips" id="chips-flags" role="group" aria-labelledby="f-flags"></div></div>
+    <div class="facet"><h2 id="f-types">Type of data</h2><div class="chips" id="chips-types" role="group" aria-labelledby="f-types"></div></div>
+  </div>
+</section>
+
+<section class="ex">
+  <div class="ex-map">
+    <div class="mapbox">
+      <div class="layers" role="tablist" aria-label="How to choose the place">
+        <button class="on" role="tab" id="tab-all">Whole archipelago</button>
+        <button role="tab" id="tab-muni">Municipios</button>
+        <button role="tab" id="tab-area">Draw an area</button>
+        <button role="tab" id="tab-point">Coordinates</button>
+      </div>
+      <svg class="map" id="map" role="img" aria-label="Map of the Puerto Rico archipelago by municipio"></svg>
+      <div class="tip" id="tip"></div>
+      <div class="foot"><span id="scale"></span><span>Boundaries: U.S. Census, 2024 (public domain)</span></div>
+    </div>
+    <p class="hint" id="shifthint" hidden>To choose several municipios, hold down <kbd>Shift</kbd> and click each one.</p>
+    <div class="legend" id="legend" hidden></div>
+
+    <div class="place">
+      <strong id="ptitle">The whole archipelago</strong>
+      <p id="pdesc"></p>
+      <form class="ptform" id="pointform" hidden>
+        <label for="coords">Point</label>
+        <input id="coords" type="text" autocomplete="off" spellcheck="false" placeholder="18.08, -67.89">
+        <div class="ptrow">
+          <label for="radius">Radius</label>
+          <input id="radius" type="number" min="0.1" max="100" step="any" value="1" inputmode="decimal">
+          <div class="units" role="group" aria-label="Radius unit"><button type="button" data-u="mi" class="on">miles</button><button type="button" data-u="km">km</button></div>
+        </div>
+        <button type="submit" class="find">Search at this point</button>
+        <p class="fmt">Accepts 18.08, -67.89 · 18°04′48″N 67°53′24″W · 18 04.8 N 67 53.4 W · Google Maps links. You can also click the map.</p>
+        <p class="err" id="coorderr" role="alert"></p>
+      </form>
+      <div class="bbox" id="bbox" hidden></div>
+      <div class="acts"><button id="act-all" hidden>Whole archipelago</button><button id="act-clear" hidden>Clear selection</button></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="sum">
+      <h2 id="count">Loading the catalog…</h2>
+      <button class="csv" id="download" disabled>Download list (CSV)</button>
+    </div>
+    <div class="active" id="active"></div>
+
+    <details class="grp" id="g-reg" open>
+      <summary><h3>Records in this place</h3><span></span></summary>
+      <p>Datasets published in GBIF with records inside the chosen place, ordered by how many they have here.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-est" open>
+      <summary><h3>Studies in this place</h3><span></span></summary>
+      <p>Datasets from other sources (DataONE, Dryad, Zenodo, PANGAEA…) whose extent is a site or a stretch of coast inside the chosen place.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-isla" open>
+      <summary><h3>Cover the whole island</h3><span></span></summary>
+      <p>Studies and layers that span the whole island or archipelago, so they cover your place too.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+    <details class="grp" id="g-sin">
+      <summary><h3>No precise location</h3><span></span></summary>
+      <p>Datasets with Puerto Rico data whose extent does not say where they are: regional or global collections, or no extent at all. We don't place them on the map, but they are in the download if they match your search.</p>
+      <ol></ol><button class="more" hidden></button>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <p><b>We link, we don't host.</b> Every dataset lives at its original source, with its DOI, licence and authorship. Locations of threatened species are generalised.</p>
+  <nav><a href="../about/#privacy">Privacy</a><a href="../about/#licences">Licences</a><a href="../about/#sensitive">Sensitive data</a><a href="#" aria-disabled="true">Accessibility</a><a href="../about/#ai">API and AI</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../../js/map.js"></script>
+<script src="../../js/explorar.js"></script>
+</body>
+</html>

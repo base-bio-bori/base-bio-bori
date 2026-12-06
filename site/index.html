@@ -6,6 +6,9 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/">
 <title>base bio bori — biodiversidad de Puerto Rico</title>
 <meta name="description" content="Índice de los datos de biodiversidad de Puerto Rico: enlaces a los datos originales, listos para descargar y citar.">
 <!--
@@ -20,7 +23,7 @@
 
 <header>
   <a class="name" href="./"><img src="img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
-  <nav><a href="explorar/">Explorar</a><a href="vacios/">Vacíos y metas</a><a href="acerca/">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+  <nav><a href="explorar/">Explorar</a><a href="vacios/">Vacíos y metas</a><a href="acerca/">Acerca de</a><a class="en" href="en/" hreflang="en" lang="en">English</a></nav>
 </header>
 
 <section class="hero">
@@ -71,33 +74,6 @@
 
 </div>
 <script src="js/map.js"></script>
-<script>
-// Homepage: draw the preview map and fill the numbers. Everything else lives on explorar/.
-const $ = id => document.getElementById(id);
-const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
-$('legend').innerHTML = BBB.heatLegendHTML;
-BBB.load().then(([munisFC, coast, cat, grid]) => {
-  const { g } = BBB.drawBase($('map'), munisFC, coast);
-  BBB.drawHeat(g.grid, grid, c => c[2]);
-  $('nsets').textContent = BBB.fmt(cat.entries.length);
-  $('built').textContent = 'versión del ' + cat.built.slice(0, 10);
-  // Tiles: datasets tagged with the group, and records of the group in the grid.
-  const ti = cat.fields.indexOf('taxa');
-  for (const t of TAXA) {
-    const nsets = cat.entries.filter(r => r[ti].includes(t)).length;
-    const gi = grid.groups.indexOf(t);
-    const nrec = grid.cells.reduce((s, c) => s + c[3][gi], 0);
-    const a = document.createElement('a'); a.href = 'explorar/#taxa=' + encodeURIComponent(t);
-    a.innerHTML = '<strong></strong><span></span>';
-    a.firstChild.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-    a.lastChild.textContent = `${BBB.fmt(nsets)} conjuntos · ${BBB.fmt(nrec)} registros`;
-    $('tiles').appendChild(a);
-  }
-}).catch(err => {
-  const msg = location.protocol === 'file:' ? 'Abre esta página desde un servidor, no como archivo.' : 'No se pudo cargar el mapa: ' + err.message;
-  BBB.el('text', { x: BBB.W / 2, y: BBB.H / 2, class: 'lbl', 'text-anchor': 'middle' }, $('map')).textContent = msg;
-  console.error(err);
-});
-</script>
+<script src="js/inicio.js"></script>
 </body>
 </html>
