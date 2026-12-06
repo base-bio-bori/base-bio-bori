@@ -660,3 +660,19 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - The run crossed midnight, so the run label can now be given on the command line to resume.
   - A restart without it began a partial `D:\basebiobori_data\raw\gbif_species\2026-12-06\` (833 datasets),
     which is unused. Left in place.
+
+## 2026-12-06 10:11 AST — Homepage heat map; Explorar filters decluttered
+- **Asked by the project lead:** a smoothed heat map on the homepage instead of the pixelated grid (same
+  colours, a little see-through, so the outline shows). Explorar felt cluttered.
+- **Heat map** (`site/js/map.js` drawHeat, homepage only):
+  - log10 of records per ≈ 2 km cell, smoothed with a Gaussian (σ 0.7 cells) as a normalized convolution.
+  - A cell with records keeps 60% of its own value. Pure averaging (σ 0.9) erased the hot spots: no pixel
+    was darker than the middle orange, though 540 cells hold more than 1,000 records.
+  - Opacity fades only at the edges and peaks at 0.85. Continuous legend.
+  - **Cost, stated on the page:** colour spreads about one cell past where records are. Explorar keeps the
+    exact cells.
+- **Explorar filters:** chosen by the project lead from three options. Organism groups stay visible as soft
+  pills (no outlines, pale fill, black when chosen); theme and data type go under «Más filtros», which
+  shows how many of its filters are on and opens itself when one is. Counts are smaller and lighter.
+  - **Rejected:** three dropdowns (cleanest, but hides every option until clicked); keeping all three rows
+    with lighter pills (smallest change, but still three rows of options).

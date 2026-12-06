@@ -25,10 +25,14 @@
     <button type="submit">Buscar</button>
   </form>
   <div class="sugg" id="sugg" hidden aria-live="polite"></div>
+  <!-- Filters: organism groups up front; theme and data type behind «Más filtros» (decision 2026-12-06). -->
   <div class="filters">
-    <span>Grupo</span><div class="chips" id="chips-taxa"></div>
-    <span>Tema</span><div class="chips" id="chips-flags"></div>
-    <span>Tipo de datos</span><div class="chips" id="chips-types"></div>
+    <div class="chips" id="chips-taxa" role="group" aria-label="Grupo de organismos"></div>
+    <button type="button" class="morefilters" id="more" aria-expanded="false" aria-controls="morebox">Más filtros<span id="more-n"></span></button>
+    <div class="morebox" id="morebox" hidden>
+      <span>Tema</span><div class="chips" id="chips-flags"></div>
+      <span>Tipo de datos</span><div class="chips" id="chips-types"></div>
+    </div>
   </div>
 </section>
 

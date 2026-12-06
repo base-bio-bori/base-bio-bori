@@ -38,13 +38,13 @@
 
 <section class="section">
   <h2>Dónde están los registros <span>y dónde faltan</span></h2>
-  <p class="sub">Cada celda muestra cuántos registros con coordenadas hay en GBIF. Haz clic en el mapa para elegir un lugar y ver todos los conjuntos de datos que lo cubren, de todas las fuentes.</p>
+  <p class="sub">Dónde hay registros con coordenadas en GBIF, y cuántos (mapa suavizado; el detalle por celda de ≈ 2 km está en Explorar). Haz clic en el mapa para elegir un lugar y ver todos los conjuntos de datos que lo cubren, de todas las fuentes.</p>
   <a class="preview" href="explorar/" aria-label="Abrir el mapa para explorar">
     <svg class="map" id="map" role="img" aria-label="Mapa de Puerto Rico con la densidad de registros de GBIF"></svg>
     <span class="go">Explorar el mapa →</span>
   </a>
   <div class="legend" id="legend"></div>
-  <p class="honest">La cuadrícula muestra solo registros publicados en GBIF; la lista de Explorar incluye todas las fuentes.</p>
+  <p class="honest">El mapa muestra solo registros publicados en GBIF; la lista de Explorar incluye todas las fuentes.</p>
 </section>
 
 <section class="section">
@@ -72,10 +72,10 @@
 // Homepage: draw the preview map and fill the numbers. Everything else lives on explorar/.
 const $ = id => document.getElementById(id);
 const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
-$('legend').innerHTML = BBB.legendHTML;
+$('legend').innerHTML = BBB.heatLegendHTML;
 BBB.load().then(([munisFC, coast, cat, grid]) => {
   const { g } = BBB.drawBase($('map'), munisFC, coast);
-  BBB.drawGrid(g.grid, grid, c => c[2]);
+  BBB.drawHeat(g.grid, grid, c => c[2]);
   $('nsets').textContent = BBB.fmt(cat.entries.length);
   $('built').textContent = 'versión del ' + cat.built.slice(0, 10);
   // Tiles: datasets tagged with the group, and records of the group in the grid.
