@@ -95,6 +95,7 @@ a.preview .map { cursor: pointer; }
 a.preview .go { position: absolute; right: 0; bottom: 0; background: var(--ink); color: #fff; font-size: 17px; font-weight: 500; padding: 16px 24px; }
 a.preview:hover .go { background: var(--mark-ink); }
 a.preview:hover .coast { stroke: var(--mark-ink); }
+@media (max-width: 700px) { a.preview .go { position: static; display: block; text-align: center; font-size: 16px; padding: 14px 20px; } }   /* phones: below the map, so it hides none of it */
 /* group tiles */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0; margin-top: 28px; border-top: 1px solid var(--ink); }
 .tiles a { padding: 22px 20px 22px 0; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 6px; }
