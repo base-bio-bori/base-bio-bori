@@ -676,3 +676,12 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   shows how many of its filters are on and opens itself when one is. Counts are smaller and lighter.
   - **Rejected:** three dropdowns (cleanest, but hides every option until clicked); keeping all three rows
     with lighter pills (smallest change, but still three rows of options).
+
+## 2026-12-06 10:12 AST — Explorar filters all visible again, in three columns; sharper heat map
+- **Reverses part of the previous entry.** The project lead wants theme and data type visible, not under
+  «Más filtros», with the pills better organized.
+- **Layout:** three labelled columns separated by thin rules: «Grupo de organismos», «Especies»
+  (Invasoras / Amenazadas / Endémicas, shortened because the heading says «Especies») and «Tipo de
+  datos». They stack under 900 px. «Más filtros» is removed.
+- **Heat map:** the project lead found it too fuzzy. Smoothing σ 0.7 → 0.45 cells, upscale 8× → 16×,
+  final blur 0.35 → 0.15 cell.

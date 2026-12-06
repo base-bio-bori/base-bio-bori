@@ -96,7 +96,7 @@ const BBB = (() => {
   // why Explorar keeps the exact cells.
   const RAMP = [[255, 233, 219], [255, 204, 173], [255, 168, 115], [255, 96, 0], [179, 67, 0]];   // c1…c5 as RGB (the CSS color-mix values of site.css)
   const RAMP_AT = [0.5, 1.5, 2.5, 3.5, 4.5];       // log10(records) at each colour: the middle of each class
-  const HEAT_SIGMA = 0.7;                          // smoothing, in cells (0.9 washed out the hot spots)
+  const HEAT_SIGMA = 0.45;                         // smoothing, in cells (0.9 washed out the hot spots; 0.7 still looked fuzzy)
   const HEAT_OWN = 0.6;                            // a cell with records keeps 60% of its own value (pure averaging erased the hot spots)
   const HEAT_MAX_ALPHA = 0.85;                     // a little see-through, so the coast and municipios show
   function rampColor(p) {
@@ -142,9 +142,9 @@ const BBB = (() => {
       img.data.set([r, g, b, Math.round(255 * a)], k * 4);
     }
     sctx.putImageData(img, 0, 0);
-    const SCALE = 8, big = document.createElement('canvas'); big.width = cols * SCALE; big.height = rows * SCALE;
+    const SCALE = 16, big = document.createElement('canvas'); big.width = cols * SCALE; big.height = rows * SCALE;
     const bctx = big.getContext('2d');
-    bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high'; bctx.filter = `blur(${SCALE * 0.35}px)`;
+    bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high'; bctx.filter = `blur(${SCALE * 0.15}px)`;   // just enough to hide the bilinear seams
     bctx.drawImage(small, 0, 0, big.width, big.height);
     const [x1, y1] = px(w0, n0), [x2, y2] = px(w0 + cols * d, n0 - rows * d);
     el('image', { href: big.toDataURL('image/png'), x: x1, y: y1, width: x2 - x1, height: y2 - y1, preserveAspectRatio: 'none', class: 'heat' }, layer);

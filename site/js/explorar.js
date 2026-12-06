@@ -93,9 +93,8 @@ function loadCatalog(cat) {
   });
   CAT = { built: cat.built, rules: cat.rules_version, entries };
   makeChips('chips-taxa', TAXA, 'taxa', cap);
-  makeChips('chips-flags', FLAGS, 'flags', v => cap(FLAG_LABEL[v]));
+  makeChips('chips-flags', FLAGS, 'flags', cap);   // under the heading «Especies»: «Invasoras», not «Especies invasoras»
   makeChips('chips-types', TYPES, 'types', cap);
-  $('more').onclick = () => { const open = $('morebox').hidden; $('morebox').hidden = !open; $('more').setAttribute('aria-expanded', open); };
 }
 
 function makeChips(id, values, key, label) {
@@ -196,10 +195,6 @@ function render() {
   groups.sin.sort((a, b) => (b.pr_records ?? -1) - (a.pr_records ?? -1) || a.title.localeCompare(b.title, 'es'));
   last = groups;
 
-  // «Más filtros»: says how many of its filters are on, and opens itself when one is (e.g. from a shared link).
-  const nMore = filt.flags.size + filt.types.size;
-  $('more-n').textContent = nMore ? ` · ${nMore}` : '';
-  if (nMore && $('morebox').hidden) { $('morebox').hidden = false; $('more').setAttribute('aria-expanded', true); }
   // Chip counts: how many datasets (all four groups) each chip would give, the other filters as they are.
   for (const b of document.querySelectorAll('.chip')) {
     const { key, v } = b.dataset, on = filt[key].has(v);
