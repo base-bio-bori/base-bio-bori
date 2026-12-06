@@ -685,3 +685,17 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   datos». They stack under 900 px. «Más filtros» is removed.
 - **Heat map:** the project lead found it too fuzzy. Smoothing σ 0.7 → 0.45 cells, upscale 8× → 16×,
   final blur 0.35 → 0.15 cell.
+
+## 2026-12-06 10:17 AST — Homepage heat map rebuilt for sharpness and contrast
+- **Asked by the project lead:** sharper still; the homepage map is the first impression.
+- **Cause of the fuzz:** stretching a small image with bilinear smoothing, then blurring it. More pixels
+  alone would not have helped.
+- **Now:**
+  - Opacity and value (premultiplied) are interpolated between cell centres with Catmull-Rom, then each
+    pixel is coloured from the ramp. No blur.
+  - Drawn at the screen's own resolution (image width on screen × pixel density, 8–32 px per cell).
+  - Smoothing σ 0.55 cells; a cell keeps 55% of its own value. At σ 0.4 and 70% it looked speckled.
+- **Contrast:** opacity also follows the count. 1–10 records get 30% of the maximum and 10,000+ get the
+  full 0.85, so sparse areas show the map and municipio lines and hot spots stand out. A flat opacity laid
+  a peach haze over the whole island. The legend bar fades the same way.
+- **Checked:** at about 4.5× size (no pixels, no blur) and at a normal laptop width.

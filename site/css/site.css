@@ -217,5 +217,5 @@ footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 /* Homepage heat map (map.js drawHeat): continuous ramp of the c1–c5 colours */
 .heat { pointer-events: none; }
 .legend .rampbox { display: inline-flex; flex-direction: column; gap: 3px; vertical-align: middle; width: min(260px, 60%); }
-.legend .ramp { display: block; height: 10px; width: 100%; opacity: .8; }
+.legend .ramp { display: block; height: 10px; width: 100%; }
 .legend .ticks { display: flex; justify-content: space-between; font-size: 12px; }

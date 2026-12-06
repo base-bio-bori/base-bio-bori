@@ -85,20 +85,24 @@ const BBB = (() => {
       el('rect', { x: x1.toFixed(1), y: y1.toFixed(1), width: (x2 - x1).toFixed(2), height: (y2 - y1).toFixed(2), class: fixedClass || cls(n) }, layer);
     });
   }
-  // Smoothed heat map of the record grid (homepage). Same palette as the classes, as a continuous ramp.
-  // 1. Each cell gets p = log10(records), on the cell grid itself (≈ 143 × 36 cells, padded).
-  // 2. Gaussian smoothing as a normalized convolution: the colour mixes a cell's own p with the local
-  //    average of p over cells WITH records (empty neighbours never dilute it); empty cells near records
-  //    take the average. Only the opacity (from the smoothed presence) fades out at the edges.
-  // 3. The small RGBA image is scaled up by the browser (bilinear) plus a light blur, and placed in the
-  //    SVG on the cells' own lon/lat corners (the projection is linear in lon and lat, so corners suffice).
-  // Smoothing spreads colour about one cell (≈ 2 km) past where records are: fine for a picture, which is
-  // why Explorar keeps the exact cells.
+  // Heat map of the record grid (homepage). Same palette as the classes, as a continuous ramp.
+  // 1. Each cell gets p = log10(records), on the cell grid itself (≈ 150 × 40 cells, padded).
+  // 2. Light Gaussian smoothing as a normalized convolution: a cell with records keeps most of its own p,
+  //    mixed with the local average over cells WITH records (empty neighbours never dilute it); empty
+  //    cells next to records take the average, faintly. Opacity comes from the smoothed presence.
+  // 3. Drawn at the screen's own resolution: opacity and premultiplied value are interpolated between
+  //    cell centres with Catmull-Rom (smooth and sharp, no blur), then each pixel is coloured from the
+  //    ramp. Interpolating the values, not the colours, keeps gradients clean.
+  // 4. Placed in the SVG on the cells' own lon/lat corners (the projection is linear in lon and lat).
+  // Smoothing reaches less than one cell (≈ 2 km) past where records are; Explorar keeps the exact cells.
   const RAMP = [[255, 233, 219], [255, 204, 173], [255, 168, 115], [255, 96, 0], [179, 67, 0]];   // c1…c5 as RGB (the CSS color-mix values of site.css)
   const RAMP_AT = [0.5, 1.5, 2.5, 3.5, 4.5];       // log10(records) at each colour: the middle of each class
-  const HEAT_SIGMA = 0.45;                         // smoothing, in cells (0.9 washed out the hot spots; 0.7 still looked fuzzy)
-  const HEAT_OWN = 0.6;                            // a cell with records keeps 60% of its own value (pure averaging erased the hot spots)
+  const HEAT_SIGMA = 0.55;                         // smoothing, in cells (0.9 washed out the hot spots; 0.4 looked speckled). No blur: edges stay crisp
+  const HEAT_OWN = 0.55;                           // a cell with records keeps 55% of its own value (more looked speckled; less erased hot spots)
   const HEAT_MAX_ALPHA = 0.85;                     // a little see-through, so the coast and municipios show
+  const HEAT_LOW_ALPHA = 0.3;                      // opacity also follows the count: 1–10 records at 30% of the maximum, 10,000+ at 100%,
+                                                   // so sparse areas stay light and the hot spots stand out (a flat opacity laid a haze everywhere)
+  const alphaAt = p => HEAT_MAX_ALPHA * (HEAT_LOW_ALPHA + (1 - HEAT_LOW_ALPHA) * Math.min(1, Math.max(0, p) / 4));
   function rampColor(p) {
     if (p <= RAMP_AT[0]) return RAMP[0];
     for (let i = 1; i < RAMP.length; i++) if (p <= RAMP_AT[i]) {
@@ -107,6 +111,8 @@ const BBB = (() => {
     }
     return RAMP[RAMP.length - 1];
   }
+  const LUT = Array.from({ length: 256 }, (_, i) => rampColor(i / 255 * 5));   // p from 0 to 5 (1 to 100,000 records)
+  const cr = t => [(-t * t * t + 2 * t * t - t) / 2, (3 * t * t * t - 5 * t * t + 2) / 2, (-3 * t * t * t + 4 * t * t + t) / 2, (t * t * t - t * t) / 2];
   function drawHeat(layer, grid, value) {
     layer.replaceChildren();
     const d = grid.grid_deg, PAD = 4;
@@ -132,25 +138,50 @@ const BBB = (() => {
     };
     const PM = blur(P.map((p, k) => p * M[k])), MM = blur(M);
     const peak = ker.reduce((s, v) => s + v, 0) ** 2;  // smoothed presence of a cell with all neighbours filled
-    const small = document.createElement('canvas'); small.width = cols; small.height = rows;
-    const sctx = small.getContext('2d'), img = sctx.createImageData(cols, rows);
+    const A = new Float32Array(cols * rows), AV = new Float32Array(cols * rows);   // opacity, opacity × value (premultiplied)
     for (let k = 0; k < cols * rows; k++) {
       if (MM[k] < 1e-3) continue;
-      const avg = PM[k] / MM[k];                     // local average over cells with records
-      const [r, g, b] = rampColor(M[k] ? HEAT_OWN * P[k] + (1 - HEAT_OWN) * avg : avg);
-      const a = Math.min(1, 2.2 * MM[k] / peak + 0.35 * M[k]) * HEAT_MAX_ALPHA;   // cells with records never fade below ≈ 0.3
-      img.data.set([r, g, b, Math.round(255 * a)], k * 4);
+      const avg = PM[k] / MM[k];
+      const v = M[k] ? HEAT_OWN * P[k] + (1 - HEAT_OWN) * avg : avg;
+      A[k] = Math.min(1, 2.2 * MM[k] / peak + 0.35 * M[k]);
+      AV[k] = A[k] * v;
     }
-    sctx.putImageData(img, 0, 0);
-    const SCALE = 16, big = document.createElement('canvas'); big.width = cols * SCALE; big.height = rows * SCALE;
-    const bctx = big.getContext('2d');
-    bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high'; bctx.filter = `blur(${SCALE * 0.15}px)`;   // just enough to hide the bilinear seams
-    bctx.drawImage(small, 0, 0, big.width, big.height);
+    // Output size: the image's width on screen × the screen's pixel density (at least 8 px per cell).
     const [x1, y1] = px(w0, n0), [x2, y2] = px(w0 + cols * d, n0 - rows * d);
+    const svgW = layer.ownerSVGElement.getBoundingClientRect().width || W;
+    const S = Math.max(8, Math.min(32, Math.ceil(svgW / W * (x2 - x1) * (window.devicePixelRatio || 1) / cols)));
+    const OW = cols * S, OH = rows * S;
+    const wts = Array.from({ length: S }, (_, f) => { const u = (f + 0.5) / S - 0.5; return u < 0 ? [-1, cr(u + 1)] : [0, cr(u)]; });
+    const clampI = (v, n) => v < 0 ? 0 : v >= n ? n - 1 : v;
+    const pass = (src, w, h, horiz) => {             // Catmull-Rom along one axis
+      const ow = horiz ? w * S : w, oh = horiz ? h : h * S, out = new Float32Array(ow * oh);
+      for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+        const o = horiz ? x : y, c = Math.floor(o / S), [off, wt] = wts[o % S];
+        let s = 0;
+        for (let m = 0; m < 4; m++) {
+          const q = c + off + m - 1;
+          s += wt[m] * (horiz ? src[y * w + clampI(q, w)] : src[clampI(q, h) * w + x]);
+        }
+        out[y * ow + x] = s;
+      }
+      return out;
+    };
+    const IA = pass(pass(A, cols, rows, true), OW, rows, false);
+    const IAV = pass(pass(AV, cols, rows, true), OW, rows, false);
+    const big = document.createElement('canvas'); big.width = OW; big.height = OH;
+    const bctx = big.getContext('2d'), img = bctx.createImageData(OW, OH);
+    for (let k = 0; k < OW * OH; k++) {
+      const a = IA[k];
+      if (a < 0.01) continue;
+      const p = Math.max(0, IAV[k] / a), c = LUT[Math.min(255, Math.round(p / 5 * 255))];
+      img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2];
+      img.data[k * 4 + 3] = Math.round(255 * Math.min(1, a) * alphaAt(p));
+    }
+    bctx.putImageData(img, 0, 0);
     el('image', { href: big.toDataURL('image/png'), x: x1, y: y1, width: x2 - x1, height: y2 - y1, preserveAspectRatio: 'none', class: 'heat' }, layer);
   }
   const heatLegendHTML = '<b>Registros en GBIF</b><span class="rampbox"><span class="ramp" style="background:linear-gradient(90deg,'
-    + RAMP.map((c, i) => `rgb(${c}) ${i * 25}%`).join(',') + ')"></span><span class="ticks"><span>1–10</span><span>1,000</span><span>más de 10,000</span></span></span>';
+    + RAMP.map((c, i) => `rgba(${c},${alphaAt(RAMP_AT[i]).toFixed(2)}) ${i * 25}%`).join(',') + ')"></span><span class="ticks"><span>1–10</span><span>1,000</span><span>más de 10,000</span></span></span>';
   const legendHTML = '<b>Registros en GBIF por celda de ≈ 2 km</b>'
     + ['1–10', '11–100', '101–1,000', '1,001–10,000', 'más de 10,000'].map((t, i) => `<i class="cell c${i + 1}"></i>${t}`).join(' ');
 
