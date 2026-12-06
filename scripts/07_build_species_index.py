@@ -18,15 +18,15 @@
 #      species → where each species was recorded
 #   C. per species found in A or B: its backbone name and classification, its common names in
 #      Spanish and English, and its IUCN Red List category
-#   D. assemble the index (derived JSON; step 08 cuts it into the small files the site loads)
-# Sensitive species: IUCN CR, EN and VU species are marked; step 08 coarsens their cells. ESA and
+#   D. assemble the index (derived JSON; step 09 cuts it into the small files the site loads)
+# Sensitive species: IUCN CR, EN and VU species are marked; step 09 coarsens their cells. ESA and
 #           DRNA Regulation 6766 lists are not in yet (logs/revisit.md).
 # Groups  : same definitions as step 06 (aves = class Aves, peces = Chordata minus its non-fish
 #           classes, corales = Anthozoa, invertebrados = Animalia minus Chordata, …), applied here to
 #           each species' classification by name.
 # Inputs  : catalog/datasets.jsonl (GBIF dataset keys), D:\basebiobori_data\derived\gbif_grid\grid_<date>.json
 # Outputs : D:\basebiobori_data\raw\gbif_species\<RUN_LABEL>\{datasets,cells,species}.jsonl   GBIF answers, history
-#           D:\basebiobori_data\derived\gbif_species\species_<RUN_LABEL>.json                   the index (step 08 reads it)
+#           D:\basebiobori_data\derived\gbif_species\species_<RUN_LABEL>.json                   the index (step 09 reads it)
 # Run     : uv run scripts/07_build_species_index.py [YYYY-MM-DD]   (≈ 3–4 h the first time; resumable; progress every 500;
 #           give the run's date to resume it on a later day)
 # =============================================================================

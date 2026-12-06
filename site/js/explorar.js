@@ -2,7 +2,7 @@
 // explorar.js — the Explorar page of base-bio-bori
 // Purpose : Filter the catalog by place, text, taxon group, theme and data type; show the GBIF
 //           record grid; list the matching datasets in four groups; export them as a CSV.
-// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/08_build_site_data.py),
+// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/09_build_site_data.py),
 //           ../data/pr_municipios.geojson, ../data/pr_costa.geojson (step 01). Map drawing: map.js.
 // Outputs : a CSV built in the browser (nothing is sent anywhere)
 // Groups  : where each matching dataset goes once a place is picked (decision 2026-12-05):
@@ -563,7 +563,7 @@ function applyPlaces(places) {
 const API = 'https://api.gbif.org/v1', BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
 const RANKS = ['SPECIES', 'SUBSPECIES', 'GENUS', 'FAMILY', 'ORDER', 'CLASS'];
 const RANK_LABEL = { SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' };
-const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 08
+const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 09
 const cache = new Map();
 let SPMETA;                                                         // undefined: not asked yet; null: no index
 const spMeta = () => SPMETA !== undefined ? Promise.resolve(SPMETA)

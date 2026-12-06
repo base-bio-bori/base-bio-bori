@@ -1,7 +1,7 @@
 # site/data — files served by the site
 
 Small, derived, display-only files. Rebuild the map layers with `uv run scripts/01_prepare_boundaries.py`
-and the catalog and grid files with `uv run scripts/08_build_site_data.py` (after steps 03, 06 and 07).
+and the catalog and grid files with `uv run scripts/09_build_site_data.py` (after steps 03, 06, 07 and 08).
 
 | File | Contents | Features | CRS |
 |---|---|---|---|
@@ -10,6 +10,7 @@ and the catalog and grid files with `uv run scripts/08_build_site_data.py` (afte
 | `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 1,833 entries (2026-12-05) | boxes in EPSG:4326 |
 | `sinonimos.json` | Search term groups, Spanish ↔ English ↔ scientific (see below). Hand-written | 59 groups | — |
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
+| `vacios.json` | The numbers behind Vacíos y metas: cells without records, last year per cell, records per year, numbers per group (see below) | one object | corners in EPSG:4326 |
 | `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,883 name files (median 1 KB, largest 113 KB), 128 detail files (≈ 26 KB); 15.4 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
@@ -40,7 +41,7 @@ and the catalog and grid files with `uv run scripts/08_build_site_data.py` (afte
 
 ## `catalog.json`
 A derived copy of the catalog, for display. The source of truth is `catalog/datasets.jsonl`
-(data dictionary in `catalog/README.md`). Written by `scripts/08_build_site_data.py`.
+(data dictionary in `catalog/README.md`). Written by `scripts/09_build_site_data.py`.
 
 Layout: `{"built": "<YYYY-MM-DD HH:MM:SS AST>", "rules_version": "…", "fields": [...], "entries": [[...], ...]}`.
 Each entry is an array in the order of `fields` (about half the size of objects).
@@ -69,7 +70,7 @@ Each entry is an array in the order of `fields` (about half the size of objects)
 
 ## `grid.json`
 The GBIF record grid (step 06) with each cell's GBIF datasets pointed at rows of `catalog.json`.
-Written by `scripts/08_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
+Written by `scripts/09_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
 (see the README there for the method and caveats).
 
 Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups", "fields", "cells": [[...], ...]}`.
@@ -98,7 +99,7 @@ and «bird» also finds `pájaro*`.
 - Add terms freely; keep each group to one meaning, or a search will bring in unrelated datasets.
 
 ## `species/`
-Written by `scripts/08_build_site_data.py` from `D:\basebiobori_data\derived\gbif_species\species_<date>.json`
+Written by `scripts/09_build_site_data.py` from `D:\basebiobori_data\derived\gbif_species\species_<date>.json`
 (step 07). Rebuilt whole and swapped in at once. Counts only; no record or coordinate is copied.
 - `meta.json`: build time, source file, number of species, `name_prefix_len` (3), `skip_words`, `buckets` (128),
   `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
@@ -119,3 +120,19 @@ Written by `scripts/08_build_site_data.py` from `D:\basebiobori_data\derived\gbi
     the 0.1° blocks (≈ 10 km) holding their cells (AGENTS.md rule 3). ESA and DRNA Regulation 6766 lists are
     not applied yet.
   - A species with records in Puerto Rico but none with coordinates in the grid has `"c": []`.
+
+## `vacios.json`
+Written by `scripts/09_build_site_data.py` (section 5) from the record grid (step 06, including its raw file of
+every cell asked), the record years (step 08) and the species index (step 07). Counts only.
+- `zone_cells`: cells of ≈ 2 km (0.02°) touching the Puerto Rico zone that GBIF was asked about; `cells_with_records`.
+- `empty`: `[w, s]` south-west corners (EPSG:4326, degrees) of the cells asked that have **no** GBIF record with
+  coordinates. "No record in GBIF", not "nothing lives there".
+- `last_year`: one value per cell of `grid.json`, same order: the year of the latest dated record. `null` = the cell's
+  records have no year (never a made-up year).
+- `recent_from_year`: 2018, the first full year after Hurricane María (20 September 2017).
+- `by_year`: records with coordinates in the grid, summed per year. `no_year_records`: records with no year.
+- `groups`: per taxon group (order of `grid.json` `groups`): `records` (with coordinates in the grid), `species`
+  (species index), `species_es` (with a Spanish GBIF name), `species_iucn` (IUCN category other than NE / unknown),
+  `threatened` (CR, EN, VU), `datasets` (catalog entries tagged with the group).
+- `grid_from`, `years_from`, `species_from`: the source files. The years must come from the same grid (step 09
+  stops otherwise).
