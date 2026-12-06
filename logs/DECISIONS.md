@@ -731,3 +731,22 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   - **Email:** asked for, but safe from harvesters. It is not in the HTML at all: the script builds it from
     reversed, XOR-ed character codes only when someone clicks «Mostrar correo». Rejected: plain mailto
     (harvested), an image (not accessible), a contact form (needs a server).
+
+## 2026-12-06 15:05 AST — Vacíos y metas: land only, records per year as the «Cuándo» figure
+Asked by the project lead after a first look. This changes the «where» and «when» parts of the previous
+entry.
+- **Dónde, land only:** the empty cells were almost all at sea, on the edge of the marine search
+  rectangle: an artefact of where the search zone ends, not a biological gap. The map now shows land
+  cells (centre inside a municipio) with fewer than 100 GBIF records, in three classes (< 25, 25–49,
+  50–99; darker = fewer). With real data: 597 of 1,899 land cells (31 %); median 188 records per cell.
+  The thresholds are round numbers near the land quartiles (10 % = 35, 25 % = 76, 50 % = 188), set in
+  the page's `FEW` setting. Rejected: keeping the sea with a coastal buffer (still an arbitrary edge).
+  Coastal cells whose centre falls in the sea are left out, and the page says so.
+- **Municipio table:** the column it is sorted by (median records per cell) comes first.
+- **Qué table:** sorted by number of species, largest first. Headers say «% de todos los registros» and
+  «% de todas las especies», with a one-line key above the table explaining how to read the two bars.
+- **Cuándo:** the map of last year per cell was dropped; it was not informative. The records-per-year
+  chart is now the figure (taller), with the headline from it: 58 % of dated records are from 2018 on,
+  more than all earlier years combined (that sentence is only shown when the data say it). The share of
+  cells last recorded before 2018 stays in the note. The note also says the latest year is incomplete,
+  since records reach GBIF months or years later.

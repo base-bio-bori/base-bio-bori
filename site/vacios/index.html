@@ -28,39 +28,36 @@
 <article class="doc">
 
 <section id="donde">
-  <h2>Dónde <span>faltan registros</span></h2>
+  <h2>Dónde <span>hay pocos registros</span></h2>
   <p class="big" id="donde-head">…</p>
   <figure class="vmap">
-    <svg class="map" id="map-donde" role="img" aria-label="Mapa de Puerto Rico con las celdas de ≈ 2 km sin registros de GBIF"></svg>
-    <figcaption class="legend"><i class="cell gapcell"></i>Celda de ≈ 2 km sin ningún registro con coordenadas en GBIF</figcaption>
+    <svg class="map" id="map-donde" role="img" aria-label="Mapa de Puerto Rico con las celdas de tierra de ≈ 2 km que tienen menos de 100 registros en GBIF"></svg>
+    <figcaption class="legend" id="donde-legend"></figcaption>
   </figure>
   <h3>Municipios con menos registros por celda</h3>
   <table class="vtable" id="munis">
-    <thead><tr><th>Municipio</th><th class="num">Celdas</th><th class="num">Registros por celda (mediana)</th><th class="num">Registros en GBIF</th></tr></thead>
+    <thead><tr><th>Municipio</th><th class="num">Registros por celda (mediana)</th><th class="num">Celdas</th><th class="num">Registros en GBIF</th></tr></thead>
     <tbody></tbody>
   </table>
-  <p class="honest">Cada celda cuenta para el municipio que contiene su centro; las celdas cuyo centro cae en el mar no entran en la tabla. La mediana dice cuántos registros tiene una celda típica del municipio, sin que unos pocos lugares muy visitados pesen más. Mayagüez incluye Mona y Desecheo. «Sin registros» quiere decir sin registros publicados en GBIF con coordenadas, no que allí no haya nada.</p>
+  <p class="honest">Solo tierra: cada celda cuenta para el municipio que contiene su centro, y las celdas cuyo centro cae en el mar quedan fuera. El mar no se muestra porque la zona marina que consultamos es un rectángulo de búsqueda, no un límite biológico: sus celdas vacías están casi todas en el borde, lejos de la costa. La mediana dice cuántos registros tiene una celda típica del municipio, sin que unos pocos lugares muy visitados pesen más. Mayagüez incluye Mona y Desecheo. «Pocos registros» quiere decir pocos registros publicados en GBIF con coordenadas, no que allí haya poca vida.</p>
 </section>
 
 <section id="que">
   <h2>Qué <span>grupos están poco documentados</span></h2>
   <p class="big" id="que-head">…</p>
+  <p class="key">Cada barra es la parte del total de Puerto Rico que le toca al grupo: <span class="li"><i class="k rec"></i>de todos los registros</span> y <span class="li"><i class="k spp"></i>de todas las especies</span>. Si la barra negra es más corta que la naranja, el grupo tiene pocos registros para la cantidad de especies que tiene.</p>
   <table class="vtable bars" id="groups">
-    <thead><tr><th>Grupo</th><th>Parte de los registros</th><th>Parte de las especies</th><th class="num">Especies</th><th class="num">Con nombre en español</th><th class="num">Evaluadas por la UICN</th><th class="num">Amenazadas</th></tr></thead>
+    <thead><tr><th>Grupo</th><th>% de todos los registros</th><th>% de todas las especies</th><th class="num">Especies</th><th class="num">Con nombre en español</th><th class="num">Evaluadas por la UICN</th><th class="num">Amenazadas</th></tr></thead>
     <tbody></tbody>
   </table>
   <p class="honest">Registros: con coordenadas en GBIF, en la cuadrícula de ≈ 2 km. Especies: índice de especies con registros en Puerto Rico (identificadas hasta especie). Nombres en español: los que tiene GBIF; faltan muchos nombres locales. Evaluadas: con una categoría de la Lista Roja de la UICN distinta de «No evaluada». Amenazadas: En peligro crítico, En peligro o Vulnerable. Las cromistas (diatomeas, algas pardas…) no tienen grupo y no aparecen.</p>
 </section>
 
 <section id="cuando">
-  <h2>Cuándo <span>se registró cada lugar por última vez</span></h2>
+  <h2>Cuándo <span>se hicieron los registros</span></h2>
   <p class="big" id="cuando-head">…</p>
-  <figure class="vmap">
-    <svg class="map" id="map-cuando" role="img" aria-label="Mapa de Puerto Rico: año del último registro de GBIF en cada celda de ≈ 2 km"></svg>
-    <figcaption class="legend" id="cuando-legend"></figcaption>
-  </figure>
-  <h3>Registros por año</h3>
-  <div class="years" id="years"></div>
+  <figure class="years" id="years"></figure>
+  <p class="legend" id="years-legend"></p>
   <p class="honest" id="years-note"></p>
 </section>
 
@@ -115,36 +112,45 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   };
 
   // ── Dónde ────────────────────────────────────────────────────────────────
+  // Land only. The sea part of the zone is a search rectangle; its empty cells sit at its edge, far
+  // offshore, and say nothing about biology. Land cells get classes by record count: darker = fewer.
+  const FEW = [{ below: 25, cls: 'c5' }, { below: 50, cls: 'c4' }, { below: 100, cls: 'c3' }];   // cells with ≥ 100 records are not drawn
   const A = BBB.drawBase($('map-donde'), JSON.parse(JSON.stringify(munisFC)), coast);
-  for (const [w, s] of V.empty) rect(A.g.grid, w, s, 'gapcell');
   // Municipios: each cell goes to the municipio holding its centre.
   const muniOf = (w, s) => { const x = w + d / 2, y = s + d / 2;
     return A.munis.find(m => x >= m.bbox.w && x <= m.bbox.e && y >= m.bbox.s && y <= m.bbox.n && BBB.inRings(x, y, m.polys.flat())); };
   // Per municipio, the record count of every cell (0 for an empty one), for the median.
   const stats = new Map(A.munis.map(m => [m.name, { counts: [], empty: 0, records: 0 }]));
-  for (const c of grid.cells) { const m = muniOf(c[0], c[1]); if (m) { const t = stats.get(m.name); t.counts.push(c[2]); t.records += c[2]; } }
-  let emptyLand = 0;
-  for (const [w, s] of V.empty) { const m = muniOf(w, s); if (m) { const t = stats.get(m.name); t.counts.push(0); t.empty++; emptyLand++; } }
+  const nFew = FEW.map(() => 0), landCounts = [];
+  const drawLand = (w, s, n, m) => {
+    landCounts.push(n);
+    const k = FEW.findIndex(f => n < f.below); if (k < 0) return;
+    nFew[k]++; rect(A.g.grid, w, s, FEW[k].cls, `${m.name}: ${fmt(n)} registros`);
+  };
+  for (const c of grid.cells) { const m = muniOf(c[0], c[1]); if (m) { const t = stats.get(m.name); t.counts.push(c[2]); t.records += c[2]; drawLand(c[0], c[1], c[2], m); } }
+  for (const [w, s] of V.empty) { const m = muniOf(w, s); if (m) { const t = stats.get(m.name); t.counts.push(0); t.empty++; drawLand(w, s, 0, m); } }
   const median = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
   const ranked = [...stats].filter(([, t]) => t.counts.length).map(([name, t]) => [name, t, median(t.counts)])
     .sort((a, b) => a[2] - b[2] || a[1].records - b[1].records).slice(0, 10);
   for (const [name, t, med] of ranked) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td></td><td class="num">${fmt(t.counts.length)}</td><td class="num">${fmt(med)}</td><td class="num">${fmt(t.records)}</td>`;
+    tr.innerHTML = `<td></td><td class="num">${fmt(med)}</td><td class="num">${fmt(t.counts.length)}</td><td class="num">${fmt(t.records)}</td>`;
     tr.firstChild.textContent = name; $('munis').tBodies[0].appendChild(tr);
   }
-  $('donde-head').innerHTML = `<b>${fmt(V.empty.length)}</b> de las ${fmt(V.zone_cells)} celdas de ≈ 2 km de Puerto Rico y sus aguas (${pct(V.empty.length, V.zone_cells)}) no tienen ni un registro con coordenadas en GBIF. `
-    + `Casi todas están en el mar: en tierra son ${fmt(emptyLand)}. En tierra el vacío no es la ausencia total, sino lugares con muy pocos registros.`;
+  const few = nFew.reduce((a, b) => a + b, 0), lastFew = FEW[FEW.length - 1].below;
+  $('donde-head').innerHTML = `<b>${fmt(few)}</b> de las ${fmt(landCounts.length)} celdas de tierra de ≈ 2 km (${pct(few, landCounts.length)}) tienen menos de ${lastFew} registros con coordenadas en GBIF. Una celda típica (la mediana) tiene ${fmt(median(landCounts))}.`;
+  $('donde-legend').innerHTML = '<b>Registros por celda</b> ' + FEW.map((f, k) => `<span class="li"><i class="cell ${f.cls}"></i>${k ? `${FEW[k - 1].below}–${f.below - 1}` : `menos de ${f.below}`} (${fmt(nFew[k])})</span>`).join(' ')
+    + ` <span class="li"><i class="cell blank"></i>${lastFew} o más</span>`;
 
   // ── Qué ──────────────────────────────────────────────────────────────────
   const G = V.groups, totR = G.reduce((a, g) => a + g.records, 0), totS = G.reduce((a, g) => a + g.species, 0);
   const maxShare = Math.max(...G.map(g => Math.max(g.records / totR, g.species / totS)));
   const bar = (share, cls, tip) => `<span class="hbar"><i class="${cls}" style="width:${(100 * share / maxShare).toFixed(1)}%" title="${tip}"></i><em>${pct(share, 1)}</em></span>`;
-  for (const g of G) {
+  for (const g of [...G].sort((a, b) => b.species - a.species)) {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${CAP(g.group)}</td>`
-      + `<td>${bar(g.records / totR, 'rec', `${CAP(g.group)}: ${fmt(g.records)} registros`)}</td>`
-      + `<td>${bar(g.species / totS, 'spp', `${CAP(g.group)}: ${fmt(g.species)} especies`)}</td>`
+      + `<td>${bar(g.records / totR, 'rec', `${CAP(g.group)}: ${fmt(g.records)} de ${fmt(totR)} registros`)}</td>`
+      + `<td>${bar(g.species / totS, 'spp', `${CAP(g.group)}: ${fmt(g.species)} de ${fmt(totS)} especies`)}</td>`
       + `<td class="num">${fmt(g.species)}</td><td class="num">${pct(g.species_es, g.species)}</td><td class="num">${pct(g.species_iucn, g.species)}</td><td class="num">${fmt(g.threatened)}</td>`;
     $('groups').tBodies[0].appendChild(tr);
   }
@@ -154,32 +160,15 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   $('es-share').textContent = pct(esAll, totS);
 
   // ── Cuándo ───────────────────────────────────────────────────────────────
-  // Classes by the year of the last dated record. Older = darker: a darker cell is a bigger gap in time.
+  // Cells whose newest dated record is older than the cutoff (vacios.json last_year, same order as grid.json).
   const R = V.recent_from_year;
-  const CLASSES = [
-    { cls: 'c1', label: `${R} o después`, test: y => y >= R },
-    { cls: 'c3', label: `2008–${R - 1}`, test: y => y >= 2008 && y < R },
-    { cls: 'c4', label: '1990–2007', test: y => y >= 1990 && y < 2008 },
-    { cls: 'c5', label: 'antes de 1990', test: y => y < 1990 },
-  ];
-  const B = BBB.drawBase($('map-cuando'), JSON.parse(JSON.stringify(munisFC)), coast);
-  const nCls = CLASSES.map(() => 0); let nNoYear = 0;
-  grid.cells.forEach((c, i) => {
-    const y = V.last_year[i];
-    if (y == null) { nNoYear++; rect(B.g.grid, c[0], c[1], 'noyear', 'Registros sin año'); return; }
-    const k = CLASSES.findIndex(t => t.test(y)); nCls[k]++;
-    rect(B.g.grid, c[0], c[1], CLASSES[k].cls, `Último registro: ${y}`);
-  });
-  const dated = nCls.reduce((a, b) => a + b, 0), old = dated - nCls[0];
-  $('cuando-head').innerHTML = `<b>${fmt(old)}</b> de las ${fmt(grid.cells.length)} celdas con registros (${pct(old, grid.cells.length)}) tienen su último registro antes de ${R}, el primer año completo después del huracán María.`;
-  $('cuando-legend').innerHTML = '<b>Último registro</b> ' + CLASSES.map((t, k) => `<span class="li"><i class="cell ${t.cls}"></i>${t.label} (${fmt(nCls[k])})</span>`).join(' ')
-    + (nNoYear ? ` <span class="li"><i class="cell noyear"></i>sin año (${fmt(nNoYear)})</span>` : '') + ' <span class="li"><i class="cell blank"></i>sin registros</span>';
+  const dated = V.last_year.filter(y => y != null), old = dated.filter(y => y < R).length;
 
   // Records per year: one column per year, linear scale, María marked. Hover shows the exact count.
   const FROM = 1950, years = Object.entries(V.by_year).map(([y, n]) => [+y, n]);
   const before = years.filter(([y]) => y < FROM).reduce((a, [, n]) => a + n, 0);
   const shown = years.filter(([y]) => y >= FROM), last = Math.max(...shown.map(([y]) => y));
-  const maxN = Math.max(...shown.map(([, n]) => n)), W = 1000, H = 220, pad = { l: 64, r: 8, t: 10, b: 26 };
+  const maxN = Math.max(...shown.map(([, n]) => n)), W = 1000, H = 340, pad = { l: 90, r: 8, t: 10, b: 26 };
   const cw = (W - pad.l - pad.r) / (last - FROM + 1);
   const yv = n => pad.t + (H - pad.t - pad.b) * (1 - n / maxN);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Registros de GBIF con coordenadas por año, ${FROM}–${last}">`;
@@ -196,8 +185,14 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   for (let y = FROM; y <= last; y += 10) svg += `<text class="ax" x="${pad.l + (y - FROM + 0.5) * cw}" y="${H - 8}" text-anchor="middle">${y}</text>`;
   $('years').innerHTML = svg + '</svg>';
   const sinceR = years.filter(([y]) => y >= R).reduce((a, [, n]) => a + n, 0), allDated = years.reduce((a, [, n]) => a + n, 0);
-  $('years-note').textContent = `Desde ${R}: ${pct(sinceR, allDated)} de los registros con año. Antes de ${FROM}: ${fmt(before)} registros. Sin año: ${fmt(V.no_year_records)}. `
-    + `Conteos de GBIF por celda (${V.years_from.replace('years_', '').replace('.json', '')}); un registro reciente puede ser de una sola especie común, así que una celda «reciente» no está necesariamente bien estudiada.`;
+  // The second sentence is only said when the data say it.
+  $('cuando-head').innerHTML = `<b>${pct(sinceR, allDated)}</b> de los registros con año son de ${R} o después, el primer año completo tras el huracán María.`
+    + (sinceR > allDated - sinceR ? ` Los ${last - R + 1} años desde entonces suman más registros que todos los anteriores juntos.` : '');
+  $('years-legend').innerHTML = `<b>Registros por año</b> <span class="li"><i class="k old"></i>hasta ${R - 1}</span> <span class="li"><i class="k new"></i>desde ${R}</span>`;
+  $('years-note').textContent = `Antes de ${FROM}: ${fmt(before)} registros (no se muestran). Sin año: ${fmt(V.no_year_records)}. `
+    + `${fmt(old)} de las ${fmt(dated.length)} celdas con registros fechados (${pct(old, dated.length)}) tienen su último registro antes de ${R}. `
+    + `${last} está incompleto: muchos registros llegan a GBIF meses o años después de hechos. `
+    + `Conteos de GBIF por celda (${V.years_from.replace('years_', '').replace('.json', '')}); un registro reciente puede ser de una sola especie común, así que «reciente» no quiere decir bien estudiado.`;
 }).catch(err => { document.querySelector('.doc').insertAdjacentHTML('afterbegin', `<p class="honest">No se pudieron cargar los datos: ${err.message}</p>`); console.error(err); });
 </script>
 </body>

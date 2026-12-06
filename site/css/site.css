@@ -249,10 +249,6 @@ footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 .doc p.big b { font-weight: 500; }
 .vmap { margin: 24px 0 0; }
 .vmap .legend { margin-top: 8px; }
-.gapcell { fill: var(--mark); fill-opacity: .8; stroke: none; }
-.legend i.gapcell { background: color-mix(in srgb, var(--mark) 80%, white); }
-.noyear { fill: #9E9E9E; stroke: none; }
-.legend i.noyear { background: #9E9E9E; }
 .legend i.blank { background: #fff; outline: 1px solid #C9C9C9; outline-offset: -1px; }
 .map rect.cell title { pointer-events: auto; }
 .vtable { margin-top: 18px; border-collapse: collapse; width: 100%; max-width: 980px; font-size: 16px; }
@@ -265,17 +261,22 @@ footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 .hbar i { display: block; height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .hbar i.rec { background: var(--ink); }
 .hbar i.spp { background: var(--mark); }
+.key { margin-top: 14px; max-width: 760px; font-size: 15px; font-weight: 300; }
+i.k { display: inline-block; width: 18px; height: 10px; border-radius: 0 3px 3px 0; margin: 0 6px 0 2px; vertical-align: 1px; }
+i.k.rec { background: var(--ink); } i.k.spp { background: var(--mark); }
+i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { background: var(--mark); }
 .hbar em { font-style: normal; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vtable.gbf td:first-child { font-weight: 500; white-space: nowrap; }
-.legend .li { white-space: nowrap; }   /* a swatch never wraps away from its label */
-.years { margin-top: 12px; max-width: 980px; }
+.legend .li { white-space: nowrap; margin-right: 10px; }   /* a swatch never wraps away from its label */
+.legend .li i.cell { margin-right: 6px; }
+.years { margin: 20px 0 0; max-width: 980px; }
 .years svg { width: 100%; height: auto; display: block; }
 .years .col { fill: color-mix(in srgb, var(--mark) 55%, white); }
 .years .col.recent { fill: var(--mark); }
 .years .ystrip { fill: transparent; }
 .years .ystrip:hover + .col, .years .col:hover { fill: var(--mark-ink); }
 .years .grid { stroke: var(--hair); stroke-width: 1; }
-.years .ax { font-size: 12px; fill: var(--soft); }
+.years .ax { font-size: 17px; fill: var(--soft); }   /* viewBox units: the chart is drawn 1000 wide and scaled down */
 .years .maria { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .road li b { font-weight: 500; }
 @media (max-width: 700px) { .vtable { font-size: 14px; } .vtable.bars th:nth-child(n+5), .vtable.bars td:nth-child(n+5) { display: none; } }
