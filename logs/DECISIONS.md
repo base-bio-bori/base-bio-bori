@@ -506,3 +506,196 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
     only its DataONE copy.
 - **Open:** tell OBIS-SEAMAP about its broken DOIs (the user's call); rerun the check from time
   to time; Wayback snapshots (protection E) are still to build.
+
+## 2026-12-05 17:51 AST — Wayback snapshots (protection E) shelved as a "nice to have"
+- **Decided by the project lead:** don't build Wayback snapshots now. Keep them for a later
+  version of the site; site functionality comes first (the map on the homepage, searching the
+  map by other attributes).
+- **Why:** saving every landing page through anonymous Save Page Now would take about 10
+  hours (about 35 s per capture, roughly half the working pages needing one).
+- **What was tried:** a lookup-then-save script, stopped after 7 entries (1 page captured, 1
+  existing snapshot found). The script is kept in `archive/2026-12-05/06_wayback_snapshots.py`
+  for when this comes back. Its design: look up first, save only pages that work today, and
+  never save dead or blocked pages.
+- **Status of the other protections:** A, B, C and D are in place; E is now deferred along
+  with F. The catalog field `wayback_url` stays, empty.
+
+## 2026-12-05 18:07 AST — The website's Explorar page: map, search, filters and download
+- **Asked by the project lead:** the map didn't load on the homepage and the map couldn't be
+  searched by other attributes. Built it as a real site in `site/` (static, no build step),
+  from the «Índice» homepage and «Carta» map mock-ups in `logs/design/`.
+- **Filters chosen by the project lead:** text search, taxon groups and data type. Themes
+  (invasive, threatened, endemic) are shown too, because the homepage already promised
+  «especies invasoras».
+- **Tags (new step 03 stage 5c):** `taxon_groups`, `data_types` and `flags` come from
+  word-start stems in the title, keywords and, for GBIF, the taxonomic coverage, plus the GBIF
+  dataset type. Keyword rules, like the screening rules: about 80% of included entries get a
+  group and a data type; 2% a theme. Untagged entries drop out when a group is chosen; the page
+  says so. Rejected for now: tagging from GBIF species lists (thousands of API calls).
+- **Place test:** catalog extents are boxes, so the test is box against box (municipio bbox,
+  drawn box) or box against circle (point and radius). A box for the whole island touches
+  every municipio, so island-wide datasets show up in each one: honest, since they cover it.
+- **Entries whose place can't be told** (no extent, wider than 60° of longitude, or crossing
+  the antimeridian: 1,333 of 1,833): decided by the project lead to hide them from the list
+  when a place is picked, but **include them in the download** when they match the other
+  filters. The page counts them under the result total. How to show them better is in
+  `logs/revisit.md`.
+- **Order:** most Puerto Rico records in GBIF first; entries not in GBIF after, by title.
+  A missing count shows as «—, no está en GBIF», never 0.
+- **Download:** a CSV made in the browser (nothing is sent anywhere): link, repository,
+  licence, link status, authors, years, record count, tags, series, why it is included (in the
+  place / place unknown) and a suggested citation, plus the catalog version to cite.
+- **Kept out for now:** a drawn area or point in the shareable address (only text and chips
+  are kept in `#…`); the other menu pages (Especies, Lugares, …) are not built.
+
+## 2026-12-05 18:33 AST — Homepage and Explorar split; the map shows a GBIF record grid; datasets grouped by coverage
+- **Asked by the project lead:** the first Explorar page put everything on the homepage. Keep the
+  homepage for impact (a map preview that opens a separate Explorar page); make the list exportable
+  as CSV; think about how remote sensing and island-wide data fit, since they have no single point.
+- **Pitch agreed:** not a GBIF viewer. The map does two jobs: where the records are (GBIF only,
+  said on the map) and what data exist for a place (every source in the catalog).
+- **Record grid (new step 06):** counts of GBIF records with coordinates per 0.02° cell (≈ 2 km),
+  by taxon group and by dataset, from GBIF's occurrence search facets, one request per cell
+  (4,965 cells touching the Puerto Rico zone).
+  - **Changed from what was proposed:** a GBIF download with the project lead's account was
+    proposed for this. The facet counts give the same counts per cell without an account, without
+    downloading any record, and with nothing to host but counts; so the download is not needed.
+  - **Cell size ≈ 2 km:** finer than 5 km (too coarse for an island 35 km across), 4× fewer requests
+    than 1 km, and only broad groups are counted, so no species location is shown. Revisit when the
+    sensitive-species list exists.
+  - **Degrees, not a projected grid:** GBIF asks for latitude/longitude ranges; at 18° N the cell
+    area varies by < 0.5% across the archipelago, so cells stay comparable. Nothing is measured on them.
+  - **Peces** is approximated as Chordata minus its non-fish classes (bony fish have no class in the
+    GBIF backbone). **Corales** = Anthozoa (includes sea anemones).
+  - Rejected: plotting every record (about 4 million points: too heavy for a browser, false
+    precision since most records state no coordinate uncertainty, and a risk for sensitive species);
+    GBIF's live map tiles (cannot use our groups or link cells to catalog entries).
+- **Four groups instead of hiding entries:** once a place is picked, each dataset goes to
+  - «Registros en este lugar»: in GBIF with records in the selected cells (with that count);
+  - «Estudios en este lugar»: not in GBIF, extent < 1° wide touching the place;
+  - «Cubren toda la isla»: not in GBIF, extent 1–5° wide touching the place (island-wide surveys now,
+    environmental layers in Phase 4);
+  - «Sin ubicación precisa»: not in GBIF with a wider or unknown extent, or in GBIF with no records
+    with coordinates. Collapsed, but in the CSV.
+  A GBIF dataset whose grid records are all elsewhere is left out: we know it has none there.
+  This replaces `place_ok` (decision 18:07) and shrinks the «unknown place» set, since most of the
+  818 entries with no extent are GBIF datasets that the grid now places.
+- **Remote sensing:** almost none is in the catalog yet. About 198 of the 3,553 datasets in the
+  Phase 4 queue have remote-sensing words in their titles (land cover, Landsat, lidar). They belong
+  with the island-wide layers, not on the record grid; the homepage says «Próximamente».
+- **CSV:** the existing download was renamed «Descargar lista (CSV)», moved next to the result count,
+  and now has the group and the records in the place.
+
+## 2026-12-05 19:07 AST — Explorar map shows what was searched for, not record counts
+- **Asked by the project lead:** no orange counts on Explorar; show the municipios as in the
+  original map, and the searched-for data. The count grid stays on the homepage only.
+- **Now:** with no filter, the plain municipio map. With a text or chip filter, the map marks
+  the ≈ 2 km cells where the matching GBIF datasets have records (presence, one colour) and a
+  dot for each matching site study. A hint under the map says how to pick several municipios
+  (hold Mayús / Shift).
+- **Known limit:** a dataset's cells show all its records, not only the group searched for (a
+  museum collection tagged «anfibios» also marks where its birds were collected). Searching by
+  species fixes this; see the proposal that follows this entry.
+
+## 2026-12-05 19:20 AST — Search: bilingual words, place names, and species through GBIF (short term)
+- **Asked by the project lead:** «pájaro» found nothing while «bird» did; «coquí» found 2 datasets
+  though GBIF holds 4,823 *Eleutherodactylus coqui* records in Puerto Rico in 32 datasets; «isabela»
+  found nothing. Spanish matters; common names must link to scientific names, in Spanish and English.
+- **Bilingual words:** new hand-written `site/data/sinonimos.json`, 63 term groups (Spanish, English,
+  scientific). Each word typed is expanded through its group and matched at the start of a word (so
+  «ave» no longer hits «wave»). Filler words are ignored. Tested: pájaro / bird 100, rana / frog 133,
+  hongos / fungi 158, arrecife / reef 112, manglar / mangrove 4, tortuga / turtle 12.
+- **Place names:** a municipio name in the box selects it on the map (Mona, Desecheo and Caja de
+  Muertos select a box around the island). A name that is also a species is offered as both
+  («manatí»: the municipio is selected and the manatee is suggested).
+- **Species, live from GBIF:** the words typed are matched against GBIF's backbone, by scientific
+  name and by common name; only taxa with GBIF records in Puerto Rico are offered, with Spanish and
+  English common names. Choosing one filters the list to the catalog entries GBIF says hold it in
+  Puerto Rico (plus entries whose own text names it), with its record count per dataset.
+  - **Why live:** nothing to build or host; one to a dozen small requests, about a second.
+  - **Costs:** depends on GBIF being up (the page says so when it isn't, and the text search keeps
+    working); the words typed go to `api.gbif.org` (stated in the README; the Privacidad page must say
+    it too). Common-name coverage is GBIF's: «pájaro carpintero» returns nothing, and Puerto Rican
+    names can be missing or attached to other taxa. The species index (long term) fixes both.
+  - **Known limits:** with a place picked, the species count is still for all of Puerto Rico (the grid
+    is per dataset, not per species); the map marks the matching datasets' cells, not the species'.
+- **Rejected for now:** a hand-made list of Puerto Rican common names. It must come from a real
+  source (DRNA lists, field guides) and belongs in the species index.
+
+## 2026-12-05 19:21 AST — Correction to 19:20
+- `sinonimos.json` has 59 term groups, not 63.
+
+## 2026-12-06 09:57 AST — Our own species index; dataset groups from records; threatened species as 0.1° blocks
+- **Asked by the project lead:** build the species index (long-term task 1), and find why «corales» listed
+  plant herbaria (UNAM and others).
+- **Cause of the corales error:** step 03 tags groups from keywords and GBIF taxonomic coverage. The stem
+  «coral» matched plant names such as the orchid *Corallorhiza*, so herbaria became «corales».
+  **Fix:** GBIF entries now take their groups from their own Puerto Rico records (new step 07). A group
+  counts when it has at least 10 of the dataset's species-level records, or at least 1% of them. Non-GBIF
+  entries keep keyword groups. `catalog.json` gains `taxa_from` (`registros` / `palabras`).
+  - **Rejected:** also patching the step-03 keyword rule. It would be a second, competing way of tagging
+    the same GBIF datasets. Keyword tags still apply to the 533 non-GBIF entries (67 of them «corales»).
+  - **Checked:** no herbarium is left in «corales» (98 entries: 31 from records, 67 from keywords). The
+    UNAM collections are now «invertebrados», the herbaria «plantas».
+- **Species index (step 07):** GBIF facets and names for every species with records in Puerto Rico in a
+  catalog GBIF dataset, or with coordinates in a grid cell. 23,239 species. 5,000 have a Spanish GBIF
+  name and 9,618 an English one. 17,570 have cells. No facet list was truncated.
+- **Threatened species:** IUCN CR, EN and VU (392 species) appear on the site as 0.1° blocks (≈ 10 km)
+  only, never as ≈ 2 km cells (AGENTS.md rule 3). With a place picked, the page doesn't say whether a
+  threatened species is in it. ESA and DRNA Regulation 6766 lists are still to add (revisit).
+- **Site files (step 08):** name slices keyed by the first **3** letters of each name word, with filler
+  words skipped.
+  - **Rejected:** 2 letters gave slices up to 410 KB («de», «co»). With 3 letters the median slice is 1 KB
+    («coquí» loads 6 KB) and the largest is 113 KB («black», «gray»), before compression.
+  - Total 15.4 MB in 3,012 files, committed with the site like `catalog.json`. **Cost:** every rebuild adds
+    up to that much to the git history. If that grows, move `site/data/species/` out of git and publish it
+    with the deploy (revisit).
+- **Search order on Explorar:** the index first (nothing leaves the browser), then live GBIF only when the
+  index has no match (genera, families, names it lacks). Shared links carry the GBIF key and the name.
+- **Run notes:**
+  - GBIF answered HTTP 429 late in stage B at about 12 requests a second, so the pace was eased to about
+    10 a second, with 5 retries.
+  - `iucnRedListCategory` answers HTTP 204 (empty) when it has no category. That is now read as `null` (not
+    assessed or unknown, never "least concern").
+  - The run crossed midnight, so the run label can now be given on the command line to resume.
+  - A restart without it began a partial `D:\basebiobori_data\raw\gbif_species\2026-12-06\` (833 datasets),
+    which is unused. Left in place.
+
+## 2026-12-06 10:11 AST — Homepage heat map; Explorar filters decluttered
+- **Asked by the project lead:** a smoothed heat map on the homepage instead of the pixelated grid (same
+  colours, a little see-through, so the outline shows). Explorar felt cluttered.
+- **Heat map** (`site/js/map.js` drawHeat, homepage only):
+  - log10 of records per ≈ 2 km cell, smoothed with a Gaussian (σ 0.7 cells) as a normalized convolution.
+  - A cell with records keeps 60% of its own value. Pure averaging (σ 0.9) erased the hot spots: no pixel
+    was darker than the middle orange, though 540 cells hold more than 1,000 records.
+  - Opacity fades only at the edges and peaks at 0.85. Continuous legend.
+  - **Cost, stated on the page:** colour spreads about one cell past where records are. Explorar keeps the
+    exact cells.
+- **Explorar filters:** chosen by the project lead from three options. Organism groups stay visible as soft
+  pills (no outlines, pale fill, black when chosen); theme and data type go under «Más filtros», which
+  shows how many of its filters are on and opens itself when one is. Counts are smaller and lighter.
+  - **Rejected:** three dropdowns (cleanest, but hides every option until clicked); keeping all three rows
+    with lighter pills (smallest change, but still three rows of options).
+
+## 2026-12-06 10:12 AST — Explorar filters all visible again, in three columns; sharper heat map
+- **Reverses part of the previous entry.** The project lead wants theme and data type visible, not under
+  «Más filtros», with the pills better organized.
+- **Layout:** three labelled columns separated by thin rules: «Grupo de organismos», «Especies»
+  (Invasoras / Amenazadas / Endémicas, shortened because the heading says «Especies») and «Tipo de
+  datos». They stack under 900 px. «Más filtros» is removed.
+- **Heat map:** the project lead found it too fuzzy. Smoothing σ 0.7 → 0.45 cells, upscale 8× → 16×,
+  final blur 0.35 → 0.15 cell.
+
+## 2026-12-06 10:17 AST — Homepage heat map rebuilt for sharpness and contrast
+- **Asked by the project lead:** sharper still; the homepage map is the first impression.
+- **Cause of the fuzz:** stretching a small image with bilinear smoothing, then blurring it. More pixels
+  alone would not have helped.
+- **Now:**
+  - Opacity and value (premultiplied) are interpolated between cell centres with Catmull-Rom, then each
+    pixel is coloured from the ramp. No blur.
+  - Drawn at the screen's own resolution (image width on screen × pixel density, 8–32 px per cell).
+  - Smoothing σ 0.55 cells; a cell keeps 55% of its own value. At σ 0.4 and 70% it looked speckled.
+- **Contrast:** opacity also follows the count. 1–10 records get 30% of the maximum and 10,000+ get the
+  full 0.85, so sparse areas show the map and municipio lines and hot spots stand out. A flat opacity laid
+  a peach haze over the whole island. The legend bar fades the same way.
+- **Checked:** at about 4.5× size (no pixels, no blur) and at a normal laptop width.

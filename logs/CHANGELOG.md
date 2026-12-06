@@ -156,3 +156,41 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/03_screen_datasets.py`: reads the newest link check; `link_status`, `last_checked`
   and the new `link_detail` come from it. Reran.
 - READMEs updated: project (step 5, data locations), `catalog/`, `D:\basebiobori_data\`.
+
+## 2026-12-05 17:51 AST — Wayback step archived before it was merged
+- `scripts/06_wayback_snapshots.py` → `archive/2026-12-05/06_wayback_snapshots.py` (never on main).
+  Its edits to step 03 and the READMEs were undone.
+- `D:\basebiobori_data\wayback\wayback_2026-12-05.csv` (7 rows) kept, not used.
+  `D:\basebiobori_data\README.md` says so.
+
+## 2026-12-05 18:07 AST — New step 06_build_site_data.py; the site's first page
+- New `scripts/06_build_site_data.py`, writing `site/data/catalog.json`.
+- New `site/index.html` and `site/app.js` (Explorar page).
+- `scripts/03_screen_datasets.py`: new stage 5c (tags `taxon_groups`, `data_types`, `flags`);
+  GBIF rows carry their taxonomic coverage. Reran; `catalog/datasets.jsonl` has the new fields.
+- New `logs/revisit.md`: items set aside until the site works.
+- READMEs updated: project (step 6, the website), `catalog/`, `site/data/`.
+
+## 2026-12-05 18:33 AST — Step 06 inserted (record grid); site split into homepage and Explorar
+- Renumbered: `scripts/06_build_site_data.py` → `scripts/07_build_site_data.py`.
+  New `scripts/06_build_record_grid.py`.
+  References updated: `README.md`, `site/data/README.md`, the scripts' headers. (The 18:07 entries
+  above keep the old name, as written then.)
+- New data folders: `D:\basebiobori_data\raw\gbif_grid\<date>\` and `D:\basebiobori_data\derived\gbif_grid\`
+  (READMEs updated). New site file `site/data/grid.json`.
+- Site: `site/app.js` → `site/js/explorar.js` (rewritten); new `site/explorar/index.html`, `site/js/map.js`
+  (shared map code), `site/css/site.css` (shared styles); `site/index.html` is now the homepage only.
+- `site/data/catalog.json`: `place_ok` replaced by `coverage` and `gbif`.
+
+## 2026-12-05 19:20 AST — Search files
+- New `site/data/sinonimos.json` (search term groups). `site/data/catalog.json` gains `gbif_keys`
+  (`scripts/07_build_site_data.py`). READMEs updated: project, `site/data/`.
+
+## 2026-12-06 09:57 AST — Species index step; site-data step renumbered 07 → 08
+- Renamed (git mv) `scripts/07_build_site_data.py` → `scripts/08_build_site_data.py`, to make room for the new
+  `scripts/07_build_species_index.py`. References updated: `README.md`, `site/data/README.md`,
+  `site/index.html`, `site/js/explorar.js`, `D:\basebiobori_data\derived\README.md`.
+  Older log entries keep the old name.
+- New: `site/data/species/` (meta.json, names/, sp/), `D:\basebiobori_data\raw\gbif_species\2026-12-05\`,
+  `D:\basebiobori_data\derived\gbif_species\species_2026-12-05.json`. `catalog.json` gains `taxa_from`.
+- READMEs updated: project, `site/data/`, `D:\basebiobori_data\`, `D:\basebiobori_data\derived\`.

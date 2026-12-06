@@ -1,6 +1,6 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-05 17:39:41 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-4`).
+Generated 2026-12-05 18:01:20 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result

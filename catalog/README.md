@@ -30,6 +30,9 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `series_id` | text | `ser-` + 10 hex characters. Entries that are pieces of one work share it: a paper's supplementary files, tables and appendices, or an EcoTrends per-species series. Each piece stays its own entry with its own DOI or package | `null` = not part of a series |
 | `series_title` | text | The work the pieces belong to: the paper's citation or title, or the EcoTrends site, study and units | `null` = not part of a series |
 | `series_size` | integer | Number of catalog entries in the series | `null` = not part of a series |
+| `taxon_groups` | list | Broad groups for the site's filters: `aves`, `plantas`, `corales`, `peces`, `anfibios y reptiles`, `mamíferos`, `invertebrados`, `hongos`, `microorganismos`. From words in the title, keywords and (GBIF) taxonomic coverage (`TAXON_RULES` in step 03). An entry can have several | `[]` = no group word found; **not** "no organisms" |
+| `data_types` | list | `registros`, `listas de especies`, `muestreos y monitoreo`, `rasgos`, `genética`, `movimiento`. From words, plus the GBIF dataset type (occurrence, checklist, sampling event) | `[]` = not found |
+| `flags` | list | Themes: `invasoras`, `amenazadas`, `endémicas`, when the title or keywords say so | `[]` = not stated (not "no such species") |
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
 | `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found, **not** "free to use" | never missing |
@@ -82,4 +85,6 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
   - Disclaimers, citations and "accessLevel: Public" are not read as licences.
   - 35 entries state none (27 NCEI ISO records with disclaimers only, 2 FGDC «None», 3 EML
     with no rights field, 3 OBIS).
-- **Keyword rules make mistakes.** The audit sample measures how often.
+- **Keyword rules make mistakes.** The audit sample measures how often for inclusion. The
+  tags are keyword rules too: about 80% of entries get a taxon group and a data type; the
+  rest have none, and a filter by group leaves them out.

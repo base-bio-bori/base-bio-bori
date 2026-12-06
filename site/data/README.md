@@ -1,11 +1,16 @@
-# site/data — map layers served by the site
+# site/data — files served by the site
 
-Small, derived, display-only layers. Rebuild them with `uv run scripts/01_prepare_boundaries.py`.
+Small, derived, display-only files. Rebuild the map layers with `uv run scripts/01_prepare_boundaries.py`
+and the catalog and grid files with `uv run scripts/08_build_site_data.py` (after steps 03, 06 and 07).
 
 | File | Contents | Features | CRS |
 |---|---|---|---|
 | `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (91 polygon parts) | EPSG:4326 (WGS84) |
 | `pr_costa.geojson` | Dissolved outline of the whole archipelago | 1 | EPSG:4326 |
+| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 1,833 entries (2026-12-05) | boxes in EPSG:4326 |
+| `sinonimos.json` | Search term groups, Spanish ↔ English ↔ scientific (see below). Hand-written | 59 groups | — |
+| `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
+| `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,883 name files (median 1 KB, largest 113 KB), 128 detail files (≈ 26 KB); 15.4 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
 | Field | Type | Meaning | Nodata |
@@ -32,3 +37,85 @@ Small, derived, display-only layers. Rebuild them with `uv run scripts/01_prepar
 6. Coordinates rounded to 5 decimals (≈1 m).
 
 **For display only.** These are not legal boundaries.
+
+## `catalog.json`
+A derived copy of the catalog, for display. The source of truth is `catalog/datasets.jsonl`
+(data dictionary in `catalog/README.md`). Written by `scripts/08_build_site_data.py`.
+
+Layout: `{"built": "<YYYY-MM-DD HH:MM:SS AST>", "rules_version": "…", "fields": [...], "entries": [[...], ...]}`.
+Each entry is an array in the order of `fields` (about half the size of objects).
+
+| Field | Type | Meaning | Missing value |
+|---|---|---|---|
+| `id` | text | `entry_id` of the catalog | never missing |
+| `title`, `url` | text | Title; DOI link or landing page | never missing |
+| `repo` | text | `home_repository` | never missing |
+| `scope` | text | `puerto_rico`, `regional`, `global`, `unknown` | never missing |
+| `box` | array | Extent `[w, s, e, n]`, decimal degrees WGS84, 3 decimals | `null` = extent unknown |
+| `coverage` | text | From the box width: `sitio` (< 1°: a site or a stretch of coast), `isla` (1–5°: the island or archipelago), `amplio` (wider, crossing the antimeridian, or no box: the extent doesn't say where in Puerto Rico the data are) | never missing |
+| `gbif` | boolean | The dataset is (also) in GBIF, so the record grid can place its records | never missing |
+| `gbif_keys` | list | GBIF dataset keys of the entry (usually one); the species search matches GBIF's answers to entries with them | `[]` = not in GBIF |
+| `taxa` | list | Taxon groups. GBIF entries: from their own Puerto Rico records (species index, step 07): a group counts when it has at least 10 of the dataset's records with a species, or at least 1% of them. Other entries: `taxon_groups` of the catalog (from keywords) | `[]` = no group found (not "none of these") |
+| `taxa_from` | text | `registros` (from records, step 07) or `palabras` (from keywords, step 03) | never missing |
+| `types`, `flags` | list | `data_types`, `flags` of the catalog | `[]` = no tag found (not "none of these") |
+| `years` | array | `[first, last]` year of the temporal coverage; else the publication year twice | `[null, null]` = no year given |
+| `published` | integer | Publication year, for the suggested citation | `null` = not given (the citation says «s. f.») |
+| `pr_records` | integer | The larger of `pr_records_in_gbif` and `pr_georeferenced_records_in_gbif` | `null` = not in GBIF (never 0) |
+| `menor` | boolean | «Menor» tier | `null` = count unknown |
+| `licence` | text | Short licence label or verbatim text; `varias` for several | `no indicada` = none stated (not "free to use") |
+| `authors`, `keywords` | text | Trimmed to 160 and 200 characters | `""` = not given |
+| `series` | text | `series_title` | `null` = not part of a series |
+| `link` | text | `link_status` | never missing |
+
+## `grid.json`
+The GBIF record grid (step 06) with each cell's GBIF datasets pointed at rows of `catalog.json`.
+Written by `scripts/08_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
+(see the README there for the method and caveats).
+
+Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups", "fields", "cells": [[...], ...]}`.
+
+| Field (per cell) | Type | Meaning |
+|---|---|---|
+| `w`, `s` | number | South-west corner, degrees WGS84; the cell is `grid_deg` (0.02°) square |
+| `total` | integer | GBIF records with coordinates in the cell |
+| `groups` | list | Counts by taxon group, in the order of `groups`. «Peces» is approximate (bony fish have no class in GBIF) |
+| `entries` | list | `[row in catalog.json, records]` for each catalog entry with records in the cell |
+| `other` | integer | Records from GBIF datasets not in the catalog (edge cells reach a little past the zone) |
+
+Cells with no records are left out; every cell touching the zone was asked, so a missing cell means 0
+records with coordinates. **GBIF only:** records in other repositories are not in the grid.
+
+## `sinonimos.json`
+Hand-written by the project (not derived from any dataset). Catalog metadata is mostly in English, so the
+Explorar search expands each word typed through these groups: «pájaro» also finds `bird*`, `ave`, `avian`…,
+and «bird» also finds `pájaro*`.
+- `groups`: lists of terms, lowercase, without accents. A trailing `*` means "starts with"
+  (`bird*` = bird, birds, birding); no `*` means the whole word. Terms with a space are phrases.
+- `stop`: filler words the search ignores (`de`, `la`, `especies`, `data`…), so «especies invasoras»
+  searches «invasoras».
+- Place names are left out on purpose: municipio names are recognised separately (they select the place
+  on the map), and «culebra» is a municipio before it is a snake.
+- Add terms freely; keep each group to one meaning, or a search will bring in unrelated datasets.
+
+## `species/`
+Written by `scripts/08_build_site_data.py` from `D:\basebiobori_data\derived\gbif_species\species_<date>.json`
+(step 07). Rebuilt whole and swapped in at once. Counts only; no record or coordinate is copied.
+- `meta.json`: build time, source file, number of species, `name_prefix_len` (3), `skip_words`, `buckets` (128),
+  `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
+- `names/n_<xxx>.json`: every species with a word starting with `xxx` in its scientific, Spanish or English
+  name (lowercase, no accents). Rows `[id, scientific name, [Spanish names], [English names], pr_records,
+  group, rank, iucn]`, most records first. A species is in several files (one per first-three-letters of each
+  name word). Filler words (`skip_words`: de, del, la, of, the…) get no file; the site never looks one up. The `n_` prefix is there because `aux`, `con`, `nul` and `prn` are reserved file names on Windows. `id` is the species' place in this build (most records first); it changes between builds,
+  so links use the GBIF key and the name.
+  - `pr_records`: GBIF records with country = PR, summed over the catalog's GBIF datasets.
+  - `group`: site taxon group, as in `grid.json`; `null` = Chromista or not placed (never guessed).
+  - `iucn`: IUCN Red List code as GBIF gives it (`LC`, `NT`, `VU`, `EN`, `CR`, `DD`…); `null` = not assessed
+    or not known to GBIF (not "least concern").
+  - Spanish and English names: GBIF vernacular names, up to 6 per language; `[]` = none in GBIF.
+- `sp/<n>.json`: details by `id % 128`: `{"<id>": {"k": GBIF taxon key, "d": [[catalog row, records], …],
+  "c": [grid cell index, …]}}`. Catalog rows are positions in `catalog.json` `entries`; cell indexes are
+  positions in `grid.json` `cells`.
+  - **Threatened species (IUCN CR, EN, VU):** no `c`; instead `"b": [[w, s], …]`, the south-west corners of
+    the 0.1° blocks (≈ 10 km) holding their cells (AGENTS.md rule 3). ESA and DRNA Regulation 6766 lists are
+    not applied yet.
+  - A species with records in Puerto Rico but none with coordinates in the grid has `"c": []`.

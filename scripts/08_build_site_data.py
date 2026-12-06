@@ -1,0 +1,244 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#   "tzdata==2026.6",   # Windows has no system time-zone database; needed for America/Puerto_Rico timestamps
+# ]
+# ///
+# =============================================================================
+# 08_build_site_data.py
+# Purpose : Write the small files the website loads in the browser:
+#           1. catalog.json: one compact record per catalog entry, with only what the pages need
+#              to list, filter (text, taxon group, data type, place) and cite. The full catalog
+#              stays in catalog/datasets.jsonl; this is a derived copy for display.
+#           2. grid.json: the GBIF record grid (step 06) with each cell's datasets pointed at
+#              catalog entries, so picking a place on the map lists the datasets with records there.
+#           3. species/: the species index (step 07) cut into small files, so a search loads only
+#              the slice it needs (see section 4).
+#           GBIF entries get their taxon groups from their own records (step 07) instead of keywords.
+# Inputs  : catalog/datasets.jsonl (step 03)
+#           D:\basebiobori_data\derived\gbif_grid\grid_<date>.json (step 06; the newest is used)
+#           D:\basebiobori_data\derived\gbif_species\species_<date>.json (step 07; the newest is used)
+# Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
+#           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
+#           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json   (section 4)
+#           Rows are arrays in the order of "fields" (about half the size of objects).
+# Run     : uv run scripts/08_build_site_data.py    (after steps 03, 06 and 07)
+# =============================================================================
+
+# %% ⚙️ Settings
+# =============================================================================
+MAX_KEYWORDS = 200             # characters of keywords kept for text search
+MAX_AUTHORS = 160              # characters of authors kept for the suggested citation
+# Coverage class, from the width of the entry's extent (degrees of longitude). Puerto Rico's main
+# island is about 1.7° wide and the archipelago about 2.7°, so:
+SITE_MAX_WIDTH_DEG = 1.0       # narrower than this: a site or a stretch of coast  → «sitio» (drawn on the map)
+ISLAND_MAX_WIDTH_DEG = 5.0     # up to this: the island or archipelago as a whole → «isla»
+# Wider (regional, ocean basins, world collections), crossing the antimeridian, or no extent → «amplio»:
+# the extent says nothing about where in Puerto Rico the data are. Such entries are still in the
+# download when they match the other filters (decision 2026-12-05).
+# Species index files (section 4):
+NAME_PREFIX_LEN = 3            # name slices are keyed by the first 3 letters of each word of each name («coq» → coquí, common coqui…);
+                               # 2 letters made slices of up to 410 KB («de», «co»), 3 keeps them small
+NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "or"]   # filler words: no slice of their own (they would hold
+                               # most names); the site reads this list from meta.json and never picks a slice by them
+SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
+SENSITIVE_BLOCK_DEG = 0.1      # IUCN CR/EN/VU species: cells shown as 0.1° blocks (≈ 10 km), never ≈ 2 km (AGENTS.md rule 3)
+
+# %% 📁 Paths (anchored to the project root, not the working directory)
+# =============================================================================
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CATALOG = PROJECT_ROOT / "catalog" / "datasets.jsonl"
+GRID_DIR = Path(r"D:\basebiobori_data\derived\gbif_grid")
+OUT = PROJECT_ROOT / "site" / "data" / "catalog.json"
+OUT_GRID = PROJECT_ROOT / "site" / "data" / "grid.json"
+SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
+OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
+
+# %% 1. Build compact rows
+# =============================================================================
+import json
+import os
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+
+def now() -> str:
+    return datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d %H:%M:%S %Z")
+
+
+def text(v) -> str:
+    return "; ".join(map(str, v)) if isinstance(v, list) else (v or "")
+
+
+def years(e: dict) -> list:
+    """[first, last] year covered, from the temporal coverage; else the publication year twice; else nulls."""
+    t = e.get("temporal") or {}
+    ys = [int(m.group(0)) for v in (t.get("begin"), t.get("end")) if v for m in [re.match(r"\d{4}", str(v))] if m]
+    if ys:
+        return [min(ys), max(ys)]
+    p = re.match(r"\d{4}", str(e.get("published") or ""))
+    return [int(p.group(0))] * 2 if p else [None, None]
+
+
+def licence(e: dict) -> str:
+    v = e.get("licence")
+    v = v[0] if isinstance(v, list) and len(v) == 1 else v
+    if isinstance(v, list):
+        return "varias"
+    return v if v else "no indicada"
+
+
+def coverage(box) -> str:
+    if not box or box[0] > box[2]:          # unknown, or crossing the antimeridian (wide by definition, see step 03 box_of)
+        return "amplio"
+    width = box[2] - box[0]
+    return "sitio" if width < SITE_MAX_WIDTH_DEG else "isla" if width <= ISLAND_MAX_WIDTH_DEG else "amplio"
+
+
+# Taxon groups of GBIF datasets come from their own records when the species index exists: a herbarium is
+# «plantas» because of its plants, not «corales» because its coverage lists the orchid Corallorhiza.
+spx_files = sorted(SPECIES_DIR.glob("species_*.json"))
+SPX = json.loads(spx_files[-1].read_text(encoding="utf-8")) if spx_files else None
+ds_groups = SPX["dataset_groups"] if SPX else {}
+print(f"{now()} 🧬 species index: {spx_files[-1].name if spx_files else 'none yet (run step 07); GBIF entries keep keyword groups'}")
+
+FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "gbif_keys", "taxa", "taxa_from", "types", "flags",
+          "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link"]
+entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
+rows, gbif_to_row = [], {}
+for e in entries:
+    x = e.get("extent")
+    box = [round(x["w"], 3), round(x["s"], 3), round(x["e"], 3), round(x["n"], 3)] if x else None
+    counts = [c for c in (e.get("pr_records_in_gbif"), e.get("pr_georeferenced_records_in_gbif")) if c is not None]
+    # gbif: true when the dataset is (also) in GBIF, so its records can be placed with the record grid
+    keys = sorted({r["id"] for r in e["access_routes"] if r["repository"] == "gbif"})
+    for k in keys:
+        gbif_to_row.setdefault(k, len(rows))
+    rec_groups = sorted({g for k in keys if k in ds_groups for g in ds_groups[k]})
+    from_records = any(k in ds_groups for k in keys)
+    rows.append([
+        e["entry_id"], e["title"], e["url"], e["home_repository"], e["scope"], box, coverage(box), bool(keys),
+        keys,   # GBIF dataset keys: the species search (GBIF API) answers with these
+        rec_groups if from_records else (e.get("taxon_groups") or []), "registros" if from_records else "palabras",
+        e.get("data_types") or [], e.get("flags") or [],
+        # published: the year for the suggested citation (not the coverage years, which say when the data were collected)
+        years(e), (int(m.group(0)) if (m := re.match(r"\d{4}", str(e.get("published") or ""))) else None),
+        max(counts) if counts else None, e.get("menor"), licence(e),
+        text(e.get("authors"))[:MAX_AUTHORS], text(e.get("keywords"))[:MAX_KEYWORDS],
+        e.get("series_title"), e.get("link_status"),
+    ])
+
+# %% 2. Write the catalog file atomically and report
+# =============================================================================
+rules = sorted({e.get("rules_version") for e in entries})
+payload = {"built": now(), "rules_version": rules[0] if len(rules) == 1 else rules, "fields": FIELDS, "entries": rows}
+OUT.parent.mkdir(parents=True, exist_ok=True)
+tmp = OUT.with_suffix(".tmp")
+tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+os.replace(tmp, OUT)
+ci = FIELDS.index("coverage")
+cov = {c: sum(r[ci] == c for r in rows) for c in ("sitio", "isla", "amplio")}
+print(f"{now()} 🌐 {len(rows):,} entries → {OUT} ({OUT.stat().st_size / 1024:,.0f} KB); coverage {cov}; "
+      f"in GBIF {sum(r[FIELDS.index('gbif')] for r in rows):,}")
+
+# %% 3. Record grid: point each cell's GBIF datasets at catalog rows
+# =============================================================================
+grids = sorted(GRID_DIR.glob("grid_*.json"))
+grid_cells_ws = []   # (w, s) of each grid cell, in grid order; section 4 uses it
+if not grids:
+    print(f"{now()} ⚠️ no record grid in {GRID_DIR}: run step 06 first. grid.json not written")
+else:
+    g = json.loads(grids[-1].read_text(encoding="utf-8"))
+    ds = g["datasets"]
+    unmatched = {}
+    cells = []
+    for c in g["cells"]:
+        pairs, other = [], 0
+        for di, n in c["datasets"]:
+            row = gbif_to_row.get(ds[di])
+            if row is None:   # a GBIF dataset not in the catalog (edge cells reach a little past the zone): kept in «other»
+                other += n; unmatched[ds[di]] = unmatched.get(ds[di], 0) + n
+            else:
+                pairs.append([row, n])
+        w, s = c["bounds"][0], c["bounds"][1]
+        cells.append([w, s, c["total"], c["groups"], pairs, other])
+        grid_cells_ws.append((w, s))
+    out = {"built": now(), "grid_from": grids[-1].name, "gbif_asked_between": g["asked_between"],
+           "grid_deg": g["grid_deg"], "crs": g["crs"], "groups": g["groups"],
+           "fields": ["w", "s", "total", "groups", "entries", "other"], "cells": cells}
+    tmp = OUT_GRID.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, OUT_GRID)
+    print(f"{now()} 🟧 {len(cells):,} cells → {OUT_GRID} ({OUT_GRID.stat().st_size / 1024:,.0f} KB); "
+          f"{len(unmatched)} GBIF datasets not in the catalog ({sum(unmatched.values()):,} records, kept as «other»)")
+
+# %% 4. Species index → small files for the site
+# =============================================================================
+# The browser never loads the whole index. Layout:
+#   species/meta.json         sizes and dates
+#   species/names/n_<xxx>.json  every species with a name word starting with «xxx» (scientific, Spanish or English;
+#                             the n_ prefix because «aux», «con», «nul», «prn» are reserved file names on Windows):
+#                             [id, scientific name, [Spanish names], [English names], PR records, group, rank, IUCN]
+#                             A search for «coquí» loads names/n_coq.json only.
+#   species/sp/<n>.json       per species (id % SP_BUCKETS = n): {"k": GBIF key, "d": [[catalog row, records], …],
+#                             "c": [grid cell index, …]} or, for sensitive species, "b": [[w, s], …] 0.1° blocks instead of "c"
+import shutil
+import unicodedata
+
+
+def norm(t: str) -> str:   # the same normalisation as the site's search: no accents, lowercase, words only
+    t = unicodedata.normalize("NFD", t or "")
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn").lower()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in t).split())
+
+
+if not SPX:
+    print(f"{now()} ⚠️ no species index: site/data/species not written")
+else:
+    sp_items = sorted(SPX["species"].items(), key=lambda kv: (-kv[1]["pr_records"], kv[1]["name"] or ""))
+    tmpdir = OUT_SPECIES.with_name("species.tmp")
+    if tmpdir.exists():
+        shutil.rmtree(tmpdir)
+    (tmpdir / "names").mkdir(parents=True); (tmpdir / "sp").mkdir()
+    names, buckets, n_blocks = {}, {}, 0
+    for i, (key, sp) in enumerate(sp_items):
+        row = [i, sp["name"], sp["es"], sp["en"], sp["pr_records"], sp["group"], sp["rank"], sp["iucn"]]
+        prefixes = {w[:NAME_PREFIX_LEN] for nm in [sp["name"], *sp["es"], *sp["en"]] for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
+        for pre in prefixes:
+            names.setdefault(pre, []).append(row)
+        d = sorted(([gbif_to_row[k], n] for k, n in sp["datasets"].items() if k in gbif_to_row), key=lambda x: -x[1])
+        det = {"k": int(key), "d": d}
+        if sp["sensitive"]:   # generalise: which 0.1° blocks, never which ≈ 2 km cells
+            blocks = set()
+            for ci in sp["cells"]:
+                w, s_ = grid_cells_ws[int(ci)]
+                blocks.add((round(SENSITIVE_BLOCK_DEG * (w // SENSITIVE_BLOCK_DEG), 1), round(SENSITIVE_BLOCK_DEG * (s_ // SENSITIVE_BLOCK_DEG), 1)))
+            det["b"] = sorted(blocks); n_blocks += 1
+        else:
+            det["c"] = sorted(int(c) for c in sp["cells"])
+        buckets.setdefault(i % SP_BUCKETS, {})[i] = det
+    for pre, rows_ in names.items():
+        (tmpdir / "names" / f"n_{pre}.json").write_text(json.dumps(rows_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for b, obj in buckets.items():
+        (tmpdir / "sp" / f"{b}.json").write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    meta = {"built": now(), "index_from": spx_files[-1].name, "species": len(sp_items), "name_prefix_len": NAME_PREFIX_LEN, "skip_words": NAME_SKIP_WORDS,
+            "buckets": SP_BUCKETS, "grid_deg": SPX["grid_deg"], "sensitive_block_deg": SENSITIVE_BLOCK_DEG,
+            "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn"]}
+    (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    # Swap the new folder in whole, so the site never sees a half-written index.
+    old = OUT_SPECIES.with_name("species.old")
+    if OUT_SPECIES.exists():
+        os.replace(OUT_SPECIES, old)
+    os.replace(tmpdir, OUT_SPECIES)
+    if old.exists():
+        shutil.rmtree(old)   # the previous build of these generated files (rebuildable; history is in git)
+    sizes = sorted(f.stat().st_size for f in (OUT_SPECIES / "names").glob("*.json"))
+    bsizes = sorted(f.stat().st_size for f in (OUT_SPECIES / "sp").glob("*.json"))
+    total = sum(f.stat().st_size for f in OUT_SPECIES.rglob("*.json"))
+    print(f"{now()} 🔤 {len(sp_items):,} species → {OUT_SPECIES}: {len(sizes)} name files (median {sizes[len(sizes) // 2] / 1024:,.0f} KB, "
+          f"largest {sizes[-1] / 1024:,.0f} KB), {len(bsizes)} detail files (median {bsizes[len(bsizes) // 2] / 1024:,.0f} KB, "
+          f"largest {bsizes[-1] / 1024:,.0f} KB); total {total / 1024 / 1024:,.1f} MB; {n_blocks:,} sensitive species generalised to {SENSITIVE_BLOCK_DEG}°")
+print(f"{now()} ✅ done")

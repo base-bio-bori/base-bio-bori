@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base bio bori — biodiversidad de Puerto Rico</title>
+<meta name="description" content="Índice de los datos de biodiversidad de Puerto Rico: enlaces a los datos originales, listos para descargar y citar.">
+<!--
+  Homepage: impact and a way in. The full map, filters and list are on explorar/.
+  From the «Índice» mock-up (logs/design/2026-12-05_concept_indice.html).
+  Data: data/catalog.json and data/grid.json (scripts/08_build_site_data.py), data/pr_*.geojson (step 01).
+  Static: no build step, no third-party requests. Serve the folder (fetch() is blocked on file://).
+-->
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="./">base bio <span>bori</span></a>
+  <nav><a href="explorar/">Explorar</a><a href="#" aria-disabled="true">Especies</a><a href="#" aria-disabled="true">Lugares</a><a href="#" aria-disabled="true">Vacíos y metas</a><a href="#" aria-disabled="true">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+</header>
+
+<section class="hero">
+  <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>, y <mark>lo que aún nos falta por conocer.</mark></h1>
+  <p class="lede">Elige un lugar y un grupo de organismos. Te llevamos a los datos originales, listos para descargar y citar.</p>
+  <!-- Without JavaScript the form still works: explorar/ reads ?q= too. -->
+  <form class="search" id="search" role="search" action="explorar/" method="get">
+    <input id="q" name="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
+    <button type="submit">Buscar</button>
+  </form>
+  <p class="try">Prueba con <a href="explorar/#q=coqu%C3%AD">coquí</a>, <a href="explorar/#q=El%20Yunque">El Yunque</a>, <a href="explorar/#q=Luquillo">Luquillo</a>, <a href="explorar/#taxa=corales">corales</a> o <a href="explorar/#flags=invasoras">especies invasoras</a>.</p>
+</section>
+
+<section class="facts">
+  Hoy enlazamos <b>4,281,650</b> registros de Puerto Rico publicados en GBIF, de la montaña al arrecife, y <b id="nsets">…</b> conjuntos de datos.
+  <small>Registros: conteo de GBIF del 5 de diciembre de 2026. Conjuntos de datos: catálogo base-bio-bori, <span id="built">…</span>.</small>
+</section>
+
+<section class="section">
+  <h2>Dónde están los registros <span>y dónde faltan</span></h2>
+  <p class="sub">Dónde hay registros con coordenadas en GBIF, y cuántos (mapa suavizado; el detalle por celda de ≈ 2 km está en Explorar). Haz clic en el mapa para elegir un lugar y ver todos los conjuntos de datos que lo cubren, de todas las fuentes.</p>
+  <a class="preview" href="explorar/" aria-label="Abrir el mapa para explorar">
+    <svg class="map" id="map" role="img" aria-label="Mapa de Puerto Rico con la densidad de registros de GBIF"></svg>
+    <span class="go">Explorar el mapa →</span>
+  </a>
+  <div class="legend" id="legend"></div>
+  <p class="honest">El mapa muestra solo registros publicados en GBIF; la lista de Explorar incluye todas las fuentes.</p>
+</section>
+
+<section class="section">
+  <h2>Por grupo de organismos</h2>
+  <div class="tiles" id="tiles"></div>
+  <p class="honest">Conjuntos: los de GBIF, por los organismos de sus registros; los demás, por sus palabras clave. Registros: con coordenadas en GBIF, dentro de la cuadrícula.</p>
+</section>
+
+<section class="section">
+  <div class="soon">
+    <strong>Capas de toda la isla</strong>
+    <em>Próximamente</em>
+    <p>Clima, elevación, suelos, cobertura del terreno e imágenes de satélite: capas que cubren todo el archipiélago, con su resolución, sus años y su fuente, y cómo recortarlas a tu área.</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="#" aria-disabled="true">Privacidad</a><a href="#" aria-disabled="true">Términos</a><a href="#" aria-disabled="true">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="#" aria-disabled="true">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="js/map.js"></script>
+<script>
+// Homepage: draw the preview map and fill the numbers. Everything else lives on explorar/.
+const $ = id => document.getElementById(id);
+const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];
+$('legend').innerHTML = BBB.heatLegendHTML;
+BBB.load().then(([munisFC, coast, cat, grid]) => {
+  const { g } = BBB.drawBase($('map'), munisFC, coast);
+  BBB.drawHeat(g.grid, grid, c => c[2]);
+  $('nsets').textContent = BBB.fmt(cat.entries.length);
+  $('built').textContent = 'versión del ' + cat.built.slice(0, 10);
+  // Tiles: datasets tagged with the group, and records of the group in the grid.
+  const ti = cat.fields.indexOf('taxa');
+  for (const t of TAXA) {
+    const nsets = cat.entries.filter(r => r[ti].includes(t)).length;
+    const gi = grid.groups.indexOf(t);
+    const nrec = grid.cells.reduce((s, c) => s + c[3][gi], 0);
+    const a = document.createElement('a'); a.href = 'explorar/#taxa=' + encodeURIComponent(t);
+    a.innerHTML = '<strong></strong><span></span>';
+    a.firstChild.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    a.lastChild.textContent = `${BBB.fmt(nsets)} conjuntos · ${BBB.fmt(nrec)} registros`;
+    $('tiles').appendChild(a);
+  }
+}).catch(err => {
+  const msg = location.protocol === 'file:' ? 'Abre esta página desde un servidor, no como archivo.' : 'No se pudo cargar el mapa: ' + err.message;
+  BBB.el('text', { x: BBB.W / 2, y: BBB.H / 2, class: 'lbl', 'text-anchor': 'middle' }, $('map')).textContent = msg;
+  console.error(err);
+});
+</script>
+</body>
+</html>
