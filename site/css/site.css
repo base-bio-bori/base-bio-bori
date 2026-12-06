@@ -247,7 +247,11 @@ footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 /* Vacíos y metas */
 .doc p.big { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; max-width: 34em; }
 .doc p.big b { font-weight: 500; }
-.vmap { margin: 24px 0 0; }
+.vmap { margin: 24px 0 0; position: relative; }
+#map-donde .cell { pointer-events: auto; }   /* hover a cell for its own count */
+.vmap .tip { line-height: 1.5; z-index: 2; }
+.vmap .tip b { font-weight: 600; font-size: 14px; }
+.legend .hint { color: var(--soft); }
 .vmap .legend { margin-top: 8px; }
 .legend i.blank { background: #fff; outline: 1px solid #C9C9C9; outline-offset: -1px; }
 .map rect.cell title { pointer-events: auto; }

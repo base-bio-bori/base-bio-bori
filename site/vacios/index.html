@@ -32,6 +32,7 @@
   <p class="big" id="donde-head">…</p>
   <figure class="vmap">
     <svg class="map" id="map-donde" role="img" aria-label="Mapa de Puerto Rico con las celdas de tierra de ≈ 2 km que tienen menos de 100 registros en GBIF"></svg>
+    <div class="tip" id="tip-donde" role="status"></div>
     <figcaption class="legend" id="donde-legend"></figcaption>
   </figure>
   <h3>Municipios con menos registros por celda</h3>
@@ -109,6 +110,7 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
     const [x1, y1] = BBB.px(w, s + d), [x2, y2] = BBB.px(w + d, s);
     const r = BBB.el('rect', { x: x1.toFixed(1), y: y1.toFixed(1), width: (x2 - x1).toFixed(2), height: (y2 - y1).toFixed(2), class: 'cell ' + cls }, layer);
     if (tip) BBB.el('title', {}, r).textContent = tip;
+    return r;
   };
 
   // ── Dónde ────────────────────────────────────────────────────────────────
@@ -120,27 +122,49 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   const muniOf = (w, s) => { const x = w + d / 2, y = s + d / 2;
     return A.munis.find(m => x >= m.bbox.w && x <= m.bbox.e && y >= m.bbox.s && y <= m.bbox.n && BBB.inRings(x, y, m.polys.flat())); };
   // Per municipio, the record count of every cell (0 for an empty one), for the median.
-  const stats = new Map(A.munis.map(m => [m.name, { counts: [], empty: 0, records: 0 }]));
+  const stats = new Map(A.munis.map(m => [m.name, { counts: [], empty: 0, records: 0, few: 0 }]));
   const nFew = FEW.map(() => 0), landCounts = [];
   const drawLand = (w, s, n, m) => {
     landCounts.push(n);
     const k = FEW.findIndex(f => n < f.below); if (k < 0) return;
-    nFew[k]++; rect(A.g.grid, w, s, FEW[k].cls, `${m.name}: ${fmt(n)} registros`);
+    nFew[k]++; stats.get(m.name).few++;
+    const r = rect(A.g.grid, w, s, FEW[k].cls); r.dataset.m = m.name; r.dataset.n = n;
   };
   for (const c of grid.cells) { const m = muniOf(c[0], c[1]); if (m) { const t = stats.get(m.name); t.counts.push(c[2]); t.records += c[2]; drawLand(c[0], c[1], c[2], m); } }
   for (const [w, s] of V.empty) { const m = muniOf(w, s); if (m) { const t = stats.get(m.name); t.counts.push(0); t.empty++; drawLand(w, s, 0, m); } }
   const median = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
   const ranked = [...stats].filter(([, t]) => t.counts.length).map(([name, t]) => [name, t, median(t.counts)])
-    .sort((a, b) => a[2] - b[2] || a[1].records - b[1].records).slice(0, 10);
-  for (const [name, t, med] of ranked) {
+    .sort((a, b) => a[2] - b[2] || a[1].records - b[1].records);
+  for (const [name, t, med] of ranked.slice(0, 10)) {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td></td><td class="num">${fmt(med)}</td><td class="num">${fmt(t.counts.length)}</td><td class="num">${fmt(t.records)}</td>`;
     tr.firstChild.textContent = name; $('munis').tBodies[0].appendChild(tr);
   }
   const few = nFew.reduce((a, b) => a + b, 0), lastFew = FEW[FEW.length - 1].below;
+
+  // Hover: outline the municipio under the pointer and say how it compares, so anyone can find their own
+  // municipio. Over a coloured cell, also that cell's count. Rank 1 = fewest records per cell.
+  const rankOf = new Map(ranked.map(([name, t, med], i) => [name, { t, med, rank: i + 1 }]));
+  const pathOf = new Map(A.munis.map(m => [m.name, m.d]));
+  const mapD = $('map-donde'), tipD = $('tip-donde');
+  const outline = BBB.el('path', { class: 'selline', d: '' }, A.g.hit);
+  mapD.addEventListener('pointermove', e => {
+    const cellN = e.target.dataset?.n, name = e.target.dataset?.m || e.target.getAttribute('aria-label');
+    const info = name && rankOf.get(name);
+    if (!info) { tipD.style.opacity = 0; outline.setAttribute('d', ''); return; }
+    outline.setAttribute('d', pathOf.get(name));
+    tipD.innerHTML = `<b></b><br>Registros por celda (mediana): ${fmt(info.med)}, puesto ${info.rank} de ${ranked.length} (1 = menos)`
+      + `<br>${fmt(info.t.few)} de sus ${fmt(info.t.counts.length)} celdas con menos de ${lastFew} registros`
+      + (cellN != null ? `<br>Esta celda: ${fmt(+cellN)} registros` : '');
+    tipD.firstChild.textContent = name;
+    const r = mapD.parentNode.getBoundingClientRect(), x = e.clientX - r.left;
+    tipD.style.left = Math.min(x + 14, r.width - tipD.offsetWidth - 4) + 'px';
+    tipD.style.top = (e.clientY - r.top + 16) + 'px'; tipD.style.opacity = 1;
+  });
+  mapD.addEventListener('pointerleave', () => { tipD.style.opacity = 0; outline.setAttribute('d', ''); });
   $('donde-head').innerHTML = `<b>${fmt(few)}</b> de las ${fmt(landCounts.length)} celdas de tierra de ≈ 2 km (${pct(few, landCounts.length)}) tienen menos de ${lastFew} registros con coordenadas en GBIF. Una celda típica (la mediana) tiene ${fmt(median(landCounts))}.`;
   $('donde-legend').innerHTML = '<b>Registros por celda</b> ' + FEW.map((f, k) => `<span class="li"><i class="cell ${f.cls}"></i>${k ? `${FEW[k - 1].below}–${f.below - 1}` : `menos de ${f.below}`} (${fmt(nFew[k])})</span>`).join(' ')
-    + ` <span class="li"><i class="cell blank"></i>${lastFew} o más</span>`;
+    + ` <span class="li"><i class="cell blank"></i>${lastFew} o más</span> <span class="li hint">Pasa el cursor (o toca) un municipio para ver sus números.</span>`;
 
   // ── Qué ──────────────────────────────────────────────────────────────────
   const G = V.groups, totR = G.reduce((a, g) => a + g.records, 0), totS = G.reduce((a, g) => a + g.species, 0);
