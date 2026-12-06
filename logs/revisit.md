@@ -37,12 +37,24 @@ the outcome and strike it here.
   fields, allowed values) so a broken catalog can't be merged.
 
 ## Search (long term; see DECISIONS for the short-term version)
-- **Species index for Puerto Rico** (our own, so search doesn't depend on GBIF live): per species its
-  datasets and counts, its ≈ 2 km cells and its common names in Spanish and English (GBIF vernaculars,
-  DRNA lists, field guides). Sharded so only what is typed is loaded.
-- **Per-species maps:** the map shows the chosen species' cells, not its datasets' cells; coarser
-  cells for sensitive species.
+- ~~Species index for Puerto Rico~~ and ~~per-species maps~~: built 2026-12-06 (steps 07, 08; DECISIONS). Still open:
+  - **Puerto Rican common names** from real sources (DRNA lists, field guides; the project lead chooses
+    them): GBIF gives a Spanish name for only 5,000 of 23,239 species, and «pájaro carpintero» finds nothing.
+  - **ESA and DRNA Regulation 6766 sensitive lists** on top of IUCN CR/EN/VU.
+  - **Records identified only to genus or family** aren't in the index (live GBIF covers those names).
+  - **Index size in git:** 15.4 MB per rebuild. Consider publishing `site/data/species/` with the deploy instead.
 - **Gazetteer:** barrios, forests and reserves, bays, cays and other place names beyond municipios.
 - **The 233 non-GBIF datasets with wide or unknown extents:** read their files for species and
   coordinates where the licence allows, or help their publishers into GBIF.
 - **Privacidad page:** say that species searches send the words typed to api.gbif.org.
+- **Search several species from a list** (asked 2026-12-05): paste or upload a species list (scientific
+  or common names) and get the datasets holding any or all of them, with the per-species counts, and the
+  map of where each was recorded. Needs: matching each line to the index (and reporting the lines that
+  match nothing or several taxa), an any/all switch, and a CSV with one column per species.
+- **Species search vs. group search** (asked 2026-12-05): tell apart someone looking for one species
+  («coquí», *Eleutherodactylus coqui*), who wants where it was recorded (its occurrences: cells, record
+  counts per dataset), from someone looking at a group or theme («ranas», «aves», «arrecife»), who wants
+  the datasets. Today a species chosen from the suggestions switches to the species view, and words
+  alone search dataset text. Open questions: what a genus or family (*Eleutherodactylus*, «coquís») should
+  show; whether a name that is both (a common name used for a group) should offer both views side by
+  side; how the page says which view it is in.

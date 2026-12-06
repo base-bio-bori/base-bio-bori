@@ -8,7 +8,7 @@
 <!--
   Homepage: impact and a way in. The full map, filters and list are on explorar/.
   From the «Índice» mock-up (logs/design/2026-12-05_concept_indice.html).
-  Data: data/catalog.json and data/grid.json (scripts/07_build_site_data.py), data/pr_*.geojson (step 01).
+  Data: data/catalog.json and data/grid.json (scripts/08_build_site_data.py), data/pr_*.geojson (step 01).
   Static: no build step, no third-party requests. Serve the folder (fetch() is blocked on file://).
 -->
 <link rel="stylesheet" href="css/site.css">
@@ -50,7 +50,7 @@
 <section class="section">
   <h2>Por grupo de organismos</h2>
   <div class="tiles" id="tiles"></div>
-  <p class="honest">Conjuntos: los que el catálogo clasifica en ese grupo por sus palabras clave. Registros: con coordenadas en GBIF, dentro de la cuadrícula.</p>
+  <p class="honest">Conjuntos: los de GBIF, por los organismos de sus registros; los demás, por sus palabras clave. Registros: con coordenadas en GBIF, dentro de la cuadrícula.</p>
 </section>
 
 <section class="section">

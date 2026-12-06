@@ -185,3 +185,12 @@ Append-only record of structural changes (created, archived, moved, renamed).
 ## 2026-12-05 19:20 AST — Search files
 - New `site/data/sinonimos.json` (search term groups). `site/data/catalog.json` gains `gbif_keys`
   (`scripts/07_build_site_data.py`). READMEs updated: project, `site/data/`.
+
+## 2026-12-06 09:57 AST — Species index step; site-data step renumbered 07 → 08
+- Renamed (git mv) `scripts/07_build_site_data.py` → `scripts/08_build_site_data.py`, to make room for the new
+  `scripts/07_build_species_index.py`. References updated: `README.md`, `site/data/README.md`,
+  `site/index.html`, `site/js/explorar.js`, `D:\basebiobori_data\derived\README.md`.
+  Older log entries keep the old name.
+- New: `site/data/species/` (meta.json, names/, sp/), `D:\basebiobori_data\raw\gbif_species\2026-12-05\`,
+  `D:\basebiobori_data\derived\gbif_species\species_2026-12-05.json`. `catalog.json` gains `taxa_from`.
+- READMEs updated: project, `site/data/`, `D:\basebiobori_data\`, `D:\basebiobori_data\derived\`.

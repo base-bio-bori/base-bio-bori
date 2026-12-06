@@ -624,3 +624,39 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
 
 ## 2026-12-05 19:21 AST — Correction to 19:20
 - `sinonimos.json` has 59 term groups, not 63.
+
+## 2026-12-06 09:57 AST — Our own species index; dataset groups from records; threatened species as 0.1° blocks
+- **Asked by the project lead:** build the species index (long-term task 1), and find why «corales» listed
+  plant herbaria (UNAM and others).
+- **Cause of the corales error:** step 03 tags groups from keywords and GBIF taxonomic coverage. The stem
+  «coral» matched plant names such as the orchid *Corallorhiza*, so herbaria became «corales».
+  **Fix:** GBIF entries now take their groups from their own Puerto Rico records (new step 07). A group
+  counts when it has at least 10 of the dataset's species-level records, or at least 1% of them. Non-GBIF
+  entries keep keyword groups. `catalog.json` gains `taxa_from` (`registros` / `palabras`).
+  - **Rejected:** also patching the step-03 keyword rule. It would be a second, competing way of tagging
+    the same GBIF datasets. Keyword tags still apply to the 533 non-GBIF entries (67 of them «corales»).
+  - **Checked:** no herbarium is left in «corales» (98 entries: 31 from records, 67 from keywords). The
+    UNAM collections are now «invertebrados», the herbaria «plantas».
+- **Species index (step 07):** GBIF facets and names for every species with records in Puerto Rico in a
+  catalog GBIF dataset, or with coordinates in a grid cell. 23,239 species. 5,000 have a Spanish GBIF
+  name and 9,618 an English one. 17,570 have cells. No facet list was truncated.
+- **Threatened species:** IUCN CR, EN and VU (392 species) appear on the site as 0.1° blocks (≈ 10 km)
+  only, never as ≈ 2 km cells (AGENTS.md rule 3). With a place picked, the page doesn't say whether a
+  threatened species is in it. ESA and DRNA Regulation 6766 lists are still to add (revisit).
+- **Site files (step 08):** name slices keyed by the first **3** letters of each name word, with filler
+  words skipped.
+  - **Rejected:** 2 letters gave slices up to 410 KB («de», «co»). With 3 letters the median slice is 1 KB
+    («coquí» loads 6 KB) and the largest is 113 KB («black», «gray»), before compression.
+  - Total 15.4 MB in 3,012 files, committed with the site like `catalog.json`. **Cost:** every rebuild adds
+    up to that much to the git history. If that grows, move `site/data/species/` out of git and publish it
+    with the deploy (revisit).
+- **Search order on Explorar:** the index first (nothing leaves the browser), then live GBIF only when the
+  index has no match (genera, families, names it lacks). Shared links carry the GBIF key and the name.
+- **Run notes:**
+  - GBIF answered HTTP 429 late in stage B at about 12 requests a second, so the pace was eased to about
+    10 a second, with 5 retries.
+  - `iucnRedListCategory` answers HTTP 204 (empty) when it has no category. That is now read as `null` (not
+    assessed or unknown, never "least concern").
+  - The run crossed midnight, so the run label can now be given on the command line to resume.
+  - A restart without it began a partial `D:\basebiobori_data\raw\gbif_species\2026-12-06\` (833 datasets),
+    which is unused. Left in place.

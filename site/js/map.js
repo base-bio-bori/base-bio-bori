@@ -78,12 +78,12 @@ const BBB = (() => {
   function drawGrid(layer, grid, value, fixedClass) {   // fixedClass: one colour for presence maps (Explorar)
     layer.replaceChildren();
     const d = grid.grid_deg;
-    for (const c of grid.cells) {
-      const n = value(c);
-      if (!n) continue;                            // no records (for this filter): nothing drawn, never a «0» colour
+    grid.cells.forEach((c, i) => {
+      const n = value(c, i);
+      if (!n) return;                              // no records (for this filter): nothing drawn, never a «0» colour
       const [x1, y1] = px(c[0], c[1] + d), [x2, y2] = px(c[0] + d, c[1]);
       el('rect', { x: x1.toFixed(1), y: y1.toFixed(1), width: (x2 - x1).toFixed(2), height: (y2 - y1).toFixed(2), class: fixedClass || cls(n) }, layer);
-    }
+    });
   }
   const legendHTML = '<b>Registros en GBIF por celda de ≈ 2 km</b>'
     + ['1–10', '11–100', '101–1,000', '1,001–10,000', 'más de 10,000'].map((t, i) => `<i class="cell c${i + 1}"></i>${t}`).join(' ');
