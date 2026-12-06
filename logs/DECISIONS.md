@@ -699,3 +699,35 @@ Append-only. Reverse a decision with a new entry; never rewrite old ones.
   full 0.85, so sparse areas show the map and municipio lines and hot spots stand out. A flat opacity laid
   a peach haze over the whole island. The legend bar fades the same way.
 - **Checked:** at about 4.5× size (no pixels, no blur) and at a normal laptop width.
+
+## 2026-12-06 14:57 AST — Especies and Lugares tabs dropped; Vacíos y metas and Acerca de built
+- **Tabs:** «Especies» and «Lugares» are gone from the navigation on every page. Asked by the project lead:
+  the search bar in Explorar already finds species and places, so separate pages would duplicate it.
+  Navigation is now Explorar · Vacíos y metas · Acerca de.
+- **Vacíos y metas, chosen by the project lead:** gaps as where, what and when; metas as both the project
+  roadmap and the Kunming-Montreal Global Biodiversity Framework targets.
+  - **Where:** a cell of the zone that GBIF has no record with coordinates for. "No record in GBIF", never
+    "nothing lives there". With real data, 987 of 4,965 cells are empty but only 2 of them are on land, so a
+    table of municipios by empty cells said nothing. It ranks municipios by the **median** records per cell
+    instead (a typical cell, not pulled up by a few heavily visited places). A cell counts for the municipio
+    holding its centre.
+  - **What:** per group, share of records against share of species, plus Spanish names, IUCN assessments and
+    threatened species. Shows the imbalance (birds 48% of records, 2% of species) without ranking groups.
+  - **When:** year of the last record per cell. Cutoff 2018, the first full year after Hurricane María
+    (20 Sept 2017), because the storm changed habitats island-wide and older records may not describe
+    today. Cells with records but no dated one are their own class, never given a year. A recent record
+    can be one common species, and the page says so.
+  - **New pipeline step** `08_build_record_years.py`: one GBIF facet query (year) per cell with records,
+    counts only. Rejected: downloading occurrences to get years (far bigger, and the site only needs
+    counts).
+  - **GBF targets mapped:** 1 and 3 (spatial planning, 30 × 30) → Dónde; 4 (threatened species) → Qué;
+    6 (invasive species) → the Invasoras filter; 21 (data for decision-making) → the catalog itself and
+    Cuándo. Only targets the page actually informs; no claim about measuring progress.
+- **Acerca de:** one page with anchors (qué es, cómo funciona, citar, sensibles, licencias, privacidad, IA,
+  equipo). Footer links on every page point to its anchors.
+  - **Licence of the site's own text:** CC BY 4.0, chosen by the project lead. Catalog metadata stays CC0,
+    code MIT, each dataset its own.
+  - **Team:** Catherine Hulshof as lead, linking biodiversityresearchlab.com, as asked.
+  - **Email:** asked for, but safe from harvesters. It is not in the HTML at all: the script builds it from
+    reversed, XOR-ed character codes only when someone clicks «Mostrar correo». Rejected: plain mailto
+    (harvested), an image (not accessible), a contact form (needs a server).

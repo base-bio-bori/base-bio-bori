@@ -194,3 +194,15 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - New: `site/data/species/` (meta.json, names/, sp/), `D:\basebiobori_data\raw\gbif_species\2026-12-05\`,
   `D:\basebiobori_data\derived\gbif_species\species_2026-12-05.json`. `catalog.json` gains `taxa_from`.
 - READMEs updated: project, `site/data/`, `D:\basebiobori_data\`, `D:\basebiobori_data\derived\`.
+
+## 2026-12-06 14:57 AST — Record-years step; site-data step renumbered 08 → 09; Vacíos and Acerca pages
+- Renamed (git mv) `scripts/08_build_site_data.py` → `scripts/09_build_site_data.py`, to make room for the new
+  `scripts/08_build_record_years.py`. References updated: `README.md`, `site/data/README.md`,
+  `site/js/explorar.js`, `scripts/07_build_species_index.py`, `D:\basebiobori_data\derived\README.md`.
+  Older log entries keep the old name.
+- New: `site/vacios/index.html`, `site/acerca/index.html`, `site/data/vacios.json` (step 09, section 5),
+  `D:\basebiobori_data\raw\gbif_years\2026-12-06\`, `D:\basebiobori_data\derived\gbif_years\years_2026-12-06.json`.
+- Navigation: «Especies» and «Lugares» removed from every page; footer links now point to Acerca de anchors.
+- Unused: `D:\basebiobori_data\raw\gbif_species\2026-12-06\` (833 lines from a stray rerun that started a
+  new date folder; step 07 now takes a run label). Left in place, not read by anything.
+- READMEs updated: project, `site/data/`, `D:\basebiobori_data\`, `D:\basebiobori_data\derived\`.

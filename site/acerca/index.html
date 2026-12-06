@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acerca de — base bio bori</title>
+<meta name="description" content="Qué es base bio bori, cómo funciona, cómo citarlo, cómo protege los datos sensibles y quién lo coordina.">
+<!--
+  Acerca de: one page with anchored sections (design proposal §1). Static text; the only data read is
+  data/species/meta.json (number of species and build date). The contact email is never in the HTML:
+  the script assembles it only when someone clicks «Mostrar correo» (a guard against address harvesters).
+-->
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body><div class="wrap">
+
+<header>
+  <a class="name" href="../">base bio <span>bori</span></a>
+  <nav><a href="../explorar/">Explorar</a><a href="../vacios/">Vacíos y metas</a><a class="on" href="./">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+</header>
+
+<section class="page-top">
+  <h1>Acerca de</h1>
+  <p class="lede">base bio bori, la <em>Base de Datos de Biodiversidad de Borikén</em>, es un índice de los datos sobre la biodiversidad de Puerto Rico: dónde están, quién los publicó y cómo descargarlos y citarlos.</p>
+  <nav class="toc" aria-label="En esta página">
+    <a href="#que-es">Qué es</a><a href="#como-funciona">Cómo funciona</a><a href="#citar">Cómo citar</a><a href="#sensibles">Datos sensibles</a><a href="#licencias">Licencias</a><a href="#privacidad">Privacidad</a><a href="#ia">Para asistentes de IA</a><a href="#equipo">Equipo y contacto</a>
+  </nav>
+</section>
+
+<article class="doc">
+
+<section id="que-es">
+  <h2>Qué es</h2>
+  <p>Un catálogo de enlaces para Puerto Rico: registros de especies, muestreos y monitoreos, listas de especies, rasgos, genética, movimiento animal y, pronto, capas ambientales como clima, elevación y suelos. Cubre todo el archipiélago y sus aguas, en tierra, agua dulce y mar.</p>
+  <p><b>Enlazamos, no alojamos.</b> Cada conjunto de datos sigue en su hogar permanente, con su DOI, su licencia y su autoría. Aquí encuentras qué existe para un lugar o un grupo de organismos y te llevamos a la fuente original.</p>
+</section>
+
+<section id="como-funciona">
+  <h2>Cómo funciona</h2>
+  <ol class="steps">
+    <li><b>Buscamos</b> conjuntos de datos sobre Puerto Rico en repositorios abiertos: GBIF, OBIS, DataONE, Harvard Dataverse, Zenodo, Dryad y PANGAEA.</li>
+    <li><b>Aplicamos reglas, no juicios caso a caso.</b> Las reglas de inclusión son públicas y cada corrida deja un informe con lo que entró, lo que no y por qué.</li>
+    <li><b>Una entrada por conjunto de datos.</b> Cuando el mismo conjunto aparece en varios repositorios, nombramos una fuente principal y anotamos las demás como copias, para no contar los mismos registros dos veces.</li>
+    <li><b>Revisamos los enlaces</b> de vez en cuando. Un enlace roto se anota; nunca se borra la entrada.</li>
+    <li><b>Contamos, no copiamos.</b> El mapa usa conteos de registros de GBIF por celda de ≈ 2 km, y la búsqueda de especies usa nuestro propio índice de <span id="nsp">…</span> especies con registros en Puerto Rico, con nombres en español e inglés. Ningún registro individual se guarda aquí.</li>
+  </ol>
+  <p class="honest">Las actualizaciones se hacen a mano, por fases. Índice de especies: <span id="spbuilt">…</span>. El código de cada paso está en <a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a>.</p>
+</section>
+
+<section id="citar">
+  <h2>Cómo citar</h2>
+  <p>Cita <b>cada conjunto de datos por su propio DOI</b>: el mérito es de quienes lo recogieron y publicaron. La lista que descargas en Explorar (CSV) trae una cita sugerida para cada uno.</p>
+  <p>Si el catálogo te ayudó, cítalo también, con la versión que usaste:</p>
+  <blockquote class="cite">Colaboradores de base-bio-bori y Catherine Hulshof (2026). <i>base-bio-bori: Base de Datos de Biodiversidad de Borikén</i>. https://github.com/base-bio-bori/base-bio-bori</blockquote>
+  <p class="honest">El archivo <a href="https://github.com/base-bio-bori/base-bio-bori/blob/main/CITATION.cff">CITATION.cff</a> tiene la cita en formato legible por máquinas.</p>
+</section>
+
+<section id="sensibles">
+  <h2>Datos sensibles</h2>
+  <p>Publicar dónde vive una especie amenazada puede ponerla en riesgo. Por eso:</p>
+  <ul>
+    <li>Las especies en las categorías <b>En peligro crítico, En peligro y Vulnerable</b> de la Lista Roja de la UICN se muestran solo en bloques de ≈ 10 km, nunca en celdas de ≈ 2 km.</li>
+    <li>No intentamos recuperar ubicaciones precisas que los publicadores generalizaron a propósito.</li>
+    <li>Para datos precisos, contacta a quien custodia los datos; su nombre está en cada entrada.</li>
+  </ul>
+  <p class="honest">Pendiente: añadir las especies protegidas por la Ley de Especies en Peligro de Extinción de EE. UU. y el Reglamento 6766 del DRNA.</p>
+</section>
+
+<section id="licencias">
+  <h2>Licencias</h2>
+  <ul>
+    <li><b>Cada conjunto de datos</b> conserva su propia licencia, indicada en su entrada y en la lista CSV. Respétala.</li>
+    <li><b>Metadatos del catálogo:</b> CC0 (dominio público).</li>
+    <li><b>Textos de este sitio:</b> <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>; puedes reutilizarlos dando crédito.</li>
+    <li><b>Código:</b> licencia MIT.</li>
+    <li><b>Límites municipales:</b> Censo de EE. UU., 2024 (dominio público).</li>
+  </ul>
+</section>
+
+<section id="privacidad">
+  <h2>Privacidad</h2>
+  <ul>
+    <li>No hay cuentas, ni publicidad, ni cookies de rastreo.</li>
+    <li>Tus búsquedas y filtros se quedan en tu navegador y en la dirección de la página.</li>
+    <li>Si buscas un nombre que nuestro índice no tiene (un género o una familia, por ejemplo), lo consultamos en vivo en GBIF: las palabras que escribiste se envían a <code>api.gbif.org</code>. Nada más sale de tu navegador.</li>
+  </ul>
+</section>
+
+<section id="ia">
+  <h2>Para asistentes de IA</h2>
+  <p>El catálogo está pensado para personas y para sus herramientas de IA. Las reglas para agentes (<a href="https://github.com/base-bio-bori/base-bio-bori/blob/main/AGENTS.md">AGENTS.md</a>):</p>
+  <ol>
+    <li>Cita cada conjunto de datos por su DOI, y la versión del catálogo.</li>
+    <li>No sumes fuentes duplicadas: cada entrada nombra una fuente principal.</li>
+    <li>No intentes recuperar ubicaciones precisas de especies sensibles.</li>
+    <li>Los valores que faltan siguen faltando: «sin precisión conocida» no es «preciso», y un vacío no es un cero.</li>
+    <li>Respeta la licencia de cada conjunto de datos.</li>
+  </ol>
+  <p class="honest">En planificación: una API abierta y un servidor MCP para conectar asistentes directamente.</p>
+</section>
+
+<section id="equipo">
+  <h2>Equipo y contacto</h2>
+  <p><b>Coordinación:</b> Catherine Hulshof, <a href="https://biodiversityresearchlab.com">Biodiversity Research Lab</a>.</p>
+  <p><b>Correo:</b> <button type="button" class="reveal" id="reveal">Mostrar correo</button><a id="mail" hidden></a></p>
+  <p><b>Errores, sugerencias o un conjunto de datos que falta:</b> abre una propuesta en <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a> (las propuestas allí son públicas).</p>
+</section>
+
+</article>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
+  <nav><a href="#privacidad">Privacidad</a><a href="#licencias">Licencias</a><a href="#sensibles">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../js/map.js"></script>
+<script>
+// Numbers from the species index, so the text never goes stale.
+BBB.getJSON('data/species/meta.json').then(m => {
+  document.getElementById('nsp').textContent = BBB.fmt(m.species);
+  document.getElementById('spbuilt').textContent = 'versión del ' + m.built.slice(0, 10);
+}).catch(() => { document.getElementById('nsp').textContent = 'miles de'; document.getElementById('spbuilt').textContent = 'fecha no disponible'; });
+// Contact email: kept out of the HTML; assembled only on click (reversed character codes, XOR 23).
+document.getElementById('reveal').addEventListener('click', () => {
+  const a = document.getElementById('mail');
+  const addr = [122, 120, 116, 57, 123, 126, 118, 122, 112, 87, 113, 120, 127, 100, 123, 98, 127, 57, 114, 121, 126, 101, 114, 127, 99, 118, 116].map(c => String.fromCharCode(c ^ 23)).reverse().join('');
+  a.href = 'mailto:' + addr; a.textContent = addr; a.hidden = false;
+  document.getElementById('reveal').hidden = true;
+});
+</script>
+</body>
+</html>

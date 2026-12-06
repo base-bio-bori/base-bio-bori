@@ -220,3 +220,62 @@ footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 .legend .rampbox { display: inline-flex; flex-direction: column; gap: 3px; vertical-align: middle; width: min(260px, 60%); }
 .legend .ramp { display: block; height: 10px; width: 100%; }
 .legend .ticks { display: flex; justify-content: space-between; font-size: 12px; }
+/* Text pages (Acerca de, Vacíos y metas): a readable column, anchored sections, a table of contents */
+.page-top { padding: clamp(48px, 7vw, 110px) 0 0; }
+.page-top h1 { font: 300 clamp(40px, 5vw, 64px)/1.05 var(--sans); letter-spacing: -.01em; }
+.page-top .lede { margin-top: 28px; }
+.toc { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.toc a { color: var(--soft); text-decoration: none; }
+.toc a:hover { color: var(--ink); }
+.doc section { margin-top: clamp(56px, 7vw, 96px); scroll-margin-top: 24px; }
+.doc h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.2 var(--sans); padding-top: 18px; border-top: 1px solid var(--ink); }
+.doc h2 span { color: var(--soft); font-weight: 300; }
+.doc h3 { font: 500 18px/1.3 var(--sans); margin-top: 32px; }
+.doc p, .doc li { font-size: 18px; line-height: 1.6; font-weight: 300; max-width: 42em; }
+.doc p { margin-top: 16px; }
+.doc p b, .doc li b { font-weight: 500; }
+.doc ul, .doc ol { margin-top: 16px; padding-left: 1.2em; }
+.doc li + li { margin-top: 8px; }
+.doc a { color: inherit; text-decoration-color: var(--mark); text-underline-offset: 3px; }
+.doc a:hover { color: var(--mark-ink); }
+.doc .honest { font-size: 14px; }
+.doc code { font-size: .9em; background: #F2F2F2; padding: 1px 5px; }
+.cite { margin: 18px 0 0; padding: 18px 22px; background: #F6F6F6; border-left: 3px solid var(--mark); font-size: 17px; line-height: 1.55; max-width: 42em; overflow-wrap: anywhere; }
+.reveal { all: unset; cursor: pointer; font-size: 17px; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 3px; }
+.reveal:hover { color: var(--mark-ink); }
+.reveal:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+/* Vacíos y metas */
+.doc p.big { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; max-width: 34em; }
+.doc p.big b { font-weight: 500; }
+.vmap { margin: 24px 0 0; }
+.vmap .legend { margin-top: 8px; }
+.gapcell { fill: var(--mark); fill-opacity: .8; stroke: none; }
+.legend i.gapcell { background: color-mix(in srgb, var(--mark) 80%, white); }
+.noyear { fill: #9E9E9E; stroke: none; }
+.legend i.noyear { background: #9E9E9E; }
+.legend i.blank { background: #fff; outline: 1px solid #C9C9C9; outline-offset: -1px; }
+.map rect.cell title { pointer-events: auto; }
+.vtable { margin-top: 18px; border-collapse: collapse; width: 100%; max-width: 980px; font-size: 16px; }
+.vtable th { text-align: left; font-weight: 500; font-size: 13px; color: var(--soft); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+.vtable td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--hair); font-weight: 300; vertical-align: middle; }
+.vtable .num { text-align: right; font-variant-numeric: tabular-nums; }
+.vtable a { color: inherit; text-decoration-color: var(--mark); text-underline-offset: 3px; }
+.vtable.bars td:nth-child(2), .vtable.bars td:nth-child(3) { width: 22%; }
+.hbar { display: flex; align-items: center; gap: 8px; }
+.hbar i { display: block; height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbar i.rec { background: var(--ink); }
+.hbar i.spp { background: var(--mark); }
+.hbar em { font-style: normal; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vtable.gbf td:first-child { font-weight: 500; white-space: nowrap; }
+.legend .li { white-space: nowrap; }   /* a swatch never wraps away from its label */
+.years { margin-top: 12px; max-width: 980px; }
+.years svg { width: 100%; height: auto; display: block; }
+.years .col { fill: color-mix(in srgb, var(--mark) 55%, white); }
+.years .col.recent { fill: var(--mark); }
+.years .ystrip { fill: transparent; }
+.years .ystrip:hover + .col, .years .col:hover { fill: var(--mark-ink); }
+.years .grid { stroke: var(--hair); stroke-width: 1; }
+.years .ax { font-size: 12px; fill: var(--soft); }
+.years .maria { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.road li b { font-weight: 500; }
+@media (max-width: 700px) { .vtable { font-size: 14px; } .vtable.bars th:nth-child(n+5), .vtable.bars td:nth-child(n+5) { display: none; } }

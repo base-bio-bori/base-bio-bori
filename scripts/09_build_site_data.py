@@ -5,7 +5,7 @@
 # ]
 # ///
 # =============================================================================
-# 08_build_site_data.py
+# 09_build_site_data.py
 # Purpose : Write the small files the website loads in the browser:
 #           1. catalog.json: one compact record per catalog entry, with only what the pages need
 #              to list, filter (text, taxon group, data type, place) and cite. The full catalog
@@ -14,15 +14,20 @@
 #              catalog entries, so picking a place on the map lists the datasets with records there.
 #           3. species/: the species index (step 07) cut into small files, so a search loads only
 #              the slice it needs (see section 4).
+#           4. vacios.json: the numbers behind the Vacíos y metas page: cells without records (where),
+#              the last year recorded per cell (when) and records, species and names per group (what).
 #           GBIF entries get their taxon groups from their own records (step 07) instead of keywords.
 # Inputs  : catalog/datasets.jsonl (step 03)
 #           D:\basebiobori_data\derived\gbif_grid\grid_<date>.json (step 06; the newest is used)
 #           D:\basebiobori_data\derived\gbif_species\species_<date>.json (step 07; the newest is used)
+#           D:\basebiobori_data\raw\gbif_grid\<date>\cells.jsonl (step 06: every cell asked, with or without records)
+#           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 08; must come from the same grid)
 # Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
 #           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
 #           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json   (section 4)
+#           site/data/vacios.json    (section 5)
 #           Rows are arrays in the order of "fields" (about half the size of objects).
-# Run     : uv run scripts/08_build_site_data.py    (after steps 03, 06 and 07)
+# Run     : uv run scripts/09_build_site_data.py    (after steps 03, 06, 07 and 08)
 # =============================================================================
 
 # %% ⚙️ Settings
@@ -43,6 +48,8 @@ NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and
                                # most names); the site reads this list from meta.json and never picks a slice by them
 SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
 SENSITIVE_BLOCK_DEG = 0.1      # IUCN CR/EN/VU species: cells shown as 0.1° blocks (≈ 10 km), never ≈ 2 km (AGENTS.md rule 3)
+# Vacíos y metas (section 5):
+RECENT_FROM_YEAR = 2018        # «recent» = recorded in 2018 or later: the first full year after Hurricane María (20 Sept 2017)
 
 # %% 📁 Paths (anchored to the project root, not the working directory)
 # =============================================================================
@@ -55,6 +62,9 @@ OUT = PROJECT_ROOT / "site" / "data" / "catalog.json"
 OUT_GRID = PROJECT_ROOT / "site" / "data" / "grid.json"
 SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
 OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
+RAW_GRID_DIR = Path(r"D:\basebiobori_data\raw\gbif_grid")
+YEARS_DIR = Path(r"D:\basebiobori_data\derived\gbif_years")
+OUT_VACIOS = PROJECT_ROOT / "site" / "data" / "vacios.json"
 
 # %% 1. Build compact rows
 # =============================================================================
@@ -241,4 +251,52 @@ else:
     print(f"{now()} 🔤 {len(sp_items):,} species → {OUT_SPECIES}: {len(sizes)} name files (median {sizes[len(sizes) // 2] / 1024:,.0f} KB, "
           f"largest {sizes[-1] / 1024:,.0f} KB), {len(bsizes)} detail files (median {bsizes[len(bsizes) // 2] / 1024:,.0f} KB, "
           f"largest {bsizes[-1] / 1024:,.0f} KB); total {total / 1024 / 1024:,.1f} MB; {n_blocks:,} sensitive species generalised to {SENSITIVE_BLOCK_DEG}°")
+
+# %% 5. Vacíos y metas → vacios.json
+# =============================================================================
+# Where: every cell of the zone was asked in step 06 (records with coordinates, any country code);
+#        a cell asked with 0 records is a gap. Kept as its south-west corner.
+# When:  per grid cell (same order as grid.json), the last year with a dated record; null = no dated record
+#        (never a made-up year). Records with no year are counted apart.
+# What:  per taxon group: records with coordinates in the grid, species (index), species with a Spanish
+#        GBIF name, species with an IUCN assessment (not NE / unknown), threatened (CR, EN, VU), datasets.
+years_files = sorted(YEARS_DIR.glob("years_*.json"))
+if not (grids and years_files and SPX):
+    print(f"{now()} ⚠️ vacios.json not written: needs steps 06, 07 and 08")
+else:
+    raw_grid = RAW_GRID_DIR / grids[-1].stem.removeprefix("grid_") / "cells.jsonl"
+    asked = [json.loads(l) for l in raw_grid.read_text(encoding="utf-8").splitlines() if l.strip()]
+    empty = [[round(c["w"], 5), round(c["s"], 5)] for c in asked if c["count"] == 0]
+    Y = json.loads(years_files[-1].read_text(encoding="utf-8"))
+    assert Y["grid_from"] == grids[-1].name, f"years file is from {Y['grid_from']}, grid is {grids[-1].name}: rerun step 08"
+    last, by_year, no_year = [], {}, 0
+    for c in g["cells"]:
+        yc = Y["cells"][c["cell"]]
+        ys = [int(y) for y in yc["years"]]
+        last.append(max(ys) if ys else None)
+        for y, n in yc["years"].items():
+            by_year[int(y)] = by_year.get(int(y), 0) + n
+        no_year += yc["no_year"]
+    gi = {grp: i for i, grp in enumerate(g["groups"])}
+    taxa_i = FIELDS.index("taxa")
+    groups_out = []
+    for grp in g["groups"]:
+        sp = [x for x in SPX["species"].values() if x["group"] == grp]
+        groups_out.append({"group": grp,
+                           "records": sum(c["groups"][gi[grp]] for c in g["cells"]),
+                           "species": len(sp),
+                           "species_es": sum(bool(x["es"]) for x in sp),
+                           "species_iucn": sum(x["iucn"] not in (None, "NE") for x in sp),
+                           "threatened": sum(bool(x["sensitive"]) for x in sp),
+                           "datasets": sum(grp in r[taxa_i] for r in rows)})
+    vac = {"built": now(), "grid_from": grids[-1].name, "years_from": years_files[-1].name, "species_from": spx_files[-1].name,
+           "grid_deg": g["grid_deg"], "crs": g["crs"], "zone_cells": len(asked), "cells_with_records": len(g["cells"]),
+           "empty": empty, "recent_from_year": RECENT_FROM_YEAR, "last_year": last,
+           "by_year": dict(sorted(by_year.items())), "no_year_records": no_year, "groups": groups_out}
+    tmp = OUT_VACIOS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(vac, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, OUT_VACIOS)
+    dated = [y for y in last if y is not None]
+    print(f"{now()} 🕳️ vacios.json ({OUT_VACIOS.stat().st_size / 1024:,.0f} KB): {len(empty):,} of {len(asked):,} cells without records; "
+          f"{sum(y < RECENT_FROM_YEAR for y in dated):,} cells last recorded before {RECENT_FROM_YEAR}; {no_year:,} records with no year")
 print(f"{now()} ✅ done")

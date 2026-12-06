@@ -8,7 +8,7 @@
 <!--
   Homepage: impact and a way in. The full map, filters and list are on explorar/.
   From the «Índice» mock-up (logs/design/2026-12-05_concept_indice.html).
-  Data: data/catalog.json and data/grid.json (scripts/08_build_site_data.py), data/pr_*.geojson (step 01).
+  Data: data/catalog.json and data/grid.json (scripts/09_build_site_data.py), data/pr_*.geojson (step 01).
   Static: no build step, no third-party requests. Serve the folder (fetch() is blocked on file://).
 -->
 <link rel="stylesheet" href="css/site.css">
@@ -17,7 +17,7 @@
 
 <header>
   <a class="name" href="./">base bio <span>bori</span></a>
-  <nav><a href="explorar/">Explorar</a><a href="#" aria-disabled="true">Especies</a><a href="#" aria-disabled="true">Lugares</a><a href="#" aria-disabled="true">Vacíos y metas</a><a href="#" aria-disabled="true">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
+  <nav><a href="explorar/">Explorar</a><a href="vacios/">Vacíos y metas</a><a href="acerca/">Acerca de</a><a class="en" href="#" aria-disabled="true">English</a></nav>
 </header>
 
 <section class="hero">
@@ -63,7 +63,7 @@
 
 <footer>
   <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría. Las ubicaciones de especies amenazadas se generalizan.</p>
-  <nav><a href="#" aria-disabled="true">Privacidad</a><a href="#" aria-disabled="true">Términos</a><a href="#" aria-disabled="true">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="#" aria-disabled="true">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+  <nav><a href="acerca/#privacidad">Privacidad</a><a href="acerca/#licencias">Licencias</a><a href="acerca/#sensibles">Datos sensibles</a><a href="#" aria-disabled="true">Accesibilidad</a><a href="acerca/#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
 </footer>
 
 </div>
