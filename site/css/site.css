@@ -27,6 +27,16 @@ header nav { display: flex; gap: clamp(16px, 2.6vw, 40px); font-size: 16px; flex
 header nav a { color: var(--soft); }
 header nav a.on, header nav a:hover { color: var(--ink); }
 header nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.6vw, 40px); }
+header nav a, .toc a { display: inline-block; padding: 4px 0; }   /* ≥ 24 px tall, so a finger can hit them (WCAG 2.5.8) */
+@media (max-width: 480px) {   /* phones: the four links on one line («English» used to wrap alone) */
+  header nav { gap: 14px; font-size: 15px; }
+  header nav a.en { padding-left: 14px; }
+  .search input { padding: 18px 16px; }   /* more room for the placeholder */
+  .search button { padding: 0 18px; }
+}
+@media (max-width: 360px) {   /* the smallest phones: the links wrap, so the language link drops its divider */
+  header nav a.en { border-left: 0; padding-left: 0; }
+}
 
 /* hand-drawn highlighter */
 mark { color: inherit; padding-bottom: .24em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -104,11 +114,11 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .tiles a:hover strong { color: var(--mark-ink); }
 .soon { margin-top: 28px; padding: 28px 0; border-top: 1px solid var(--ink); display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: baseline; }
 .soon strong { font-weight: 500; font-size: 22px; }
-.soon p { grid-column: 1; font-size: 16px; color: var(--soft); line-height: 1.5; max-width: 40em; }
+.soon p { grid-column: 1 / -1; font-size: 16px; color: var(--soft); line-height: 1.5; max-width: 40em; }
 .soon em { grid-row: 1; grid-column: 2; font-style: normal; font-size: 14px; color: var(--soft); border: 1px solid var(--hair); padding: 4px 10px; }
 
 /* ── Explorar ───────────────────────────────────────────────────────────── */
-.ex-top { display: grid; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--ink); }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--ink); }
 .ex-top h1 { font-size: clamp(32px, 3.4vw, 48px); letter-spacing: -.01em; }
 /* Filters: three labelled groups side by side, soft pills without outlines (outlined boxes read as clutter). */
 .filters { display: grid; grid-template-columns: minmax(0, 4.6fr) minmax(0, 1.7fr) minmax(0, 3.3fr); gap: 16px 0; }
@@ -206,7 +216,7 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .grp li p { grid-column: 1 / -1; font-size: 13.5px; color: var(--soft); line-height: 1.5; }
 .grp li .dead { color: #B23A00; }
 .grp .empty { padding: 16px 0; color: var(--soft); font-size: 15px; border-bottom: 1px solid var(--hair); display: block; }
-.more { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; font-size: 16px; font-weight: 300; color: var(--soft); font-style: italic; }
+.more { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; padding: 4px 0; font-size: 16px; font-weight: 300; color: var(--soft); font-style: italic; }
 .more:hover { color: var(--mark-ink); }
 .loading { color: var(--soft); font-size: 15px; padding: 20px 0; }
 
@@ -272,6 +282,7 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
 .hbar em { font-style: normal; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vtable.gbf td:first-child { font-weight: 500; white-space: nowrap; }
 .legend .li { white-space: nowrap; margin-right: 10px; }   /* a swatch never wraps away from its label */
+.legend .li.maphint { white-space: normal; }   /* a sentence, not a swatch label: it may wrap on phones */
 .legend .li i.cell { margin-right: 6px; }
 .years { margin: 20px 0 0; max-width: 980px; }
 .years svg { width: 100%; height: auto; display: block; }
@@ -281,6 +292,8 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
 .years .ystrip:hover + .col, .years .col:hover { fill: var(--mark-ink); }
 .years .grid { stroke: var(--hair); stroke-width: 1; }
 .years .ax { font-size: 17px; fill: var(--soft); }   /* viewBox units: the chart is drawn 1000 wide and scaled down */
+@media (max-width: 640px) { .years .ax { font-size: 12px; } }   /* on phones vacios.js draws the chart at its real width, so this is 12 px on screen */
 .years .maria { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .road li b { font-weight: 500; }
 @media (max-width: 700px) { .vtable { font-size: 14px; } .vtable.bars th:nth-child(n+5), .vtable.bars td:nth-child(n+5) { display: none; } }
+@media (max-width: 400px) { .vtable th, .vtable td { padding-right: 8px; } .vtable { font-size: 13px; } }   /* small phones: the Spanish headers fit */
