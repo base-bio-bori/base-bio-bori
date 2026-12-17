@@ -25,6 +25,7 @@ the outcome and strike it here.
 - **Rescue copies in Zenodo (protection F).** Deferred since 2026-12-05.
 - **OBIS-SEAMAP broken DOIs.** 21 DOIs (prefix 10.82144) land on 404 pages since the
   publisher moved its pages; telling them is the project lead's call. See `DECISIONS.md` 17:39.
+  Decided 2026-12-17 to tell them: draft in `logs/2026-12-17_obis-seamap_note.md`, to be sent by the project lead.
 
 ## Data and geography
 - **Isla Monito** is missing from the Census land layer (it lies inside the 9 nmi zone, so
@@ -35,6 +36,7 @@ the outcome and strike it here.
 ## Tooling
 - **CI check** on pull requests: validate every line of `catalog/datasets.jsonl` (required
   fields, allowed values) so a broken catalog can't be merged.
+- **A second owner for the GitHub organisation,** so the project doesn't depend on one account (DECISIONS 2026-12-17).
 
 ## Search (long term; see DECISIONS for the short-term version)
 - ~~Species index for Puerto Rico~~ and ~~per-species maps~~: built 2026-12-06 (steps 07, 08; DECISIONS). Still open:
@@ -46,7 +48,7 @@ the outcome and strike it here.
 - **Gazetteer:** barrios, forests and reserves, bays, cays and other place names beyond municipios.
 - **The 233 non-GBIF datasets with wide or unknown extents:** read their files for species and
   coordinates where the licence allows, or help their publishers into GBIF.
-- **Privacidad page:** say that species searches send the words typed to api.gbif.org.
+- ~~**Privacidad page:** say that species searches send the words typed to api.gbif.org.~~ Done in the privacy rewrite (DECISIONS 2026-12-06 13:01).
 - **Search several species from a list** (asked 2026-12-05): paste or upload a species list (scientific
   or common names) and get the datasets holding any or all of them, with the per-species counts, and the
   map of where each was recorded. Needs: matching each line to the index (and reporting the lines that

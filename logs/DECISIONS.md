@@ -843,3 +843,24 @@ entry.
 - **Rejected:** removing the footer link until a statement existed. A short honest statement is more useful than
   none, and it gives people a way to report problems.
 - **Needs the project lead's confirmation:** the reply time in the statement (10 working days).
+
+## 2026-12-17 18:47 AST — Quick decisions: reply time, log redaction, OBIS-SEAMAP, account security
+- **Accessibility reply time confirmed** by the project lead: 10 working days, as published on both statement pages
+  (open since 2026-12-06 13:17). No page changes.
+- **Worker log redaction: left off**, the project lead's call. Logs keep query strings for at most 7 days; only
+  searches made without JavaScript put words there. The privacy section already says so, so it stays as it is.
+- **OBIS-SEAMAP broken DOIs: tell them.** Rechecked 2026-12-17: all 21 DOIs (prefix 10.82144) still resolve to
+  `seamap.env.duke.edu/dataset/<n>` pages answering 404, while the homepage is up and now links only to models, the
+  IPT and the OBIS mapper. The dataset pages look retired rather than moved. Claude drafted a note
+  (`logs/2026-12-17_obis-seamap_note.md`) for the project lead to send from their own email to the contact address on
+  the OBIS-SEAMAP homepage. 20 of the 21 entries have another route through GBIF or OBIS; one (SEATAG - Guadeloupe &
+  Saint-Martin) has only its DataONE copy.
+- **Account security:** two-factor login is on for the project lead's GitHub and Cloudflare accounts. The GitHub
+  organisation has one owner; a second owner is recommended so the project doesn't depend on one account. Open.
+- **Still to do by hand:** check `https://www.gbif.org/privacy` (linked from the privacy section) in a browser; it
+  sits behind a bot check that scripts can't pass.
+
+## 2026-12-17 18:49 AST — GBIF privacy link corrected
+- Checked by hand by the project lead: `https://www.gbif.org/privacy` doesn't work; GBIF's privacy policy is at
+  `https://www.gbif.org/terms/privacy-policy`. Both privacy sections (Acerca de and About) now link there. This
+  closes the "check by hand" items of 2026-12-06 13:01 and 2026-12-17 18:47.
