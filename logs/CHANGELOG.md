@@ -245,3 +245,12 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `site/css/site.css`: colours `--sea-ink`, `--mark-ink` and three greys darkened for contrast; links in running text
   underlined; focus outline rule that reaches every button; skip-link, chart-table and focused-municipio styles.
 - README: the website section lists the statement pages and the accessibility house rules.
+
+## 2026-12-16 21:45 AST — Canonical links and sitemap
+
+- Added `<link rel="canonical">` to the ten pages (`site/` and `site/en/`), each pointing to its own
+  `https://basebiobori.org/...` address, to fix Search Console's "Duplicate without user-selected
+  canonical" (www and non-www both served the pages).
+- Added `site/sitemap.xml`: the ten pages with their es/en hreflang pairs.
+- Outside the repo: a Cloudflare Single Redirect sends `www.basebiobori.org/*` to
+  `https://basebiobori.org/${1}` (301, query string kept).
