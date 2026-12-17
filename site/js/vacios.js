@@ -1,7 +1,7 @@
 // =============================================================================
 // vacios.js — the «Vacíos y metas» / «Gaps and goals» page of base-bio-bori
 // Purpose : read the gap numbers and draw them (where, what, when). Nothing here is typed in by hand.
-// Inputs  : ../data/vacios.json (scripts/09_build_site_data.py, from steps 06–08), ../data/grid.json and
+// Inputs  : ../data/vacios.json (scripts/10_build_site_data.py, from steps 06–08), ../data/grid.json and
 //           the municipio layers (step 01). Map drawing: map.js.
 // Language: runs site/vacios/ (Spanish) and site/en/gaps/ (English); t(es, en) picks the text.
 // =============================================================================

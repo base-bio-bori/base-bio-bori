@@ -2,7 +2,7 @@
 // explorar.js — the Explorar page of base-bio-bori
 // Purpose : Filter the catalog by place, text, taxon group, theme and data type; show the GBIF
 //           record grid; list the matching datasets in four groups; export them as a CSV.
-// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/09_build_site_data.py),
+// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/10_build_site_data.py),
 //           ../data/pr_municipios.geojson, ../data/pr_costa.geojson (step 01). Map drawing: map.js.
 // Outputs : a CSV built in the browser (nothing is sent anywhere)
 // Language: the same script runs site/explorar/ (Spanish) and site/en/explore/ (English); t(es, en) picks
@@ -56,8 +56,8 @@ const LEGEND_SETS = t('<b>Lo que encontraste</b><i class="found"></i>registros e
                       '<b>What you found</b><i class="found"></i>GBIF records from those datasets (≈ 2 km cells) <i class="site"></i>studies at a site');
 const LEGEND_SP = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio',
                     '<b>What you found</b><i class="found"></i>GBIF records of the species (≈ 2 km cells) <i class="site"></i>studies at a site');
-const LEGEND_SP_BLOCK = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie, en bloques de ≈ 10 km (especie amenazada) <i class="site"></i>estudios en un sitio',
-                          '<b>What you found</b><i class="found"></i>GBIF records of the species, in ≈ 10 km blocks (threatened species) <i class="site"></i>studies at a site');
+const LEGEND_SP_BLOCK = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie, en bloques de ≈ 10 km (especie sensible) <i class="site"></i>estudios en un sitio',
+                          '<b>What you found</b><i class="found"></i>GBIF records of the species, in ≈ 10 km blocks (sensitive species) <i class="site"></i>studies at a site');
 Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, coast, cat, grid], syn]) => {
   SYN = syn.groups; STOP = new Set(syn.stop);
   ({ g: G, munis } = BBB.drawBase(svg, munisFC, coast));
@@ -241,8 +241,8 @@ function render() {
                                 `${filt.sp.short}: GBIF records in ${fmt(nc)} of the place's ${fmt(cells.size)} ≈ 2 km cells.`)
         : t(`${filt.sp.short}: sin registros con coordenadas en GBIF en este lugar (lo que no quiere decir que no esté).`,
             `${filt.sp.short}: no GBIF records with coordinates in this place (which does not mean it is absent).`);
-    } else here.textContent = t(`${filt.sp.short} es una especie amenazada: su mapa se generaliza a bloques de ≈ 10 km y no se cruza con el lugar. Para datos precisos, contacta a quien tiene los datos.`,
-                                `${filt.sp.short} is a threatened species: its map is generalised to ≈ 10 km blocks and is not matched against the place. For precise data, contact the data holder.`);
+    } else here.textContent = t(`${filt.sp.short} es una especie sensible (amenazada o en una lista de conservación): su mapa se generaliza a bloques de ≈ 10 km y no se cruza con el lugar. Para datos precisos, contacta a quien tiene los datos.`,
+                                `${filt.sp.short} is a sensitive species (threatened or on a conservation list): its map is generalised to ≈ 10 km blocks and is not matched against the place. For precise data, contact the data holder.`);
     $('count').appendChild(here);
   }
   $('download').disabled = total === 0;
@@ -599,7 +599,7 @@ function applyPlaces(places) {
 // A. The species index (scripts/07 and 08 → data/species/): every species with GBIF records in Puerto
 //    Rico, with its Spanish and English common names, its datasets and its ≈ 2 km cells. A search loads
 //    one slice, names/n_<first 3 letters of the first word>.json; choosing a species loads one detail file,
-//    sp/<id % buckets>.json. Nothing is sent anywhere. Threatened species (IUCN CR/EN/VU) come as 0.1° blocks.
+//    sp/<id % buckets>.json. Nothing is sent anywhere. Sensitive species (IUCN CR/EN/VU, or on a list of step 08) come as 0.1° blocks.
 // B. If the index is missing or has no match (genera, families, names it lacks), GBIF is asked live:
 //   1. GBIF backbone: scientific names (species/suggest) and common names (species/search, vernacular)
 //   2. kept only if GBIF has records of it in Puerto Rico (country = PR), most records first
@@ -611,7 +611,7 @@ const API = 'https://api.gbif.org/v1', BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099
 const RANKS = ['SPECIES', 'SUBSPECIES', 'GENUS', 'FAMILY', 'ORDER', 'CLASS'];
 const RANK_LABEL = t({ SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' },
                      { SPECIES: 'species', SUBSPECIES: 'subspecies', GENUS: 'genus', FAMILY: 'family', ORDER: 'order', CLASS: 'class' });
-const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 09
+const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 10
 const cache = new Map();
 let SPMETA;                                                         // undefined: not asked yet; null: no index
 const spMeta = () => SPMETA !== undefined ? Promise.resolve(SPMETA)
@@ -621,8 +621,11 @@ const spFile = path => {                                            // a missing
   return cache.get(path);
 };
 const words = t => norm(t).replace(/[^a-z0-9]+/g, ' ').trim();
-// Index rows: [id, scientific name, [Spanish], [English], PR records, group, rank, IUCN]. Every word typed must
+// Index rows: [id, scientific name, [Spanish], [English], PR records, group, rank, IUCN, [lists]]. Every word typed must
 // start a word of one name. Exact names first, then names that start with what was typed, then by records.
+const LIST_LABEL = { 'ESA': 'ESA', 'FWS-SOC': t('FWS especie de interés', 'FWS species of concern'), 'DRNA-6766': t('DRNA Reglamento 6766', 'DRNA Regulation 6766'),
+                     'PRSWAP-2025': t('DRNA prioridad de conservación (borrador 2025)', 'DRNA conservation priority (2025 draft)') };
+const statusText = c => [c.iucn ? `${t('UICN', 'IUCN')} ${c.iucn}` : '', ...(c.lists || []).map(l => LIST_LABEL[l] || l)].filter(Boolean).join(' · ');
 async function indexSuggest(text) {
   const meta = await spMeta();
   if (!meta) return null;
@@ -643,7 +646,7 @@ async function indexSuggest(text) {
     if (best < 9) out.push([best, r]);
   }
   out.sort((a, b) => a[0] - b[0] || b[1][4] - a[1][4]);
-  return out.slice(0, 6).map(([, r]) => ({ id: r[0], name: r[1], es: r[2], en: r[3], n: r[4], group: r[5], rank: r[6], iucn: r[7] }));
+  return out.slice(0, 6).map(([, r]) => ({ id: r[0], name: r[1], es: r[2], en: r[3], n: r[4], group: r[5], rank: r[6], iucn: r[7], lists: r[8] || [] }));
 }
 const gbif = path => {
   if (!cache.has(path)) cache.set(path, fetch(API + path)
@@ -708,7 +711,7 @@ function showSuggestions(found, head, fine) {
     b.innerHTML = '<i></i><span></span><small></small>';
     b.children[0].textContent = c.name;
     b.children[1].textContent = (BBB.EN ? [c.en[0], c.es[0]] : [c.es[0], c.en[0]]).filter(Boolean).join(' · ');   // the page's language first
-    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} ${t('registros', 'records')}`, c.iucn ? `${t('UICN', 'IUCN')} ${c.iucn}` : ''].filter(Boolean).join(' · ');
+    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} ${t('registros', 'records')}`, statusText(c)].filter(Boolean).join(' · ');
     b.onclick = () => chooseSpecies(c);
     box.appendChild(b);
   }
@@ -734,7 +737,7 @@ async function chooseSpecies(c) {
     const phrases = [c.name, ...c.es, ...c.en].map(t => ' ' + words(t) + ' ').filter(t => t.trim().length > 3);
     const short = c.name.includes(' ') ? c.name.replace(/^(\S)\S+ /, '$1. ') : c.name;
     const common = BBB.EN ? c.en[0] || c.es[0] : c.es[0] || c.en[0];
-    const label = c.name + (common ? ` (${common})` : '') + (c.iucn ? ` · ${t('UICN', 'IUCN')} ${c.iucn}` : '');
+    const label = c.name + (common ? ` (${common})` : '') + (statusText(c) ? ` · ${statusText(c)}` : '');
     filt.sp = { key, name: c.name, short, label, n: c.n, byRow, phrases, cells, blocks, iucn: c.iucn || null };
     filt.q = []; $('q').value = ''; $('sugg').hidden = true; lastPlaces = '';
     resetPages(); render();

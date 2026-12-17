@@ -1,7 +1,7 @@
 // =============================================================================
 // inicio.js — the homepage of base-bio-bori: draw the preview map and fill the numbers.
 // Everything else lives on Explorar. Runs site/index.html (Spanish) and site/en/index.html (English).
-// Inputs: data/catalog.json, data/grid.json (scripts/09_build_site_data.py), data/pr_*.geojson (step 01).
+// Inputs: data/catalog.json, data/grid.json (scripts/10_build_site_data.py), data/pr_*.geojson (step 01).
 // =============================================================================
 const $ = id => document.getElementById(id), { t } = BBB;
 const TAXA = ['aves', 'plantas', 'corales', 'peces', 'anfibios y reptiles', 'mamíferos', 'invertebrados', 'hongos', 'microorganismos'];

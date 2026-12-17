@@ -864,3 +864,36 @@ entry.
 - Checked by hand by the project lead: `https://www.gbif.org/privacy` doesn't work; GBIF's privacy policy is at
   `https://www.gbif.org/terms/privacy-policy`. Both privacy sections (Acerca de and About) now link there. This
   closes the "check by hand" items of 2026-12-06 13:01 and 2026-12-17 18:47.
+
+## 2026-12-17 19:27 AST — Sensitive species: every list, every category (step 08)
+- **Rule, set by the project lead:** protect biodiversity first and speak for non-human species. A species is
+  sensitive (its map shown only as 0.1° ≈ 10 km blocks) if ANY of these lists names it, in ANY category, official
+  or not: IUCN CR/EN/VU (as before); the U.S. Endangered Species Act (Endangered, Threatened, Proposed); FWS Species
+  of Concern; DRNA Regulation 6766 (all categories, including DD and LR); and the Species of Greatest Conservation
+  Need in DRNA's draft 2025 Puerto Rico State Wildlife Action Plan (all categories, including DD and LR).
+  Narrower options (ESA E/T only; leaving out Species of Concern) were offered and declined.
+- **Is Regulation 6766 current?** Checked 2026-12-17 at the project lead's request: no amendment or successor
+  found; a December 2022 federal rule (Eugenia woodburyana) still cites it as current law, and 2026 planning
+  documents still refer to it. Its Article 3.06 requires a review of the list every 5 years; none is published.
+  The draft Wildlife Action Plan (posted 18 Feb 2026, comments closed 20 Mar 2026) is DRNA's newest assessment, so
+  it is used too, as a draft. When DRNA publishes the final plan or a revised regulation, swap the source.
+- **Sources:**
+  - ESA: FWS ECOS species export filtered by current range state PR (74 E/T/proposed, 66 Species of Concern), plus
+    NOAA Fisheries' Puerto Rico list (17 marine species: sea turtles, corals, Nassau grouper, queen conch, giant
+    manta, two sharks, sperm whale). ECOS's range data leave out most NOAA species (e.g. elkhorn coral), hence both.
+  - Regulation 6766: the State Department registry copy (app.estado.gobierno.pr, 3.8 MB, scanned 2004). Its text
+    layer is too garbled to parse, so Appendix 1 was transcribed by hand from the page images (a subagent, then
+    checked here): 132 entries, the same total as the draft plan's Table 10; every plant also appears in DRNA's own
+    plant list (drna.pr.gov). Printed spellings kept; the clean name fixes only OCR spacing.
+  - Draft plan: drna.pr.gov PDF (14.5 MB, 345 pp.); the SGCN table (pp. 49–63) parsed in the script: 351 species,
+    category totals equal to its Table 11.
+- **Matching:** GBIF backbone species/match. Subspecies, varieties and populations (DPS) mark the whole species
+  (the map can't tell them apart). «Hippocampus spp.» marks every seahorse in the index. Three names fixed by hand
+  in the script (two plovers listed under the new genus Anarhynchus; «Aurodendron», misspelt in the regulation).
+  Left unmatched: PRSWAP «Bispirina brunnea» («Magnificent Feather Duster»): the common name points to
+  Sabellastarte magnifica and the scientific name to Bispira brunnea, so it is not guessed.
+- **Result (build 2026-12-17):** 423 species on a list, 402 with Puerto Rico records. Sensitive species on the site:
+  392 → 665 (273 added). The Vacíos «Amenazadas» column stays IUCN CR/EN/VU, as its note says.
+- **Pipeline renumbered** so the new step runs after the species index: see CHANGELOG.
+- **OBIS-SEAMAP:** the project lead sent the note (`logs/2026-12-17_obis-seamap_note.md`) on 2026-12-17. Awaiting
+  reply; if they send new DOIs, update the 21 entries.

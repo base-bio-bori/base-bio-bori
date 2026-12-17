@@ -261,3 +261,21 @@ Append-only record of structural changes (created, archived, moved, renamed).
   now points to the note; added a second GitHub owner under Tooling.
 - (2026-12-17 18:49) `site/acerca/index.html`, `site/en/about/index.html`: GBIF privacy link changed to
   `https://www.gbif.org/terms/privacy-policy`.
+
+## 2026-12-17 19:27 AST — Step 08 (sensitive-species lists); pipeline renumbered
+- New: `scripts/08_build_sensitive_list.py`.
+- Renamed (git mv), with every reference updated in scripts, READMEs, site pages and site scripts:
+  `scripts/08_build_record_years.py` → `scripts/09_build_record_years.py`;
+  `scripts/09_build_site_data.py` → `scripts/10_build_site_data.py`;
+  `scripts/10_build_logo.py` → `scripts/11_build_logo.py`.
+  Older log entries keep the old numbers.
+- `scripts/10_build_site_data.py`: reads the newest `sensitive_<date>.json` (required when the species index
+  exists); species name rows gain a 9th field, `lists`; listed species get 0.1° blocks.
+- `site/js/explorar.js`: shows the lists beside the IUCN category; «amenazada» → «sensible» in the map legend and
+  message. `site/acerca/`, `site/en/about/`: sensitive-data section lists the sources. `site/vacios/`,
+  `site/en/gaps/`: roadmap item «Más especies protegidas» removed (done). Footers of the ten pages: «especies
+  sensibles» / «sensitive species».
+- `site/data/species/` rebuilt (all name and detail files).
+- Data outside the repo: `D:\basebiobori_data\raw\sensitive_lists\2026-12-17\` (regulation PDF, its transcription,
+  DRNA plant list, draft plan PDF, ECOS and NOAA answers); `D:\basebiobori_data\derived\sensitive_lists\`; the
+  derived README gains a section.

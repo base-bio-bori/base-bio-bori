@@ -25,7 +25,7 @@ the outcome and strike it here.
 - **Rescue copies in Zenodo (protection F).** Deferred since 2026-12-05.
 - **OBIS-SEAMAP broken DOIs.** 21 DOIs (prefix 10.82144) land on 404 pages since the
   publisher moved its pages; telling them is the project lead's call. See `DECISIONS.md` 17:39.
-  Decided 2026-12-17 to tell them: draft in `logs/2026-12-17_obis-seamap_note.md`, to be sent by the project lead.
+  Decided 2026-12-17 to tell them; the project lead sent the note (`logs/2026-12-17_obis-seamap_note.md`) the same day. Awaiting reply.
 
 ## Data and geography
 - **Isla Monito** is missing from the Census land layer (it lies inside the 9 nmi zone, so
@@ -42,7 +42,9 @@ the outcome and strike it here.
 - ~~Species index for Puerto Rico~~ and ~~per-species maps~~: built 2026-12-06 (steps 07, 08; DECISIONS). Still open:
   - **Puerto Rican common names** from real sources (DRNA lists, field guides; the project lead chooses
     them): GBIF gives a Spanish name for only 5,000 of 23,239 species, and «pájaro carpintero» finds nothing.
-  - **ESA and DRNA Regulation 6766 sensitive lists** on top of IUCN CR/EN/VU.
+  - ~~**ESA and DRNA Regulation 6766 sensitive lists** on top of IUCN CR/EN/VU.~~ Done 2026-12-17 (step 08; DECISIONS 19:27).
+  - **Sensitive lists to watch:** DRNA's final Wildlife Action Plan (replaces the 2025 draft), a revised Regulation 6766,
+    and PRSWAP «Bispirina brunnea» (unmatched: ask DRNA which species it is). Rerun step 08 when one changes.
   - **Records identified only to genus or family** aren't in the index (live GBIF covers those names).
   - **Index size in git:** 15.4 MB per rebuild. Consider publishing `site/data/species/` with the deploy instead.
 - **Gazetteer:** barrios, forests and reserves, bays, cays and other place names beyond municipios.
