@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://basebiobori.org/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/explorar/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/explorar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/explore/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/explorar/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/explore/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/explorar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/explore/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/explorar/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/vacios/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/vacios/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/gaps/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/vacios/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/gaps/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/vacios/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/gaps/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/vacios/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/acerca/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/acerca/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/acerca/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/acerca/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/acerca/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/accesibilidad/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/accesibilidad/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/accessibility/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/accesibilidad/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/accessibility/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/accesibilidad/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/accessibility/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/accesibilidad/"/>
+  </url>
+</urlset>
