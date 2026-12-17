@@ -254,3 +254,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Added `site/sitemap.xml`: the ten pages with their es/en hreflang pairs.
 - Outside the repo: a Cloudflare Single Redirect sends `www.basebiobori.org/*` to
   `https://basebiobori.org/${1}` (301, query string kept).
+
+## 2026-12-17 18:47 AST — OBIS-SEAMAP note; revisit list tidied
+- New: `logs/2026-12-17_obis-seamap_note.md` (draft note listing the 21 broken DOIs, for the project lead to send).
+- `logs/revisit.md`: struck the «Privacidad page» item (done in the 2026-12-06 privacy rewrite); the OBIS-SEAMAP item
+  now points to the note; added a second GitHub owner under Tooling.
+- (2026-12-17 18:49) `site/acerca/index.html`, `site/en/about/index.html`: GBIF privacy link changed to
+  `https://www.gbif.org/terms/privacy-policy`.
