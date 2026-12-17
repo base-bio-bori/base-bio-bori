@@ -5,7 +5,7 @@
 # ]
 # ///
 # =============================================================================
-# 09_build_site_data.py
+# 10_build_site_data.py
 # Purpose : Write the small files the website loads in the browser:
 #           1. catalog.json: one compact record per catalog entry, with only what the pages need
 #              to list, filter (text, taxon group, data type, place) and cite. The full catalog
@@ -20,14 +20,15 @@
 # Inputs  : catalog/datasets.jsonl (step 03)
 #           D:\basebiobori_data\derived\gbif_grid\grid_<date>.json (step 06; the newest is used)
 #           D:\basebiobori_data\derived\gbif_species\species_<date>.json (step 07; the newest is used)
+#           D:\basebiobori_data\derived\sensitive_lists\sensitive_<date>.json (step 08; the newest is used; required with the index)
 #           D:\basebiobori_data\raw\gbif_grid\<date>\cells.jsonl (step 06: every cell asked, with or without records)
-#           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 08; must come from the same grid)
+#           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 09; must come from the same grid)
 # Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
 #           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
 #           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json   (section 4)
 #           site/data/vacios.json    (section 5)
 #           Rows are arrays in the order of "fields" (about half the size of objects).
-# Run     : uv run scripts/09_build_site_data.py    (after steps 03, 06, 07 and 08)
+# Run     : uv run scripts/10_build_site_data.py    (after steps 03, 06, 07, 08 and 09)
 # =============================================================================
 
 # %% ⚙️ Settings
@@ -47,7 +48,8 @@ NAME_PREFIX_LEN = 3            # name slices are keyed by the first 3 letters of
 NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "or"]   # filler words: no slice of their own (they would hold
                                # most names); the site reads this list from meta.json and never picks a slice by them
 SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
-SENSITIVE_BLOCK_DEG = 0.1      # IUCN CR/EN/VU species: cells shown as 0.1° blocks (≈ 10 km), never ≈ 2 km (AGENTS.md rule 3)
+SENSITIVE_BLOCK_DEG = 0.1      # sensitive species (IUCN CR/EN/VU, or on any list of step 08): cells shown as 0.1° blocks (≈ 10 km),
+                               # never ≈ 2 km (AGENTS.md rule 3)
 # Vacíos y metas (section 5):
 RECENT_FROM_YEAR = 2018        # «recent» = recorded in 2018 or later: the first full year after Hurricane María (20 Sept 2017)
 
@@ -61,6 +63,7 @@ GRID_DIR = Path(r"D:\basebiobori_data\derived\gbif_grid")
 OUT = PROJECT_ROOT / "site" / "data" / "catalog.json"
 OUT_GRID = PROJECT_ROOT / "site" / "data" / "grid.json"
 SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
+SENSITIVE_DIR = Path(r"D:\basebiobori_data\derived\sensitive_lists")
 OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
 RAW_GRID_DIR = Path(r"D:\basebiobori_data\raw\gbif_grid")
 YEARS_DIR = Path(r"D:\basebiobori_data\derived\gbif_years")
@@ -114,6 +117,13 @@ spx_files = sorted(SPECIES_DIR.glob("species_*.json"))
 SPX = json.loads(spx_files[-1].read_text(encoding="utf-8")) if spx_files else None
 ds_groups = SPX["dataset_groups"] if SPX else {}
 print(f"{now()} 🧬 species index: {spx_files[-1].name if spx_files else 'none yet (run step 07); GBIF entries keep keyword groups'}")
+# Sensitive-species lists (step 08). Without them the species maps would show listed species at ≈ 2 km, so the
+# index is never published without a list.
+sens_files = sorted(SENSITIVE_DIR.glob("sensitive_*[0-9].json"))
+assert sens_files or not SPX, "species index found but no sensitive-species list: run step 08 first"
+SENS = json.loads(sens_files[-1].read_text(encoding="utf-8"))["species"] if sens_files else {}
+if sens_files:
+    print(f"{now()} 🛡️ sensitive lists: {sens_files[-1].name} ({len(SENS):,} species)")
 
 FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "gbif_keys", "taxa", "taxa_from", "types", "flags",
           "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link"]
@@ -191,7 +201,8 @@ else:
 #   species/meta.json         sizes and dates
 #   species/names/n_<xxx>.json  every species with a name word starting with «xxx» (scientific, Spanish or English;
 #                             the n_ prefix because «aux», «con», «nul», «prn» are reserved file names on Windows):
-#                             [id, scientific name, [Spanish names], [English names], PR records, group, rank, IUCN]
+#                             [id, scientific name, [Spanish names], [English names], PR records, group, rank, IUCN, [lists]]
+#                             lists: the step-08 lists naming the species (ESA, FWS-SOC, DRNA-6766, PRSWAP-2025)
 #                             A search for «coquí» loads names/n_coq.json only.
 #   species/sp/<n>.json       per species (id % SP_BUCKETS = n): {"k": GBIF key, "d": [[catalog row, records], …],
 #                             "c": [grid cell index, …]} or, for sensitive species, "b": [[w, s], …] 0.1° blocks instead of "c"
@@ -215,13 +226,14 @@ else:
     (tmpdir / "names").mkdir(parents=True); (tmpdir / "sp").mkdir()
     names, buckets, n_blocks = {}, {}, 0
     for i, (key, sp) in enumerate(sp_items):
-        row = [i, sp["name"], sp["es"], sp["en"], sp["pr_records"], sp["group"], sp["rank"], sp["iucn"]]
+        lists = sorted({t["list"] for t in SENS.get(key, {}).get("lists", [])})
+        row = [i, sp["name"], sp["es"], sp["en"], sp["pr_records"], sp["group"], sp["rank"], sp["iucn"], lists]
         prefixes = {w[:NAME_PREFIX_LEN] for nm in [sp["name"], *sp["es"], *sp["en"]] for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
         for pre in prefixes:
             names.setdefault(pre, []).append(row)
         d = sorted(([gbif_to_row[k], n] for k, n in sp["datasets"].items() if k in gbif_to_row), key=lambda x: -x[1])
         det = {"k": int(key), "d": d}
-        if sp["sensitive"]:   # generalise: which 0.1° blocks, never which ≈ 2 km cells
+        if sp["sensitive"] or lists:   # IUCN CR/EN/VU or on a list: which 0.1° blocks, never which ≈ 2 km cells
             blocks = set()
             for ci in sp["cells"]:
                 w, s_ = grid_cells_ws[int(ci)]
@@ -236,7 +248,7 @@ else:
         (tmpdir / "sp" / f"{b}.json").write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     meta = {"built": now(), "index_from": spx_files[-1].name, "species": len(sp_items), "name_prefix_len": NAME_PREFIX_LEN, "skip_words": NAME_SKIP_WORDS,
             "buckets": SP_BUCKETS, "grid_deg": SPX["grid_deg"], "sensitive_block_deg": SENSITIVE_BLOCK_DEG,
-            "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn"]}
+            "sensitive_from": sens_files[-1].name, "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn", "lists"]}
     (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     # Swap the new folder in whole, so the site never sees a half-written index.
     old = OUT_SPECIES.with_name("species.old")
@@ -262,13 +274,13 @@ else:
 #        GBIF name, species with an IUCN assessment (not NE / unknown), threatened (CR, EN, VU), datasets.
 years_files = sorted(YEARS_DIR.glob("years_*.json"))
 if not (grids and years_files and SPX):
-    print(f"{now()} ⚠️ vacios.json not written: needs steps 06, 07 and 08")
+    print(f"{now()} ⚠️ vacios.json not written: needs steps 06, 07 and 09")
 else:
     raw_grid = RAW_GRID_DIR / grids[-1].stem.removeprefix("grid_") / "cells.jsonl"
     asked = [json.loads(l) for l in raw_grid.read_text(encoding="utf-8").splitlines() if l.strip()]
     empty = [[round(c["w"], 5), round(c["s"], 5)] for c in asked if c["count"] == 0]
     Y = json.loads(years_files[-1].read_text(encoding="utf-8"))
-    assert Y["grid_from"] == grids[-1].name, f"years file is from {Y['grid_from']}, grid is {grids[-1].name}: rerun step 08"
+    assert Y["grid_from"] == grids[-1].name, f"years file is from {Y['grid_from']}, grid is {grids[-1].name}: rerun step 09"
     last, by_year, no_year = [], {}, 0
     for c in g["cells"]:
         yc = Y["cells"][c["cell"]]

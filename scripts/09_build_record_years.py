@@ -6,7 +6,7 @@
 # ]
 # ///
 # =============================================================================
-# 08_build_record_years.py
+# 09_build_record_years.py
 # Purpose : Count GBIF records with coordinates per ≈ 2 km grid cell BY YEAR, so the site can show
 #           when each place was last recorded (Vacíos y metas, «Cuándo»). Counts only: no record,
 #           coordinate or media is downloaded («link, don't host»).
@@ -16,8 +16,8 @@
 # Inputs  : D:\basebiobori_data\derived\gbif_grid\grid_<date>.json (step 06; the newest is used, so the
 #           cells and their order match the grid the site uses)
 # Outputs : D:\basebiobori_data\raw\gbif_years\<RUN_LABEL>\cells.jsonl     GBIF answers, one line per cell
-#           D:\basebiobori_data\derived\gbif_years\years_<RUN_LABEL>.json   per cell: records by year (step 09 reads it)
-# Run     : uv run scripts/08_build_record_years.py [YYYY-MM-DD]   (≈ 10 min; resumable; progress every 500;
+#           D:\basebiobori_data\derived\gbif_years\years_<RUN_LABEL>.json   per cell: records by year (step 10 reads it)
+# Run     : uv run scripts/09_build_record_years.py [YYYY-MM-DD]   (≈ 10 min; resumable; progress every 500;
 #           give the run's date to resume it on a later day)
 # =============================================================================
 
