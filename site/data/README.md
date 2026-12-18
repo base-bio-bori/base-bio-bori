@@ -176,7 +176,8 @@ Written by `scripts/11_build_site_data.py` (section 6) from `D:\basebiobori_data
 `{"built", "fields", "sources", "places": [[name, kind, municipio, [w, s, e, n], [cells], shape], …]}`:
 - `kind`: `barrio` (901; Census TIGER/Line 2024 county subdivisions, clipped to land; the 38 «Municipio subdivision
   not defined» water polygons left out), `protected` (164; USGS PAD-US 4.1 fee layer, parcels merged by unit name;
-  411 local parks left out), and USGS GNIS natural features (2026-11-02): `island` 145, `bay` 101, `beach` 98,
+  411 local parks left out; El Yunque National Forest keeps only its parts within 10 km of the main body, so two
+  detached USFS parcels in Cayey–Guayama–Salinas and Florida–Manatí don't make it reach the south coast), and USGS GNIS natural features (2026-11-02): `island` 145, `bay` 101, `beach` 98,
   `cape` 198, `reef` 69 (GNIS «Bar»), `lake` 49, `swamp` 9, `summit` 306. GNIS rows with 0, 0 coordinates
   (GNIS's «none») are left out. GNIS has no forest or reserve class for Puerto Rico; those come from PAD-US.
 - `municipio`: the municipio (barrios, GNIS) or the municipios a protected area touches (comma-separated, cut at

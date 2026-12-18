@@ -334,7 +334,7 @@ cols = ["id", "title", "doi", "url", "repository", "licence", "scope", "coverage
         "first_year", "last_year", "published", "gbif_records_pr", "authors", "keywords", "series", "link_status",
         "other_copies", "citation"]
 buf = io.StringIO()
-w = csv.writer(buf, lineterminator="\r\n")
+w = csv.writer(buf, lineterminator="\n")   # LF: git stores LF, so a CRLF file would not match its checksum once deployed
 w.writerow(cols)
 for d in datasets:
     w.writerow([d["id"], d["title"], d["doi"], d["url"], d["repository"], "; ".join(d["licence"]) if isinstance(d["licence"], list) else d["licence"], d["scope"], d["coverage"],
