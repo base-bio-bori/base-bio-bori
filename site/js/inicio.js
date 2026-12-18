@@ -17,7 +17,6 @@ $('search').addEventListener('submit', e => {
 BBB.load().then(([munisFC, coast, cat, grid]) => {
   const { g } = BBB.drawBase($('map'), munisFC, coast);
   BBB.drawHeat(g.grid, grid, c => c[2]);
-  $('nsets').textContent = BBB.fmt(cat.entries.length);
   // Tiles: datasets tagged with the group, and records of the group in the grid.
   const ti = cat.fields.indexOf('taxa');
   for (const tx of TAXA) {
