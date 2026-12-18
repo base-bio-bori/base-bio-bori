@@ -28,7 +28,12 @@
 <main id="main">
 
 <section class="hero">
-  <h1>What we know about <b>Puerto Rico</b>'s biodiversity,<br class="wide"> and <mark>what we have yet to learn.</mark></h1>
+  <h1>What we know about <b>Puerto Rico</b>'s biodiversity,<br class="wide"> and <mark>what&nbsp;we have yet to learn.</mark></h1>
+</section>
+
+<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. -->
+<div class="hero-row">
+<section class="hero-find">
   <p class="lede">We take you to the original data, ready to download and cite.</p>
   <!-- Without JavaScript the form still works: explore/ reads ?q= too. -->
   <form class="search" id="search" role="search" action="explore/" method="get">
@@ -36,13 +41,10 @@
     <button type="submit">Search</button>
   </form>
   <p class="try">Try <a href="explore/#q=coqu%C3%AD">coquí</a>, <a href="explore/#q=El%20Yunque">El Yunque</a>, <a href="explore/#q=Luquillo">Luquillo</a>, <a href="explore/#taxa=corales">corals</a> or <a href="explore/#flags=invasoras">invasive species</a>.</p>
+  <p class="facts"><b>4.3 million</b> records, from the mountains to the reef.</p>
 </section>
 
-<section class="facts">
-  <b>4.3 million</b> records, from the mountains to the reef.
-</section>
-
-<section class="section">
+<section class="hero-map">
   <h2>Where the records are <span>and where they are missing</span></h2>
   <a class="preview" href="explore/" aria-label="Open the map to explore">
     <svg class="map" id="map" role="img" aria-label="Map of Puerto Rico showing the density of GBIF records"></svg>
@@ -50,6 +52,7 @@
   </a>
   <div class="legend" id="legend"></div>
 </section>
+</div>
 
 <section class="section">
   <h2>By group of organisms</h2>

@@ -30,7 +30,12 @@
 <main id="main">
 
 <section class="hero">
-  <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>,<br class="wide"> y <mark>lo que aún nos falta por conocer.</mark></h1>
+  <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>,<br class="wide"> y <mark>lo&nbsp;que aún nos falta por conocer.</mark></h1>
+</section>
+
+<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. -->
+<div class="hero-row">
+<section class="hero-find">
   <p class="lede">Te llevamos a los datos originales, listos para descargar y citar.</p>
   <!-- Without JavaScript the form still works: explorar/ reads ?q= too. -->
   <form class="search" id="search" role="search" action="explorar/" method="get">
@@ -38,13 +43,10 @@
     <button type="submit">Buscar</button>
   </form>
   <p class="try">Prueba con <a href="explorar/#q=coqu%C3%AD">coquí</a>, <a href="explorar/#q=El%20Yunque">El Yunque</a>, <a href="explorar/#q=Luquillo">Luquillo</a>, <a href="explorar/#taxa=corales">corales</a> o <a href="explorar/#flags=invasoras">especies invasoras</a>.</p>
+  <p class="facts"><b>4.3 millones</b> de registros, de la montaña al arrecife.</p>
 </section>
 
-<section class="facts">
-  <b>4.3 millones</b> de registros, de la montaña al arrecife.
-</section>
-
-<section class="section">
+<section class="hero-map">
   <h2>Dónde están los registros <span>y dónde faltan</span></h2>
   <a class="preview" href="explorar/" aria-label="Abrir el mapa para explorar">
     <svg class="map" id="map" role="img" aria-label="Mapa de Puerto Rico con la densidad de registros de GBIF"></svg>
@@ -52,6 +54,7 @@
   </a>
   <div class="legend" id="legend"></div>
 </section>
+</div>
 
 <section class="section">
   <h2>Por grupo de organismos</h2>

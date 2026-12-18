@@ -1343,3 +1343,17 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
 - **Rejected:** a live map of each layer (third-party requests from the visitor's browser; decision F3 in the
   brainstorm); clip code for vector layers or STAC collections (too varied for one template; their access links say
   how).
+
+## 2026-12-18 14:38 AST — Homepage: larger headline, search and map side by side
+- **Project lead:** make the headline big for impact, and put the search and the map on one row, without losing the
+  search hint inside the field.
+- **Layout:** the headline across the page (up to 88 px; three lines in both languages from 900 to 2560 px wide);
+  below it, from 1180 px, two columns (search, examples and «4.3 millones» left; map and legend right). Below
+  1180 px the map goes under the search, full width: the map is about 4 times wider than tall, so in a column of a
+  narrower window it would be under 130 px high. Measured: map fully in view on arrival from 1180 px (1280×720 to
+  2560×1440); 90–92 % in view at 900×700 and 1024×768.
+- **Search hint kept in full:** 18 px text at most in the narrower column (fits 1180–2560 px); on phones the
+  «Buscar» button goes under the field and the text scales with the screen (fits from 320 px). Measured with the
+  page's own font, both languages.
+- «lo que» / «what we» joined by a non-breaking space, so the highlighted phrase never starts with a lone word at a
+  line's end.
