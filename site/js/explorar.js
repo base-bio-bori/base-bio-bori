@@ -349,7 +349,10 @@ function row(e, k) {
                 [...e.taxa, ...e.types].map(tag).join(', ')].filter(Boolean);
   p.textContent = bits.join(' · ');
   if (e.series) p.append(t(` · Parte de: ${e.series}`, ` · Part of: ${e.series}`));
-  if (e.link === 'sin acceso') { const d = document.createElement('span'); d.className = 'dead'; d.textContent = t(' · enlace sin acceso en la última comprobación', ' · link unreachable at the last check'); p.appendChild(d); }
+  if (e.link === 'sin acceso') { const d = document.createElement('span'); d.className = 'dead'; d.textContent = t(' · enlace sin acceso en la última comprobación', ' · link unreachable at the last check'); p.appendChild(d);
+    if (e.alt) {   // another copy of the same dataset, so the data can still be reached
+      const o = document.createElement('a'); o.href = e.alt[1]; o.target = '_blank'; o.rel = 'noopener'; o.textContent = t(`ábrelo en ${repoName(e.alt[0])}`, `open it in ${repoName(e.alt[0])}`);
+      p.append(t('; ', '; ')); p.appendChild(o); } }
   li.appendChild(p);
   // Hover: outline the entry's extent on the map, when it is a box worth drawing.
   if (e.bbox && e.coverage !== 'amplio') {

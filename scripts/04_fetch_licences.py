@@ -6,16 +6,22 @@
 # ///
 # =============================================================================
 # 04_fetch_licences.py
-# Purpose : Phase 2. Read the licence of every catalog entry whose home is DataONE or
-#           Harvard Dataverse and that has none yet. Their search results (step 02) carry
-#           no licence, so each entry's HOME record's own metadata is fetched, saved byte
-#           for byte, and the licence text is pulled out of it. Nothing is guessed: no
-#           licence found stays «no indicada», and "public data" or a disclaimer is not
-#           read as a licence.
+# Purpose : Phase 2. Read the licence of every catalog entry that has none yet from its HOME
+#           record's own metadata: DataONE and Harvard Dataverse (their search results carry no
+#           licence), and since 2026-12-18 DataCite and the Forest Service archive too (their
+#           search results had none; DataCite records gain licences over time). Each document is
+#           saved byte for byte and the licence text pulled out of it. Nothing is guessed: no
+#           licence found stays «no indicada», and "public data" or a disclaimer is not read as a
+#           licence. A U.S. federal publisher is NOT taken to mean public domain: some of their
+#           datasets are by non-federal authors, so only what the record states counts.
 # Inputs  : catalog/datasets.jsonl (step 03; uses home_repository, home_id, doi, licence_status)
 #           DataONE  https://cn.dataone.org/cn/v2/object/<pid>   the metadata document itself
 #                    (EML, ISO 19139, FGDC or schema.org JSON-LD, by member node)
 #           Dataverse https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:<doi>
+#           DataCite  https://api.datacite.org/dois/<doi>   rightsList; for KNB and EDI DOIs with none,
+#                     then the EML in DataONE (cn.dataone.org/cn/v2/object/doi:<doi>)
+#           Forest Service RDA  https://www.fs.usda.gov/rds/archive/products/<ID>/_metadata_<ID>.xml (FGDC)
+#           data.gov  the landing page DataCite points to (EPA datasets), whose "license" field names a licence page
 # Outputs : D:\basebiobori_data\raw\phase2_repositories\<RUN_LABEL>\licence_docs\
 #             <repo>\<sha1 of id>.xml|json   raw metadata, byte for byte (read-only once written)
 #             manifest.csv                   id → file, fetched time, status
@@ -43,7 +49,8 @@ MAX_TEXT = 400                 # licence text kept verbatim up to this many char
 # ISO 19139 and FGDC constraint fields also hold citations, disclaimers and "accessLevel: Public".
 # Keep one only if it actually speaks of a licence or rights; never read openness as a licence.
 RIGHTS_WORDS = ["licen", "creative commons", "creativecommons", "cc0", "cc-by", "cc by", "public domain",
-                "publicdomain", "copyright", "rights reserved", "terms of use", "data use", "data policy", "usage policy"]
+                "publicdomain", "copyright", "rights reserved", "terms of use", "data use", "data policy", "usage policy",
+                "without additional permission"]   # the Forest Service archive's grant: «can be used without additional permissions or fees»
 # Texts that state nothing (FGDC "None", "N/A"): kept in the table, but not counted as a licence.
 EMPTY_TEXTS = {"none", "none.", "n/a", "na", "unknown", "not applicable", "null", "-"}
 
@@ -111,6 +118,9 @@ def licence_label(t: str) -> str:
     low = t.lower()
     if "publicdomain/zero" in low or "cc0" in low or "waived all rights" in low or "public domain dedication" in low:
         return "CC0-1.0"
+    # EPA's licence page (read 2026-12-18): «all data produced by the U.S EPA is by default in the public domain»
+    if "pasteur.epa.gov/license" in low:
+        return "U.S. public domain (EPA Data License)"
     m = re.search(r"licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", low) or re.search(r"cc[- ](by(?:-nc)?(?:-sa|-nd)?)[- ](\d\.\d)", low)
     if m:
         return f"CC-{m.group(1).upper().replace(' ', '-')}-{m.group(2)}"
@@ -145,17 +155,23 @@ def from_xml(body: bytes) -> tuple[str, str, str]:
     for e in els:
         if local(e.tag) == "intellectualRights" and text_of(e):
             return fmt, "intellectualRights", text_of(e)
-    # ISO 19139 (otherConstraints, useLimitation) and FGDC (useconst, accconst): rights wording only.
+    # ISO 19139 (otherConstraints, useLimitation) and FGDC (useconst, accconst): rights wording only, and only the
+    # sentence that carries it (these fields run on into citations and disclaimers). FGDC fields were taken whole until
+    # 2026-12-18, which read «None. Users are advised…» and an acknowledgement request as licences.
     for field in ["otherConstraints", "useLimitation", "useconst", "accconst"]:
         for e in els:
             if local(e.tag) == field:
-                t = text_of(e)
-                if t and (field in ("useconst", "accconst") or any(w in t.lower() for w in RIGHTS_WORDS)):
-                    return fmt, field, t
+                # a sentence ends after a word of 2+ lower-case letters, so «U.S. Government» is not cut
+                for sentence in re.split(r"(?<=[a-z]{2}[.;])\s+(?=[A-Z])", text_of(e)):
+                    if any(w in sentence.lower() for w in RIGHTS_WORDS):
+                        return fmt, field, sentence
     return fmt, "", ""
 
 
 def from_json(body: bytes, repo: str) -> tuple[str, str, str]:
+    if repo == "datagov":    # catalog.data.gov dataset page (HTML): its embedded "license": "<url>"
+        m = re.search(rb'"license"\s*:\s*"([^"]+)"', body)
+        return "data.gov page", ("license" if m else ""), (m.group(1).decode() if m else "")
     j = json.loads(body)
     if repo == "dataverse":
         lv = j.get("data", {}).get("latestVersion", {})
@@ -165,6 +181,10 @@ def from_json(body: bytes, repo: str) -> tuple[str, str, str]:
         if lv.get("termsOfUse"):
             return "Dataverse API", "termsOfUse", clean(lv["termsOfUse"])
         return "Dataverse API", "", ""
+    if repo == "datacite":   # DataCite REST API: attributes.rightsList [{rights, rightsUri}]
+        rl = j.get("data", {}).get("attributes", {}).get("rightsList") or []
+        t = clean(" ".join(f"{r.get('rights', '')} {r.get('rightsUri', '')}" for r in rl))
+        return "DataCite API", ("rightsList" if t else ""), t
     lic = j.get("license")   # schema.org JSON-LD (BCO-DMO, HydroShare, OBIS): a string, an object or a list
     vals = lic if isinstance(lic, list) else [lic]
     t = clean(" ".join(v.get("url") or v.get("@id") or v.get("name") or "" if isinstance(v, dict) else str(v) for v in vals if v))
@@ -175,12 +195,12 @@ def from_json(body: bytes, repo: str) -> tuple[str, str, str]:
 # =============================================================================
 entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
 todo = [e for e in entries
-        if e["home_repository"].split(" ")[0] in ("dataone", "dataverse")
+        if e["home_repository"].split(" ")[0] in ("dataone", "dataverse", "datacite", "usfs_rda")
         # «no indicada», or found by this step before: the output table is rebuilt whole each run, so a licence
         # an earlier run found must be read again (from the document on disk) or step 03 would lose it (bug fixed 2026-12-18)
         and (e["licence_status"] == "no indicada" or (e.get("licence_source") or "").endswith("(step 04)") or not ONLY_MISSING)]
 assert all(e.get("home_id") for e in todo), "catalog has no home_id: rerun step 03 first"
-print(f"{now()} 🚀 licences for {len(todo):,} catalog entries (home DataONE / Dataverse"
+print(f"{now()} 🚀 licences for {len(todo):,} catalog entries (home DataONE / Dataverse / DataCite / Forest Service"
       f"{', licence «no indicada»' if ONLY_MISSING else ''}) → {DOC_DIR}", flush=True)
 
 # %% 4. Fetch (resumable), parse, record
@@ -189,37 +209,56 @@ rows, t0, fetched = [], time.time(), 0
 for n, e in enumerate(todo, 1):
     repo = e["home_repository"].split(" ")[0]
     sid = e["home_id"]
+    # The documents to read, in order; the first that states a licence wins. The first document's file is named after
+    # the home id (as before 2026-12-18, so documents already on disk are reused); a second one after id + "|2".
     if repo == "dataverse":
-        u = "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=" + urllib.parse.quote(
-            sid if sid.startswith("doi:") else f"doi:{e['doi']}", safe=":/")
+        docs = [("dataverse", "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=" + urllib.parse.quote(
+            sid if sid.startswith("doi:") else f"doi:{e['doi']}", safe=":/"))]
+    elif repo == "datacite":
+        docs = [("datacite", "https://api.datacite.org/dois/" + urllib.parse.quote(sid, safe="/"))]
+        if sid.startswith(("10.5063/", "10.6073/")):   # KNB and EDI: the EML in DataONE often states what DataCite lacks
+            docs.append(("dataone", "https://cn.dataone.org/cn/v2/object/" + urllib.parse.quote("doi:" + sid.upper(), safe="")))
+    elif repo == "usfs_rda":
+        rds = sid.split("/")[-1].upper()   # 10.2737/rds-2023-0004 → RDS-2023-0004
+        docs = [("usfs_rda", f"https://www.fs.usda.gov/rds/archive/products/{rds}/_metadata_{rds}.xml")]
     else:
-        u = "https://cn.dataone.org/cn/v2/object/" + urllib.parse.quote(sid, safe="")
+        docs = [("dataone", "https://cn.dataone.org/cn/v2/object/" + urllib.parse.quote(sid, safe=""))]
     out_dir = DOC_DIR / repo
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = hashlib.sha1(sid.encode()).hexdigest()
-    existing = [p for p in out_dir.glob(stem + ".*") if not p.name.endswith(".tmp")]
-    row = dict(entry_id=e["entry_id"], repo=repo, source_id=sid, url=u, file="", format="", licence_field="",
+    row = dict(entry_id=e["entry_id"], repo=repo, source_id=sid, url="", file="", format="", licence_field="",
                licence_text="", licence_label="", licence_status="no indicada", fetch_status="", fetched=now())
-    try:
-        if RESUME and existing:
-            path, body = existing[0], existing[0].read_bytes()
-            row["fetch_status"] = "reused"
-        else:
-            body = fetch(u)
-            path = out_dir / f"{stem}.{'json' if body.lstrip()[:1] in (b'{', b'[') else 'xml'}"
-            write_atomic(path, body)
-            row["fetch_status"] = "fetched"
-            fetched += 1
-            time.sleep(PAUSE_S)
-        row["file"] = str(path.relative_to(DOC_DIR))
-        fmt, field, text = from_json(body, repo) if path.suffix == ".json" else from_xml(body)
-        row.update(format=fmt, licence_field=field, licence_text=text[:MAX_TEXT])
-        if text and text.lower().strip(" .") not in {x.strip(" .") for x in EMPTY_TEXTS}:
-            row.update(licence_label=licence_label(text), licence_status="stated")
-    except ET.ParseError as err:          # a document that isn't valid XML: kept on disk, flagged
-        row["fetch_status"] = f"parse error: {err}"
-    except Exception as err:              # network or HTTP failure: rerun to retry just these
-        row["fetch_status"] = f"failed: {type(err).__name__}: {err}"
+    for i, (kind, u) in enumerate(docs):
+        stem = hashlib.sha1((sid if i == 0 else f"{sid}|{i + 1}").encode()).hexdigest()
+        existing = [p for p in out_dir.glob(stem + ".*") if not p.name.endswith(".tmp")]
+        row["url"] = u
+        try:
+            if RESUME and existing:
+                path, body = existing[0], existing[0].read_bytes()
+                row["fetch_status"] = "reused"
+            else:
+                body = fetch(u)
+                path = out_dir / f"{stem}.{'html' if kind == 'datagov' else 'json' if body.lstrip()[:1] in (b'{', b'[') else 'xml'}"
+                write_atomic(path, body)
+                row["fetch_status"] = "fetched"
+                fetched += 1
+                time.sleep(PAUSE_S)
+            row["file"] = str(path.relative_to(DOC_DIR))
+            if kind == "datagov":
+                fmt, field, text = from_json(body, kind)
+            else:
+                fmt, field, text = from_json(body, kind) if path.suffix == ".json" else from_xml(body)
+            if kind == "datacite" and not text:   # landing page on data.gov: its page names the licence (EPA)
+                landing = json.loads(body).get("data", {}).get("attributes", {}).get("url") or ""
+                if landing.startswith("https://catalog.data.gov/dataset/"):
+                    docs.append(("datagov", landing))
+            row.update(format=fmt, licence_field=field, licence_text=text[:MAX_TEXT])
+            if text and text.lower().strip(" .") not in {x.strip(" .") for x in EMPTY_TEXTS}:
+                row.update(licence_label=licence_label(text), licence_status="stated")
+                break
+        except ET.ParseError as err:          # a document that isn't valid XML: kept on disk, flagged
+            row["fetch_status"] = f"parse error: {err}"
+        except Exception as err:              # network or HTTP failure: rerun to retry just these
+            row["fetch_status"] = f"failed: {type(err).__name__}: {err}"
     rows.append(row)
     if n % 25 == 0 or n == len(todo):
         eta = (time.time() - t0) / max(fetched, 1) * (len(todo) - n) if fetched else 0

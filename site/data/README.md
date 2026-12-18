@@ -70,6 +70,7 @@ Each entry is an array in the order of `fields` (about half the size of objects)
 | `authors`, `keywords` | text | Trimmed to 160 and 200 characters | `""` = not given |
 | `series` | text | `series_title` | `null` = not part of a series |
 | `link` | text | `link_status` | never missing |
+| `alt` | [repository, url] | When `link` is `sin acceso`: a copy of the same dataset held by GBIF, OBIS or DataONE (from `access_routes`), offered on Explorar as «ábrelo en …» | `null` = link works, or no aggregator copy |
 
 ## `grid.json`
 The GBIF record grid (step 06) with each cell's GBIF datasets pointed at rows of `catalog.json`.

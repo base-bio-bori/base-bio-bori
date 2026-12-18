@@ -193,7 +193,7 @@ elif SPX:
     print(f"{now()} ⚠️ no common-names file in {NAMES_DIR} (step 10): species get GBIF's names only")
 
 FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "gbif_keys", "taxa", "taxa_from", "types", "flags",
-          "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link"]
+          "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link", "alt"]
 entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
 rows, gbif_to_row = [], {}
 for e in entries:
@@ -216,6 +216,12 @@ for e in entries:
         max(counts) if counts else None, e.get("menor"), licence(e),
         text(e.get("authors"))[:MAX_AUTHORS], text(e.get("keywords"))[:MAX_KEYWORDS],
         e.get("series_title"), e.get("link_status"),
+        # alt: when the link was dead at the last check, a copy of the same dataset held by an aggregator
+        # ([repository, url]): GBIF, then OBIS, then DataONE. Not another page of the same publisher, which tends to be
+        # gone too (the one CASC entry's ScienceBase item was, 2026-12-18). None when the link works.
+        next(([r["repository"], r["url"]] for rep in ("gbif", "obis", "dataone") for r in e["access_routes"]
+              if r["url"] != e["url"] and r["repository"].split(" ")[0] == rep), None)
+        if e.get("link_status") == "sin acceso" else None,
     ])
 
 # %% 2. Write the catalog file atomically and report

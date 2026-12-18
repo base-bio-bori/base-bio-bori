@@ -36,7 +36,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
 | `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found, **not** "free to use" | never missing |
-| `licence_source` | text | Where the licence was read: `search results` (step 02), `home metadata (step 04)` for DataONE and Dataverse entries, whose search results carry none, `copy metadata (step 04)` when only another copy of the same dataset (an access route) states it, or `repository policy (…)` when the repository puts all its data under one licence and says so in a named policy (Neotoma) | `null` = no licence found |
+| `licence_source` | text | Where the licence was read: `search results` (step 02), `home metadata (step 04)` when the search results carried none and the home record states one (DataONE, Dataverse, DataCite, Forest Service archive, data.gov), `copy metadata (step 04)` when only another copy of the same dataset (an access route) states it, or `repository policy (…)` when the repository puts all its data under one licence and says so in a named policy (Neotoma) | `null` = no licence found |
 | `authors`, `published`, `temporal`, `keywords` | text / object | As given by the home repository (trimmed to 300 and 400 characters) | `null` = not given |
 | `permanence_tier` | integer | 1 = trusted repository with a DOI; 2 = stable platform URL, no DOI; 3 = web page or PDF only | never missing |
 | `link_status` | text | From the newest link check (step 05): `activo`, `movido` (permanent redirect: the link needs updating), `sin acceso` (404/410, unknown DOI, domain gone, or GBIF dataset deleted), `no comprobable` (could not tell: blocked, bot check, server error; **not** dead), or `sin verificar` (not checked yet). A dead link never removes an entry | never missing |
@@ -69,7 +69,7 @@ same pull request as the dictionary.
    - **Series:** pieces of one work get a shared `series_id`. They are not merged.
    - **Overrides:** your rulings in `overrides.yaml` win over all the rules.
 3. **Licences:** `scripts/04_fetch_licences.py` reads the licence from the home metadata of
-   DataONE and Dataverse entries that have none. Then rerun step 03 to put them in the catalog.
+   entries that have none (DataONE, Dataverse, DataCite, Forest Service archive, data.gov). Then rerun step 03 to put them in the catalog.
 4. **Links:** `scripts/05_check_links.py` checks every entry's link and records the result in
    `D:\basebiobori_data\link_checks\`. Then rerun step 03.
 5. **People:** check the borderline queue and the audit sample in `logs/phase2/`, and write
@@ -80,8 +80,11 @@ same pull request as the dictionary.
   sensitive species are never recovered or shown; see `AGENTS.md`.
 - **Duplicate records:** counts are datasets. Records inside different datasets can still
   overlap; record-level deduplication is a later step.
-- **Licences:** DataONE and Dataverse search results carry no licence, so step 04 reads each
-  home record's own metadata (EML, ISO 19139, FGDC, schema.org or the Dataverse API).
+- **Licences:** when the search results carry no licence, step 04 reads each home record's own
+  metadata (EML, ISO 19139, FGDC, schema.org, the Dataverse or DataCite API, or the data.gov page).
+  A U.S. federal publisher is not taken to mean public domain: only what the record states counts
+  (EPA's records name EPA's licence page, which says public domain; NCEI and most USGS records
+  carry disclaimers only, so they stay `no indicada`).
   - Standard licences get a short label (`CC-BY-4.0`, `CC0-1.0`, …).
   - Data policies are kept verbatim: LTER and EcoTrends data access policies, the NEON data
     usage policy and similar. They are use conditions, not open licences. Read them before

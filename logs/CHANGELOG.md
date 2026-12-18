@@ -372,3 +372,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
 ## 2026-12-18 11:48 AST — Same-title rulings
 - `catalog/overrides.yaml`: 11 more rulings (658 in all). New `logs/phase2/2026-12-18_same_title_draft_rulings.csv`.
 - Catalog and `site/data/` rebuilt (steps 03, 11).
+
+## 2026-12-18 12:24 AST — Data cleanup
+- `scripts/04_fetch_licences.py`: also reads DataCite, Forest Service and data.gov home records; FGDC rights by sentence.
+- `scripts/05_check_links.py`: `RECHECK_UNSURE` setting.
+- `scripts/03_screen_datasets.py`: Data MIRRI series. `scripts/11_build_site_data.py`: `alt` field.
+- `site/js/explorar.js`, `site/css/site.css`: «ábrelo en …» after a dead link.
+- New `logs/design/2026-12-18_layers_brainstorm.md`. READMEs updated. Catalog and `site/data/` rebuilt.

@@ -40,6 +40,7 @@ from zoneinfo import ZoneInfo
 
 RUN_LABEL = datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d")   # one file per day
 RESUME = True                  # True = skip entries already checked in this run's file; False = check all again
+RECHECK_UNSURE = True          # True = on resume, check «no comprobable» rows again (a timeout or 5xx may have passed)
 WORKERS = 6                    # threads (I/O-bound); each publisher is still asked at most once per interval
 PER_PUBLISHER_INTERVAL_S = 1.0 # min. seconds between requests to one publisher (DOI prefix, or host for plain URLs)
 TIMEOUT_S = 30
@@ -203,7 +204,18 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 done = set()
 if RESUME and OUT_FILE.exists():
     with open(OUT_FILE, encoding="utf-8", newline="") as f:
-        done = {r["entry_id"] for r in csv.DictReader(f)}
+        kept = list(csv.DictReader(f))
+    if RECHECK_UNSURE:   # drop the unsure rows from today's file (rewritten atomically) so they are checked again
+        unsure = sum(r["link_status"] == "no comprobable" for r in kept)
+        kept = [r for r in kept if r["link_status"] != "no comprobable"]
+        tmp = OUT_FILE.with_suffix(".csv.tmp")
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=FIELDS)
+            w.writeheader()
+            w.writerows(kept)
+        os.replace(tmp, OUT_FILE)
+        print(f"{now()} 🔁 {unsure:,} «no comprobable» rows from earlier today will be checked again", flush=True)
+    done = {r["entry_id"] for r in kept}
 elif OUT_FILE.exists():
     OUT_FILE.unlink()   # RESUME = False: start this day's file again
 todo = [e for e in entries if e["entry_id"] not in done]
