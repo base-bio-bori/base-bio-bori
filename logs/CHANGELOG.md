@@ -392,3 +392,9 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - «Capas» / «Layers» added to the menu of all 12 pages; phone menu tightened. Homepage «Capas de toda la isla» box
   now links to the page. `site/sitemap.xml`: the two new pages.
 - READMEs: `README.md`, `catalog/README.md` (layers data dictionary), `site/data/README.md` (`capas.json`).
+
+## 2026-12-18 14:38 AST — Homepage hero in two columns
+- `site/index.html`, `site/en/index.html`: the hero regrouped into the headline and a `.hero-row` (`.hero-find`:
+  lede, search, examples, facts; `.hero-map`: map and legend). IDs unchanged, so `site/js/inicio.js` is untouched.
+- `site/css/site.css`: homepage rules replaced (`.facts + .section` rules gone); phone search stacks its button.
+- `README.md`: homepage description.
