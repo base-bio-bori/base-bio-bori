@@ -354,3 +354,17 @@ Append-only record of structural changes (created, archived, moved, renamed).
   `README.md`, `catalog/README.md`, `site/data/README.md`, `D:\basebiobori_data\README.md`,
   `D:\basebiobori_data\raw\phase2_repositories\README.md`, `logs/revisit.md` updated. `site/data/` rebuilt (step 11).
 
+
+## 2026-12-18 10:23 AST — Step 08 renamed; invasive-species list; borderline draft
+- Renamed `scripts/08_build_sensitive_list.py` → `scripts/08_build_species_lists.py` (now builds the sensitive list
+  and the invasive list). References updated in `README.md`, `D:\basebiobori_data\README.md` and
+  `D:\basebiobori_data\derived\README.md`; old log entries keep the old name.
+- New raw folder `D:\basebiobori_data\raw\invasive_lists\2026-12-18\` (four source PDFs and the hand transcription);
+  new derived folder `D:\basebiobori_data\derived\invasive_lists\`.
+- New `logs/phase2/2026-12-18_borderline_draft_rulings.csv`. Step 03's borderline CSV gained three columns.
+- `site/data/species/lists.json` gains `INVASORAS`; Explorar (both languages) gains the button; About pages gain a section.
+
+## 2026-12-18 11:29 AST — Rulings applied
+- `catalog/overrides.yaml`: 647 rulings; two new actions (`same_as`, `keep`) documented in its header.
+- `logs/phase2/2026-12-18_borderline_draft_rulings.csv`: the project lead's reviewed version.
+- Catalog and `site/data/` rebuilt (steps 04, 05, 03, 11).

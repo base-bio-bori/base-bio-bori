@@ -3,12 +3,13 @@
 # dependencies = [
 #   "tzdata==2026.6",      # Windows has no system time-zone database; needed for America/Puerto_Rico timestamps
 #   "truststore==0.10.5",  # operating-system certificate store (same reason as step 05)
-#   "pypdf==5.4.0",        # reads the text of DRNA's Wildlife Action Plan draft
+#   "pypdf==5.4.0",        # reads the text of DRNA's Wildlife Action Plan draft and the alien-plant table
 # ]
 # ///
 # =============================================================================
-# 08_build_sensitive_list.py
-# Purpose : Build the list of species whose map locations the site generalises (AGENTS.md rule 3),
+# 08_build_species_lists.py   (until 2026-12-18: 08_build_sensitive_list.py)
+# Purpose : Build two kinds of species list, kept apart:
+#           A. SENSITIVE: species whose map locations the site generalises (AGENTS.md rule 3),
 #           beyond IUCN CR/EN/VU (already flagged in step 07). Project rule (DECISIONS 2026-12-17):
 #           protect biodiversity first, so a species counts as sensitive when ANY of these lists names it,
 #           whatever its category, official or not:
@@ -27,15 +28,32 @@
 #           the map can't tell populations apart, so the cautious choice protects all of them. A genus
 #           («Hippocampus spp.») marks every species of that genus in the index. Names GBIF can't match
 #           are listed, never dropped silently.
+#           B. INVASIVE in Puerto Rico (DECISIONS 2026-12-18): offered on Explorar as a ready-made list. No official
+#           list covers Puerto Rico (GRIIS has no PR checklist; US-RIIS leaves PR out), so it is assembled from two
+#           citable sources; a species is on it when either names it invasive in Puerto Rico, and keeps each source:
+#   DRNA-6765  DRNA Regulation 6765 (2004), Appendix 2A «animales invasores (dañinos)», plus Administrative Orders
+#              2024-05 (five snakes added) and 2024-06 (green iguana declared invasive). Hand transcription.
+#   RS-2015    Rojas-Sandoval & Acevedo-Rodríguez (2015) Biol. Invasions 17:149–163, doi:10.1007/s10530-014-0712-3,
+#              Table S2 «alien plant species considered invasive»: rows whose island occurrence is PR or PRVI
+#              (USVI-only rows left out). Parsed from the supplement PDF.
+#           Left out on purpose: Appendix 2B (an import ban: many of its plants are not in Puerto Rico), the federal
+#           injurious-wildlife and noxious-weed lists (not about Puerto Rico), and reviews without a per-species
+#           invasive status. An invasive species is NEVER sensitive for this reason: list B is written to its own
+#           file and does not touch list A. Family entries (Regulation 6765's «cocodrilos y caimanes») mark every
+#           species of that family in the index.
 # Inputs  : FWS ECOS API, NOAA Fisheries web page (fetched; copies kept in the raw folder)
 #           D:\basebiobori_data\raw\sensitive_lists\<SOURCE_DATE>\reglamento_6766.pdf            (State Department registry copy)
 #           D:\basebiobori_data\raw\sensitive_lists\<SOURCE_DATE>\reg6766_appendix1_transcribed.csv (hand transcription of Appendix 1)
 #           D:\basebiobori_data\raw\sensitive_lists\<SOURCE_DATE>\prswap_2025_draft.pdf           (DRNA)
+#           D:\basebiobori_data\raw\invasive_lists\<INV_SOURCE_DATE>\drna_invasive_animals_transcribed.csv (Appendix 2A + orders)
+#           D:\basebiobori_data\raw\invasive_lists\<INV_SOURCE_DATE>\rojas_sandoval_2015_esm1.pdf     (the paper's supplement)
 #           D:\basebiobori_data\derived\gbif_species\species_<date>.json   (step 07; the newest is used, to expand genera
 #                                                                           and to count listed species with PR records)
 # Outputs : D:\basebiobori_data\derived\sensitive_lists\sensitive_<RUN_LABEL>.json   {GBIF species key: lists} (step 11 reads it)
 #           D:\basebiobori_data\derived\sensitive_lists\sensitive_<RUN_LABEL>_names.csv   every listed name and its GBIF match, to review
-# Run     : uv run scripts/08_build_sensitive_list.py   (a few minutes; after step 07, before step 11)
+#           D:\basebiobori_data\derived\invasive_lists\invasive_<RUN_LABEL>.json       {GBIF species key: sources} (step 11 reads it)
+#           D:\basebiobori_data\derived\invasive_lists\invasive_<RUN_LABEL>_names.csv  every listed name and its GBIF match
+# Run     : uv run scripts/08_build_species_lists.py   (a few minutes; after step 07, before step 11)
 # =============================================================================
 
 # %% ⚙️ Settings
@@ -45,6 +63,9 @@ from zoneinfo import ZoneInfo
 
 RUN_LABEL = datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d")
 SOURCE_DATE = "2026-12-17"     # folder of the downloaded PDFs and the transcription (sources change rarely; new copies → new folder)
+INV_SOURCE_DATE = "2026-12-18" # same, for the invasive-list sources
+RS_EXPECTED_ROWS = 176         # rows of Table S2 (Puerto Rico and Virgin Islands together); the parse must find all of them
+RS_ISLANDS = {"PR", "PRVI"}    # island occurrence codes kept: in Puerto Rico only, or in both archipelagos
 ESA_STATUSES = {"Endangered", "Threatened", "Proposed Endangered", "Proposed Threatened"}
 SOC_STATUSES = {"Species of Concern"}
 # ECOS statuses left out on purpose: «Recovery» (delisted because recovered), «Resolved Taxon» (not listed after
@@ -92,6 +113,12 @@ SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
 OUT_DIR = Path(r"D:\basebiobori_data\derived\sensitive_lists")
 OUT = OUT_DIR / f"sensitive_{RUN_LABEL}.json"
 OUT_CSV = OUT_DIR / f"sensitive_{RUN_LABEL}_names.csv"
+INV_SRC_DIR = Path(r"D:\basebiobori_data\raw\invasive_lists") / INV_SOURCE_DATE
+INV_ANIMALS_CSV = INV_SRC_DIR / "drna_invasive_animals_transcribed.csv"
+RS_PDF = INV_SRC_DIR / "rojas_sandoval_2015_esm1.pdf"
+INV_OUT_DIR = Path(r"D:\basebiobori_data\derived\invasive_lists")
+INV_OUT = INV_OUT_DIR / f"invasive_{RUN_LABEL}.json"
+INV_OUT_CSV = INV_OUT_DIR / f"invasive_{RUN_LABEL}_names.csv"
 
 # %% 1. Helpers
 # =============================================================================
@@ -221,17 +248,53 @@ assert len(swap) == SWAP_EXPECTED, f"parsed {len(swap)} SGCN rows, the plan's Ta
 for s in swap:
     listed.append({"list": "PRSWAP-2025", "status": s["cat2025"], "name": s["name"], "source_note": f"p. {s['page']}; {s['group']}; {s['common']}"})
 
+# %% 5b. Invasive in Puerto Rico (list B; never feeds the sensitive list)
+# =============================================================================
+inv_listed = []
+with INV_ANIMALS_CSV.open(encoding="utf-8-sig", newline="") as f:
+    for r in csv.DictReader(f):
+        status = {"DRNA-6765-2A": "Reglamento 6765, Apéndice 2A", "DRNA-OA-2024-05": "Orden Administrativa 2024-05",
+                  "DRNA-OA-2024-06": "Orden Administrativa 2024-06"}[r["source"]]
+        inv_listed.append({"list": "DRNA-6765", "status": status + (f" ({r['condition']})" if r["condition"] else ""),
+                           "name": r["scientific_name_clean"], "source_note": f"{r['common_name']}; as printed «{r['as_printed']}»; {r['note']}".strip("; ")})
+print(f"{now()} 📜 Regulation 6765 Appendix 2A + orders 2024-05/06: {len(inv_listed)} names (transcription sha256 {sha256(INV_ANIMALS_CSV)[:12]})")
+
+# Table S2 rows read «Species Authority  Family  Year  Type [✓ weed]  Island  Life-form  Life-span». The family is the
+# first «-aceae» word after two spaces; the island code is PR, USVI or PRVI. One row prints «VI» alone
+# (Erythrina variegata): it is not read as Puerto Rico.
+RS_ROW = re.compile(r"^(?P<sp>[A-Z][a-z-]+ (?:× ?)?[a-z-]+.*?)\s{2,}(?P<fam>[A-Z][a-z]+aceae)\s+(?P<year>\d{4}|unknown)\s+"
+                    r"(?P<type>escaped|intentional|unintentional)\s+(?P<rest>.*)$", re.IGNORECASE)
+rs_reader, rs_rows, in_s2 = pypdf.PdfReader(RS_PDF), [], False
+for pn, page_ in enumerate(rs_reader.pages, start=1):
+    text = page_.extract_text(extraction_mode="layout") or ""
+    in_s2 = in_s2 or "Table S2" in text
+    for l in text.splitlines() if in_s2 else []:
+        m = RS_ROW.match(l.strip())
+        if m:
+            isl = re.search(r"\b(PRVI|USVI|PR|VI)\b", m["rest"])
+            rs_rows.append({"page": pn, "name": m["sp"].replace("*", "").strip(), "family": m["fam"],
+                            "island": isl[1] if isl else "", "weed": "\uf0fc" in m["rest"], "forest": "*" in m["sp"]})
+assert len(rs_rows) == RS_EXPECTED_ROWS, f"parsed {len(rs_rows)} Table S2 rows, expected {RS_EXPECTED_ROWS}: check the parse"
+rs_kept = [r for r in rs_rows if r["island"] in RS_ISLANDS]
+print(f"{now()} 🌿 Rojas-Sandoval & Acevedo-Rodríguez 2015, Table S2: {len(rs_rows)} invasive plants; {len(rs_kept)} in Puerto Rico "
+      f"(left out: {[(r['name'], r['island']) for r in rs_rows if r['island'] not in RS_ISLANDS]})")
+for r in rs_kept:
+    inv_listed.append({"list": "RS-2015", "status": "invasive" + (", invading mature forest" if r["forest"] else ""),
+                       "name": r["name"], "source_note": f"p. {r['page']}; {r['family']}; island {r['island']}" + ("; weed" if r["weed"] else "")})
+
 # %% 6. Match every name to the GBIF backbone
 # =============================================================================
 spx_files = sorted(SPECIES_DIR.glob("species_*.json"))
 SPX = json.loads(spx_files[-1].read_text(encoding="utf-8"))
 index_keys = set(SPX["species"])
 by_genus = {}
+by_family = {}
 for k, sp in SPX["species"].items():
     by_genus.setdefault((sp["name"] or "").split(" ")[0], []).append(k)
+    by_family.setdefault(sp.get("family") or "", []).append(k)
 
 cache = {}
-for r in listed:
+for r in listed + inv_listed:
     raw_name = r["name"]
     q = re.sub(r"\s*\(=[^)]*\)", "", NAME_FIXES.get(raw_name, raw_name))                 # ECOS «Physeter catodon (=macrocephalus)» → the first name
     q = re.sub(r"\s+(spp?\.?|sp\.)$", "", q).strip()           # «Hippocampus spp.» → the genus
@@ -247,9 +310,11 @@ for r in listed:
         r["keys"] = [str(m["speciesKey"])]   # a subspecies GBIF lacks: its species is marked (protects all populations)
     elif m.get("rank") == "GENUS":
         r["keys"] = sorted(by_genus.get(m["canonicalName"], []))
+    elif m.get("rank") == "FAMILY":   # Regulation 6765's «cocodrilos y caimanes» (list B only)
+        r["keys"] = sorted(by_family.get(m["canonicalName"], []))
     else:
         r["keys"] = [str(m["speciesKey"])] if m.get("speciesKey") else []
-    r["review"] = ("UNMATCHED" if not r["keys"] and m.get("rank") != "GENUS" else
+    r["review"] = ("UNMATCHED" if not r["keys"] and m.get("rank") not in ("GENUS", "FAMILY") else
                    "SPECIES ONLY" if m.get("matchType") == "HIGHERRANK" else
                    "NAME FIXED" if raw_name in NAME_FIXES else
                    "FUZZY" if m.get("matchType") == "FUZZY" or (m.get("confidence") or 0) < MIN_CONFIDENCE else
@@ -305,4 +370,48 @@ print(f"{now()} 🔎 to review: {sum(r['review'] == 'FUZZY' for r in listed)} fu
 for u in payload["unmatched"]:
     print(f"{now()} ❓ unmatched: {u['list']} «{u['name']}»")
 print(f"{now()} 💾 {OUT}\n{now()} 💾 {OUT_CSV}")
+
+# %% 8. Write the invasive list (B), apart from the sensitive one
+# =============================================================================
+inv_species = {}
+for r in inv_listed:
+    for k in r["keys"]:
+        e = inv_species.setdefault(k, {"name": SPX["species"].get(k, {}).get("name") or r["gbif_name"], "in_index": k in index_keys, "lists": []})
+        tag = {"list": r["list"], "status": r["status"], "as": r["name"]}
+        if tag not in e["lists"]:
+            e["lists"].append(tag)
+inv_payload = {
+    "built": now(), "rule": "invasive in Puerto Rico if either source below names it so (DECISIONS 2026-12-18); not a sensitivity list",
+    "species_index_from": spx_files[-1].name,
+    "sources": [
+        {"list": "DRNA-6765", "what": "Reglamento 6765 (2004), Apéndice 2A, hand transcription; Órdenes Administrativas 2024-05 and 2024-06",
+         "url": "http://app.estado.gobierno.pr/ReglamentosOnLine/Reglamentos/6765.pdf",
+         "orders": ["https://www.drna.pr.gov/wp-content/uploads/2024/06/ORDEN-ADMINISTRATIVA-NUM-2024-05-CONTROL-CULEBRAS-EXOTICAS.pdf",
+                    "https://www.drna.pr.gov/wp-content/uploads/2024/06/ORDEN-ADMINISTRATIVA-2024-06-CONTROL-DE-LA-GALLINA-DE-PALO-O-IGUANA-VERDE.pdf"],
+         "sha256_transcription": sha256(INV_ANIMALS_CSV)},
+        {"list": "RS-2015", "what": "Rojas-Sandoval J, Acevedo-Rodríguez P (2015) Naturalization and invasion of alien plants in Puerto Rico "
+         "and the Virgin Islands. Biological Invasions 17:149–163. Table S2, rows coded PR or PRVI",
+         "doi": "10.1007/s10530-014-0712-3", "sha256_pdf": sha256(RS_PDF)},
+    ],
+    "unmatched": [{"list": r["list"], "name": r["name"]} for r in inv_listed if r["review"] == "UNMATCHED"],
+    # matched, but no species of it in the index (a family with no Puerto Rico records): kept by name, never dropped
+    "listed_without_species": sorted({r["name"] for r in inv_listed if not r["keys"] and r["review"] != "UNMATCHED"}),
+    "species": inv_species,
+}
+INV_OUT_DIR.mkdir(parents=True, exist_ok=True)
+tmp = INV_OUT.with_suffix(".tmp")
+tmp.write_text(json.dumps(inv_payload, ensure_ascii=False, indent=1), encoding="utf-8")
+os.replace(tmp, INV_OUT)
+tmp = INV_OUT_CSV.with_suffix(".tmp")
+with tmp.open("w", encoding="utf-8", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=cols)
+    w.writeheader()
+    for r in inv_listed:
+        w.writerow(r | {"keys": " ".join(r["keys"]), "in_index": sum(k in index_keys for k in r["keys"])})
+os.replace(tmp, INV_OUT_CSV)
+print(f"{now()} 🌵 invasive list: {len(inv_species):,} GBIF species, {sum(e['in_index'] for e in inv_species.values()):,} with Puerto Rico "
+      f"records in the index; {sum(r['review'] == 'FUZZY' for r in inv_listed)} fuzzy, {len(inv_payload['unmatched'])} unmatched")
+for u in inv_payload["unmatched"]:
+    print(f"{now()} ❓ unmatched (invasive): {u['list']} «{u['name']}»")
+print(f"{now()} 💾 {INV_OUT}\n{now()} 💾 {INV_OUT_CSV}")
 print(f"{now()} ✅ done")

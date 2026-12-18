@@ -176,7 +176,9 @@ def from_json(body: bytes, repo: str) -> tuple[str, str, str]:
 entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
 todo = [e for e in entries
         if e["home_repository"].split(" ")[0] in ("dataone", "dataverse")
-        and (e["licence_status"] == "no indicada" or not ONLY_MISSING)]
+        # «no indicada», or found by this step before: the output table is rebuilt whole each run, so a licence
+        # an earlier run found must be read again (from the document on disk) or step 03 would lose it (bug fixed 2026-12-18)
+        and (e["licence_status"] == "no indicada" or (e.get("licence_source") or "").endswith("(step 04)") or not ONLY_MISSING)]
 assert all(e.get("home_id") for e in todo), "catalog has no home_id: rerun step 03 first"
 print(f"{now()} 🚀 licences for {len(todo):,} catalog entries (home DataONE / Dataverse"
       f"{', licence «no indicada»' if ONLY_MISSING else ''}) → {DOC_DIR}", flush=True)

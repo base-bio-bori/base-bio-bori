@@ -10,6 +10,9 @@
 #   action: include   → catalog entry (give scope: puerto_rico | regional | global)
 #           phase4    → environmental; goes to the Phase 4 queue
 #           exclude   → not part of base-bio-bori
+#           same_as   → the same dataset as the entries listed under `same_as` («repo DOI-or-source_id», as in the
+#                       borderline CSV's same_title_as): merged with them, the best home kept, the others access routes
+#           keep      → a separate dataset despite an identical title: leaves it as the rules decided, off the queue
 #
 # Example (commented out):
 # - repo: dataone
@@ -20,4 +23,4245 @@
 #   decided_by: "project lead"
 #   date: 2026-12-05
 
-overrides: []
+# 2026-12-18: 647 rulings from logs/phase2/2026-12-18_borderline_draft_rulings.csv
+overrides:
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/22/145650
+    action: include
+    scope: puerto_rico
+    note: Cecropia sapling abundance and height in El Verde forest gaps
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/86/2895652
+    action: include
+    scope: regional
+    note: Basidiomycete fungi survey of Puerto Rico, Virgin Islands, Dominican Republic and Jamaica
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/133/735751
+    action: include
+    scope: puerto_rico
+    note: Heliconia collection data from Luquillo LTER; organism data (place flagged out but Luquillo, PR)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 0e4e6077d6536a4b76fda72b897942dc
+    action: include
+    scope: regional
+    note: Foraminifera counts are biological samples from offshore US Caribbean waters.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 131efff4d5375166b664948e9afa9172
+    action: include
+    scope: regional
+    note: Foraminifera counts (biological samples) from offshore Caribbean sediment core; rule 4.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 18c2d11ba984390a7b03a0b608ad5e2c
+    action: include
+    scope: regional
+    note: Foraminifera counts from sediment core M35/1 in offshore US Caribbean; biological samples
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 215524d80d16e282bc0c74e6b26001f3
+    action: include
+    scope: regional
+    note: Foraminifera counts (biological samples) from offshore Caribbean sediment core; rule 4.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 41b3a72782127e49c03ba1dc71f77a5f
+    action: include
+    scope: regional
+    note: Foraminifera counts from sediment core M35/1 in offshore US Caribbean; biological samples
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 60b8e9adadb4c85d07bc1d8289f752bd
+    action: include
+    scope: regional
+    note: Picoheterotroph (microbe) abundance in Sargasso Sea; biological samples from offshore waters; Sargasso link to PR region uncertain.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 6aa219e86b144a92dc388b683413e136
+    action: include
+    scope: regional
+    note: 'Foraminifera counts from a marine sediment core: biological samples offshore'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 7da34d5d78d8966b6a6ea5eb2f102eb5
+    action: include
+    scope: regional
+    note: Foraminifera counts from sediment core M35/1 in offshore US Caribbean; biological samples
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 920702fca9a96b804d3ce6d28f3075ff
+    action: include
+    scope: regional
+    note: Radiolaria abundance (microfossil organisms) in a core from offshore US Caribbean
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 991f7eb5e3fd07f5e9738121031f1b21
+    action: include
+    scope: regional
+    note: 'Total foraminifera counts from a marine core: biological samples offshore'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: a72be3578fe653ab326b9bcd78f07ca1
+    action: include
+    scope: regional
+    note: Nannofossil abundance (microfossil organisms) in a core from offshore US Caribbean
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: doi:10.5063/F14748BD
+    action: include
+    scope: regional
+    note: Green turtle satellite telemetry (wild organisms) with positions in offshore US Caribbean waters; tagged in Bermuda, low confidence.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: e3bd0fff18af96e7a07d75e15e0d143c
+    action: include
+    scope: regional
+    note: Nannofossil abundance is fossil organism data from offshore US Caribbean drill hole.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:09c7798b8454306ae3c82b3409a75b327476288f2a596c0fdc07f098723cc080
+    action: include
+    scope: regional
+    note: 'Phytoplankton pigment concentrations on Bermuda to Puerto Rico transect: biological samples offshore'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3ce5492a7e5d77334c4b835a660af88d1924a12a0817c1d27d6a5392e98dc5a4
+    action: include
+    scope: regional
+    note: Cephalopod paralarvae plankton records, Venezuela/Aves Island area; flagged offshore Caribbean (PR not named)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:550c2bc512f99df41c900c53cb89a0c1bc26ca057cfa1007d8be55022506d955
+    action: include
+    scope: regional
+    note: Mollusc museum records from OBIS with extent reaching offshore US Caribbean; biological specimens
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:4bcdeb607209ec32c09c5e8e4dfe306d7d6d92c172e901446c29c8f3e362e58f
+    action: include
+    scope: regional
+    note: Connectivity and dispersal of Caribbean reef fish; Mona Passage named; low-detail context.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:086b7181ea28a09dffb51b7ff5a0aad169e1bba55d595a245e19b4bb86e4067d
+    action: include
+    scope: regional
+    note: Puerto Rican Anolis lizard communication/colonization study; collection sites not stated so scope may be PR only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4667859'
+    action: include
+    scope: puerto_rico
+    note: Bird responses to Hurricane Maria in Puerto Rican coffee plantations.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:07a0218a53dbca3a9ec0aeef66a7b2d5660e04be8f4881e1020d0ea3661af6a4
+    action: include
+    scope: regional
+    note: Taxonomic revision of Eugenia clade distributed from Puerto Rico through Lesser Antilles
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:08493c66d2e65413f45bc6422bc1243da288d310248bcc273895a0f84a0188d0
+    action: include
+    scope: regional
+    note: Stream invertebrate biodiversity from NEON sites across the US including Puerto Rico (PR is only one of 27 sites)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:14fe40445efe015afdc5604de7b2f92ba8552b3c49c8d9ddad8910986a7bf83e
+    action: include
+    scope: puerto_rico
+    note: Seedling community diversity after hurricane in El Yunque forest, Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:15b5e7581c1450939d202a6b74633a86ff2e7e8226f87858bc2df6256e2d7fb0
+    action: include
+    scope: regional
+    note: Bromeliad food-web experiment in Costa Rica, Puerto Rico and French Guiana.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:170fb4f89ab15d3c3bb08092f8875c84c7f808ed95f0292facdb69cfb64561f5
+    action: include
+    scope: puerto_rico
+    note: Gene expression of Acropora palmata larvae from Puerto Rico; coral genomics of wild organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:25e9728736a6a3309705287dbe8b0f2db0ca20e4789d8b3134dd86950bcbe644
+    action: include
+    scope: puerto_rico
+    note: Genomic data of Amphiacusta crickets endemic to Puerto Rico Bank.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2694155a6a0e4cde1267e6fb4388f4d22190f91b3f0553aba429968972b24d32
+    action: include
+    scope: global
+    note: Specific leaf area of plant species in five regions worldwide including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2cd477369e851879d642a0ba96e72bd02fe40551c59c0b7dc55fe0fd0320d5f5
+    action: include
+    scope: regional
+    note: Dry forest tree communities across West Indies including Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3269dab71938fd481bee4fe2010a819934b6392828ab7393ef492b3e5a041cc8
+    action: include
+    scope: regional
+    note: Anolis display data for species on Jamaica and Puerto Rico; Caribbean-wide.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3553c7c981ad7a39b734a68e96f918fa87e4ed1d3845dbb34eb14b501b7290f0
+    action: include
+    scope: regional
+    note: Lizard thermal tolerance comparing Puerto Rico source population with Miami introduced population.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:37e197519404e12ae28b2c54c2882561f516e382ea89646059ae8d51c0d876b3
+    action: include
+    scope: puerto_rico
+    note: Anolis cristatellus ecology and morphology in urban and natural areas of Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3d7f2f29bd0f2f6572eae0d51d2e8cabf63dd9bea64e6e801548dd978e53e9c6
+    action: include
+    scope: regional
+    note: Leaf angle laser-scan data collected in Puerto Rico and Virginia.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:429d02c0af66ba2f4e92903efb20146c17727af895d5b1911821d5a8e1389251
+    action: include
+    scope: puerto_rico
+    note: Vertebral morphology of free-ranging macaques on Cayo Santiago PR (introduced primate; topic borderline)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:43881b0d2a9ccc635197a9b74424744119b81b9c950fadc1250de3eb2b3ed313
+    action: include
+    scope: puerto_rico
+    note: Magnolia microsatellite genotypes from leaves collected in Puerto Rico forests
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:44bb8404703c8289aeb56a0ffbcfd034a9b80bf3c9db9fe5a7ee3832df4b7dd8
+    action: include
+    scope: puerto_rico
+    note: Anolis cristatellus foraging field experiments carried out in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:451554ad7c4822ca2fef4b17266d0658857086d6207dc94ad490126104eaff7b
+    action: include
+    scope: puerto_rico
+    note: Distributions and traits of 173 tree species in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:47c9b250d7380a9e0effed89d3864b6d76f5a9864fac3dc3a079337748c4670f
+    action: include
+    scope: puerto_rico
+    note: Habitat use of two Anolis lizards in urban Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:49b11db45e3fc722cf19522cf159779b110f42d9bcd4e0ef81ef4fd1ec45e087
+    action: include
+    scope: puerto_rico
+    note: Sea fan field surveys across a sediment copper gradient in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:55adafe93719df37a92dcd8ed2e9f65bab20f8ed39e677fa87300bf8343e5afc
+    action: include
+    scope: regional
+    note: Bromeliad macroinvertebrates and decomposition in Brazil, Costa Rica and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5ab4d8ba6430c90bcc0b0761be5509944ed361470a1dc852fb6e8db5635df96d
+    action: include
+    scope: regional
+    note: Coqui frog colour polymorphism, populations in Hawaii and source Puerto Rico; Puerto Rico sampling assumed.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5d04b03fa90a5772400c5579851d5b5d7c41932cfa0ef7e881716d0d9ac4d196
+    action: include
+    scope: puerto_rico
+    note: Africanized honey bee traits in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5dc05971463eb165b983fba477762dc0f6ac6b41cf71e71c5c1d1ec188f4e17a
+    action: include
+    scope: regional
+    note: Tree performance from forest inventories of northeast USA and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:637d5c9776320e20e85aea2a872796ce7be03a5806de62327f2ae28aac3fa62d
+    action: include
+    scope: puerto_rico
+    note: Tail morphology of six Anolis cristatellus populations in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:63f56f9b0dbca67772405b27ec90d7727c52ed3dc807c368159a53dc7322c5ae
+    action: include
+    scope: puerto_rico
+    note: Hydraulic traits and growth of 12 tree species in a Puerto Rico wet forest
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:64c19ac2f4f8f2da79bbc9894ead6cc32bed01cbefcecd61a969ef68508bd43a
+    action: include
+    scope: regional
+    note: Accipiter hawk systematics across Caribbean islands including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:69eceff32691cd1edde5e2bd44604f23ec5ab90d19e19d05ca6abaa31c4cd756
+    action: include
+    scope: puerto_rico
+    note: Song performance of Adelaide's warbler, endemic to Puerto Rico and Vieques; study site not stated in excerpt.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:71c1486f52a9f75c8670f2eb73e448a0b420bd66001a58253a18675fe28083a7
+    action: include
+    scope: puerto_rico
+    note: Seed-addition field experiment on bird seed dispersal in cleared areas of Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:731ee10df3b9347641c45879182c6524017a6d93241f4a962f7bb76a02e4813a
+    action: include
+    scope: regional
+    note: Coral and sessile invertebrate cover on Caribbean reefs including Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:7caabd07bc65d917487fcabba17ac8794defea5c07b18b9be43ad3cf738a7ab3
+    action: include
+    scope: puerto_rico
+    note: Wood anatomical and hydraulic traits in a wet tropical forest in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:7f13472adba760b2cd3ff92b622573a7085c81c4bdf45ff2850ef5fe79beaf14
+    action: include
+    scope: puerto_rico
+    note: Anolis pulchellus and A. krugi mtDNA/nuclear sequences from Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:83ef4191f795f69a447fbf73f69637b84f9b9ffffc84672da564fe9c1644009f
+    action: include
+    scope: puerto_rico
+    note: Troupial duetting behaviour data from birds in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:8aebc227a278eaae04f08687f0aa7f724ed2e03f10cd2871e25a278e8a87f80d
+    action: include
+    scope: puerto_rico
+    note: Gape and jaw leverage of macaques on Cayo Santiago PR (introduced primate; topic borderline)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:96b2f8947e5955ecc8f0260a7384f60a480de9f2ceb99e2259460cb31e3b9d33
+    action: include
+    scope: regional
+    note: Bromeliad invertebrate and decomposition data from Brazil Costa Rica and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:96bb03d963f7e2d34aac9b2e0f59984a54579d9428e1041a3946f8f16d00f9a5
+    action: include
+    scope: regional
+    note: Anolis cristatellus genetics from Puerto Rico source and Dominica introduced population
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:978abb50d20c98bc4e339f1a35f6af5023d23f4ad796e2ace0b478573923475a
+    action: include
+    scope: regional
+    note: Grouper population genetics from Puerto Rico, St. Thomas and St. Croix.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9ee8f00cdb1464e03638508eeba82aef76595184222b75b7a69be1103b0d45ab
+    action: include
+    scope: puerto_rico
+    note: Tree species composition over time in plots in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a07a2a3ee36e95f302c1481aac609b652550ab997307e7afea52b23cf7759847
+    action: include
+    scope: regional
+    note: Modern pollen assemblages across Neotropics including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b25c0e45d01f20f5aa30911f2614f2213f6241cb126bf273f0ea78d95af551b5
+    action: include
+    scope: puerto_rico
+    note: Forest recovery after Hurricane Maria from 360 photos at Patillas PR
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b601edb9bb6733f2ade26d2a052bc4ef3cc96b6259b2cd7917543a5e0a4013a5
+    action: include
+    scope: puerto_rico
+    note: Tree functional traits and hurricane resistance in Puerto Rico Vieques and Culebra
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b936d86b0d574b1b71b43c0e02b60c3775202100c8f5905352627b413973c4c3
+    action: include
+    scope: regional
+    note: Genetic structure of cotton bollworm sampled across South America and Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:caf778085a7558c9b6af02df2adf6bf4ffcf2e7cb9252ba9bec83eb2dd2e1475
+    action: include
+    scope: regional
+    note: Dry forest tree composition from FIA plots in Puerto Rico and USVI plus Bahamas
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d1635dceb34decc5b19524d4da5b6c67a718a4019d7d8936e0e7c4988c891b2f
+    action: include
+    scope: puerto_rico
+    note: Fish assemblage electrofishing samples in three Puerto Rico rivers 2017-2019.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:da0ac896825c4987c301ebe51b0b8d1b2cce0a8e2ba5f7de21715fb421e487d4
+    action: include
+    scope: puerto_rico
+    note: Anolis cristatellus reproductive cycles in lowland Puerto Rico habitats
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:ded93abd0a409ae449f1684b3e469b93e83a36b404e45ace5fc94f209f675ced
+    action: include
+    scope: regional
+    note: Anolis dewlap biomechanics, species of Jamaica and Puerto Rico; collection site unclear.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f4358d61b6e2e1fb174bb67de2bc4f7f9e5e671065da9c256300e3a63b4452a2
+    action: include
+    scope: regional
+    note: Anolis genetics on the Puerto Rico Bank (Spanish/British/US Virgin Islands)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f50a617222072503fc3c1280ce19c1082edb75456dfde93c5df5c1ea384fde06
+    action: include
+    scope: regional
+    note: Anolis display behaviour on Puerto Rico and Jamaica.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:fdbcd8b4fd909825ab1e824b8bc6ca38a8645cf7f33c97a05fb0d2b8ba279e4f
+    action: include
+    scope: puerto_rico
+    note: Tree seedling traits and growth in a subtropical forest in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:ffd2ebb20b1377bb18bd08b8763920fa6e108884cb8eaae5b71f172906eb7b84
+    action: include
+    scope: puerto_rico
+    note: 27-year gastropod abundance and biodiversity in Luquillo Mountains
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4932942'
+    action: include
+    scope: global
+    note: Cane toad tick abundance including 1960 toads from Puerto Rico plus other regions
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4937610'
+    action: include
+    scope: global
+    note: Sea turtle herpesvirus survey worldwide including hawksbills sampled in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4945861'
+    action: include
+    scope: regional
+    note: Caribbean reef flattening and species richness, includes a Puerto Rico reserve.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4984344'
+    action: include
+    scope: regional
+    note: Range-wide population genetics of Caribbean sea fan coral Gorgonia ventalina.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '5592149'
+    action: include
+    scope: regional
+    note: Reef fish checklist for the Greater Caribbean incl. Puerto Rico observations
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '6407554'
+    action: include
+    scope: global
+    note: Monarch butterfly populations worldwide, one from Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '7803682'
+    action: include
+    scope: puerto_rico
+    note: Feather and preen gland microbiota of wild birds in southwestern Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '10225031'
+    action: include
+    scope: regional
+    note: Reef fish checklist for Greater Caribbean including Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15157851'
+    action: include
+    scope: regional
+    note: Mormoopid bat sampling table includes Puerto Rico and Hispaniola subspecies samples; low confidence.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '14217318'
+    action: include
+    scope: puerto_rico
+    note: Soil microbiome and leaf heat tolerance warming experiment in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '17918786'
+    action: include
+    scope: regional
+    note: Sampling-method data includes a Puerto Rico reef fish biomass subset plus other datasets of unstated origin.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '21463376'
+    action: include
+    scope: regional
+    note: Soil microbial PLFA across 47 NEON sites including Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '22127679'
+    action: include
+    scope: regional
+    note: Population genetics of 19 Caribbean tree species from Puerto Rico plus neighbouring islands
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '23882220'
+    action: include
+    scope: regional
+    note: Tree species endemism and richness across the Caribbean islands incl. Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '16915359'
+    action: include
+    scope: puerto_rico
+    note: Tree traits and occurrence/basal area records across Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dryad
+    source_id: doi:10.5061/dryad.r4xgxd2vb
+    action: include
+    scope: puerto_rico
+    note: Hydraulic traits of 290 trees along Puerto Rico rainfall gradient
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dryad
+    source_id: doi:10.5061/dryad.gmsbcc30z
+    action: include
+    scope: regional
+    note: Anole resurvey in Hispaniola, Jamaica and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.14288/1.0397700
+    action: include
+    scope: regional
+    note: Bromeliad food web experiment in Costa Rica, Puerto Rico and French Guiana
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.14288/1.0397771
+    action: include
+    scope: regional
+    note: Bromeliad macroinvertebrate and decomposition study in Brazil, Costa Rica and Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15482/usda.adc/25988122.v1
+    action: include
+    scope: regional
+    note: Colletotrichum isolates collected from Georgia, NC, Puerto Rico and Texas (crop pathogen strains; borderline)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17044/scilifelab.13005311.v1
+    action: include
+    scope: global
+    note: Lake metagenomes mostly boreal with one Puerto Rico reservoir
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17044/scilifelab.13005311.v2
+    action: include
+    scope: global
+    note: Lake metagenomes (mostly boreal) including one Puerto Rico reservoir
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/52py3ps9cr
+    action: include
+    scope: puerto_rico
+    note: DNA metabarcoding of sea urchin diets at three NE Puerto Rico sites.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/5vsmppdd43
+    action: include
+    scope: puerto_rico
+    note: Soil microbial functional genes from forest and pasture sites in southeastern PR
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/g4rsx4ffk2
+    action: include
+    scope: puerto_rico
+    note: Jumping performance of two Eleutherodactylus frogs from Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/gfpwnpw4jk
+    action: include
+    scope: puerto_rico
+    note: Annotated tree crowns for the Luquillo Forest Dynamics Plot, Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/hy827zcvzx
+    action: include
+    scope: puerto_rico
+    note: Lionfish collected in southwest Puerto Rico and analysed for microplastics.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/wyd9xzw4h6
+    action: include
+    scope: puerto_rico
+    note: Sea urchin diet metabarcoding at three northeastern Puerto Rico sites
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1526435
+    action: include
+    scope: regional
+    note: Reef fish and coral surveys at two Puerto Rico sites and Flower Garden Banks
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.26078/y364-k307
+    action: include
+    scope: regional
+    note: Coqui frog predator responses; frogs collected in Puerto Rico and Hawaii
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5061/dryad.xsj3tx9z9
+    action: include
+    scope: regional
+    note: Loggerhead kingbird genomic and vocal data across Caribbean islands including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/f7wq02q5
+    action: include
+    scope: regional
+    note: Blackbird egg immune elements from North Dakota South Dakota and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p132irsm
+    action: include
+    scope: regional
+    note: US-wide creel and angler survey catalog (fish data) incl. Puerto Rico agency surveys
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p1woqbrn
+    action: include
+    scope: regional
+    note: US creel and angler surveys including Puerto Rico; fisheries survey data borderline topic
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p9dsophd
+    action: include
+    scope: regional
+    note: Creel and angler surveys of inland fisheries across US states including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p9mso19s
+    action: include
+    scope: regional
+    note: US inland creel and angler surveys, includes Puerto Rico among state agencies.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/014xjl
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/1aq61u
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Acrodictys elaeidis from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/1l8246
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Septofusidium variabile) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/2fopca
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/2xsc5v
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/3p7j3w
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Bionectria subquaternata from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/4cyjcl
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Resinicium confertum) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/4fwj7b
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/4yqhxj
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/5iman0
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Lentinus levis from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/6oqhvg
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Resinicium mutabile) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/80br1c
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/8h4sgs
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/9qpnsq
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Memnoniella putrefolia from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/a6p1r2
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Neocosmospora falciformis) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/a8pvn5
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/aat5de
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/agnv47
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Hydropisphaera suffulta from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ans2b8
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Hypocrea poronioidea) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/aprw2j
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/avj9xn
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/b1fhnb
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Pseudodictyosporium wauense from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/b1yudw
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Colletotrichum gloeosporioides) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/baelri
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/bn4rq7
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/c6c4kj
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Bionectria lucifer from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/clovk3
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Neodevriesia coccolobae) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ctmlqp
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/d1nhoo
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/dhrqnk
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Thelonectria gibba from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/dymdm7
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Ochronectria calami) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/eaysmu
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/eazwiy
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ekxmmb
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Cladosporium oxysporum from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/enbrjd
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Nalanthamala) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/f3gkms
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/f49kbz
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/f9yjw9
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Gliocephalotrichum bulbilium from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/g0ujil
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Sistotrema raduloides) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/gjgase
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/h3npdj
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/hdnoim
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Alternaria nitrimali from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/hkogan
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Hypomyces samuelsii) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/i9p9sm
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain (Rhizoctonia solani), Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ie4xcm
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ippixs
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Penicillium aurantioviolaceum from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/k0zo5o
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Nectriopsis exigua) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/k65enn
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/kewrku
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ku4edw
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Bionectria samuelsii from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/kxvtq1
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Lentinus levis) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/kyfp34
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/lxrg25
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/m4gs1s
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Viridispora penicilliferi from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/m57l0y
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Hypocrea stilbohypoxyli) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/m5hgn5
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/n3iyhq
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/nvqvcp
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Cosmospora berkeleyana from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/obwaze
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Simplicillium lamellicola) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ov8dev
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/peyfxu
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ptjfaw
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Hypocrea intricata from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/q6y7kt
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Wallrothiella congregata) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/qc5jxi
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain (Hypomyces puertoricensis), Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/r50gbg
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/sdghhn
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Colletotrichum lindemuthianum from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/shjlty
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Corallonectria jatrophae) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/skoslq
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/slpnbc
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/srszh6
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Hypomyces samuelsii from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/syqrm7
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Hydropisphaera suffulta) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/trcvlb
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/udzhym
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ufhzhq
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Tainosphaeria cecropiae from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/utcwdl
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Alfaria tabebuiae) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/v2wgpt
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain (Fonsecaea pedrosoi), Country: Puerto Rico; may be a clinical isolate.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/vj7hr3
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI strain of Phytophthora nicotianae; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/vzxip9
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Ochronectria calami from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/w2lsu5
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Bionectria samuelsii) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/w4zm7e
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/wofgua
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/wslo19
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Clonostachys candelabrum from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/xhvi4j
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Bionectria setosa) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/xp8txc
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/xztkna
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/y14nnx
+    action: include
+    scope: puerto_rico
+    note: Fungal strain Triadelphia stilboidea from Puerto Rico per context
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/y9cn58
+    action: include
+    scope: puerto_rico
+    note: 'Culture-collection fungal strain (Penicillium oxalicum) with Country: Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/yqgdge
+    action: include
+    scope: puerto_rico
+    note: 'Fungal culture-collection strain, Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.57907/mirri/ys4srw
+    action: include
+    scope: puerto_rico
+    note: 'MIRRI fungal strain; context states Country: Puerto Rico.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.12171270
+    action: include
+    scope: regional
+    note: Butterflyfish phylogeography with samples from Puerto Rico and Brazil
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.12786800
+    action: include
+    scope: regional
+    note: eBird shorebird records for Caribbean territories including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.13547732
+    action: include
+    scope: regional
+    note: Mangrove biogenic silica from Bahamas, Belize, Florida and Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.19170230
+    action: include
+    scope: puerto_rico
+    note: Anolis gundlachi malaria infection and morphology in Luquillo Experimental Forest
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.19593373
+    action: include
+    scope: regional
+    note: Plant species occurrence and abundance database for 50 US states and Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.19920416
+    action: include
+    scope: global
+    note: Global wood decay survey with termites; six sites in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.20085278
+    action: include
+    scope: regional
+    note: Genomic data of invasive mealybugs; Puerto Rico among invaded areas in Central and North America
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.2065908
+    action: include
+    scope: puerto_rico
+    note: Soundscape recordings from El Verde, El Yunque (Arbimon)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.2065929
+    action: include
+    scope: puerto_rico
+    note: Acoustic recordings from Sabana Seca, Puerto Rico (Arbimon permanent stations).
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.20775475
+    action: include
+    scope: regional
+    note: Anolis blood parasite and physiology data including A. gundlachi in Luquillo plus other samples
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.21757118
+    action: include
+    scope: global
+    note: Leaf trait data from ultramafic sites in five regions worldwide including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.25625352
+    action: include
+    scope: regional
+    note: Forest tree biomass from 35 NEON sites in the US and Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.26318254
+    action: include
+    scope: puerto_rico
+    note: Microbial qSIP incubations of marine sediment from the Puerto Rico slope at 493 m.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.27280227
+    action: include
+    scope: puerto_rico
+    note: Moth abundances before and after hurricane in Luquillo Experimental Forest
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.29405807
+    action: include
+    scope: puerto_rico
+    note: Long-term moth community surveys after hurricanes in two Puerto Rico forest types.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.33307629
+    action: include
+    scope: regional
+    note: Bromeliad food-web and energy flux across seven Neotropical sites including Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.4519226
+    action: include
+    scope: puerto_rico
+    note: Soil microbial PLFA biomarkers from successional forest in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.4996754
+    action: include
+    scope: puerto_rico
+    note: Octocoral co-infection surveys from Puerto Rico 2013.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.5667451
+    action: include
+    scope: regional
+    note: Checklist of fossil decapod crustaceans from tropical America including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.5760822
+    action: include
+    scope: puerto_rico
+    note: Litter decomposition with snail and walking stick consumers in a Puerto Rico rainforest
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.7831424
+    action: include
+    scope: puerto_rico
+    note: Forest bird occupancy point counts in Puerto Rico before and after hurricanes
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.10003.2015.05.2017.07.20.18.25.34
+    action: include
+    scope: puerto_rico
+    note: NEON breeding landbird point counts at Guanica (GUAN), Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.10023.2015.09.2017.06.16.19.32.13
+    action: include
+    scope: puerto_rico
+    note: 'NEON herbaceous clip harvest at GUAN: plant biomass sampling in Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.10093.2016.04.2017.06.21.17.00.33
+    action: include
+    scope: puerto_rico
+    note: NEON tick drag-cloth sampling at Guanica is organism survey data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.LAJA.DP1.10099.2014.04.2017.10.04.14.36.19
+    action: include
+    scope: puerto_rico
+    note: NEON root stable isotopes at Lajas (LAJA), Puerto Rico; plant tissue ecology data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.LAJA.DP1.10102.2014.04.2017.10.04.14.32.18
+    action: include
+    scope: puerto_rico
+    note: 'NEON root chemical properties at LAJA: plant tissue traits sampled in Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: bd60d09e8d90754ac1a8c89b456c1f78
+    action: include
+    scope: regional
+    note: Trichodesmium nitrogen fixation is wild-organism data in the tropical Atlantic; extent reaches Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/12/1
+    action: include
+    scope: puerto_rico
+    note: 'Luquillo LTER vegetation control/recovery/germination plots (KML locations); ecological plots (borderline: only coordinates)'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:4786187f2f28990932421a855007da10e3438ff40922e2767dc3feacfd5d194f
+    action: include
+    scope: puerto_rico
+    note: Density dependence in a social primate; place is in PR (likely Cayo Santiago) but context does not say
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '13323226'
+    action: include
+    scope: regional
+    note: Monocot and gymnosperm flora of Puerto Rico and the Virgin Islands
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '18423706'
+    action: include
+    scope: puerto_rico
+    note: Macrofauna density counts in Cassiopea areas at Jobos Bay, Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.19082417
+    action: include
+    scope: puerto_rico
+    note: COI sequence alignment of Leptolycini of Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2019-0051
+    action: include
+    scope: puerto_rico
+    note: Luquillo canopy trimming experiment is a forest ecology study (no abstract; judged from title)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/206/5
+    action: include
+    scope: puerto_rico
+    note: Stream canopy cover in flow-reduction experiment at Prieta stream, Luquillo; ecological field data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ess-dive-2ff9fd493e6d1de-20241028T151020647763
+    action: include
+    scope: puerto_rico
+    note: Sap flow and dendrometer metadata for trees at TRACE site in Sabana, PR
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ess-dive-e1fb7a8b1d083bc-20241028T151020590843
+    action: include
+    scope: puerto_rico
+    note: Tree sap flow and dendrometer data from Sabana, Puerto Rico are tree ecology/physiology of wild organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/128/574601
+    action: include
+    scope: puerto_rico
+    note: Coarse woody debris in Bisley forest and Rio Icacos basin, Luquillo LTER forest ecology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/132/620450
+    action: include
+    scope: puerto_rico
+    note: Heliconia bract fluid chemistry from invertebrate study; LTER Luquillo source (inferred from source ID)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '18207792'
+    action: include
+    scope: puerto_rico
+    note: 30 years of coarse particulate organic matter in Bisley streams, Luquillo (bio 1; organic matter litterflow)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '21775828'
+    action: include
+    scope: puerto_rico
+    note: Puerto Rican bee database compiled from museum and survey records.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:12bdd64bb486718a4e2de16e5ddb1b65fc221333f94608d00e9b0e719ad1d789
+    action: include
+    scope: puerto_rico
+    note: Demography and lifespan of Cayo Santiago free-ranging rhesus macaques, Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ess-dive-bf58a2ab1d40f9f-20241028T151709835342
+    action: include
+    scope: puerto_rico
+    note: Leaf samples (66 species) with spectra and chemistry from 5 Puerto Rico sites; plant traits
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3357bf3e5da2040cc0ab578265b869226fa5916fcc5d1807fdced9c9a8c1f21b
+    action: include
+    scope: puerto_rico
+    note: Gorgonia ventalina sea fan health surveys at La Parguera, Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f08b9d5dfe4c32fcd3059704e17b4243dedd6c1d683261d824bf192c0413fa4c
+    action: include
+    scope: puerto_rico
+    note: Annual sea fan Gorgonia ventalina health surveys at La Parguera PR
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '20736946'
+    action: include
+    scope: puerto_rico
+    note: Honey bee foraging records at a school in Rio Grande, Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/211/11
+    action: same_as
+    same_as:
+    - usfs_rda 10.2737/rds-2018-0063
+    note: Abstract says the archive is usfs_rda 10.2737/rds-2018-0063; that entry should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/231/3
+    action: same_as
+    same_as:
+    - dataone 10.5061/dryad.r7sqv9sfz
+    note: Same rodent hurricane study as row 581; Dryad copy (row 581) should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:0642c7bd213efd3bcf45b5847cf08cd5af2c906026d0d37e1f10b12f58419809
+    action: same_as
+    same_as:
+    - dataone 10.1575/1912/bco-dmo.658213.1
+    note: Same title as BCO-DMO entry 10.1575/1912/bco-dmo.658213.1; that DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:0ba302691d310b2cb0a7e761b2c96ead4f63a7f26aee91633e9d8cf809fa1ca0
+    action: same_as
+    same_as:
+    - obis d7db88c1-6dd1-4dbc-ba5b-14067e91652e
+    note: DataONE copy of the OBIS La Parguera fish dataset; home is the OBIS entry (row 643)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:0d545fab0e4957fe69801a1dc463f8f835708d1b50f96d65cf817832c0152bfc
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.666350.1
+    note: Same title as the entry with DOI 10.26008/1912/bco-dmo.666350.1 (row 592); that DOI entry is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2a44e1d4a081411634f15b3c4c446bb1b83d53f6aca58c529cf17419e3d2acc8
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.754403.1
+    note: Same title and description as the entry with DOI 10.26008/1912/bco-dmo.754403.1, which should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2db7b96d9d8499673bebd47723fb0322540a0a7c22eda4e4a077e8e69a8fea8f
+    action: same_as
+    same_as:
+    - dataone 10.1575/1912/bco-dmo.775451.1
+    note: Same BCO-DMO sponge metagenome accessions record; home is the other DataONE entry with the BCO-DMO DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:334c85629403d33822ce13a3a30acbef9fa4b10e7f8873cae886671c87df456d
+    action: same_as
+    same_as:
+    - dataone https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/231/3
+    note: Same rodent hurricane study as LTER entry (row 573); Dryad is the more permanent home, keep this one.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:38e8536925570a4e7172177f20b984d7a0caaf1bee393848c65b1993c443101d
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.858459.1
+    note: Same title as BCO-DMO entry 10.26008/1912/bco-dmo.858459.1; that DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3c578991f5beecb03e99ceae9f0397eee7e63a3b5150045af4bc7737c54b0b8a
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.683255.1
+    note: Duplicate DataONE record of BCO-DMO site descriptions; home is row 587 which carries the DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:3f4622cbce7ab1d789ad40f593443c033ad47099bd63c4969f971e7935de111a
+    action: same_as
+    same_as:
+    - dataone sha256:0642c7bd213efd3bcf45b5847cf08cd5af2c906026d0d37e1f10b12f58419809
+    note: Same BCO-DMO coral disease site locations; this entry with DOI 10.1575/1912/bco-dmo.658213.1 is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:45dac2cf2c111f874c2334ee9503e0b825143a7fda2c3b2cd9a1687190dcad32
+    action: same_as
+    same_as:
+    - dataone sha256:9b8760dc0527ac87b60fc671b07a4d6db3dc108ed1bedeb8f0db6f5639c2ecdc
+    note: Duplicate of a DataONE copy without DOI (sha256:9b8760...); this DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:48ddc125095c2fa10e216d9de820669f983c61ada52f745d8baf236aed364777
+    action: same_as
+    same_as:
+    - dataone sha256:3c578991f5beecb03e99ceae9f0397eee7e63a3b5150045af4bc7737c54b0b8a
+    note: Same BCO-DMO site descriptions as row 583; this entry has the DOI so it should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:4ff2819886507515a8f161af36cf5b735f4315113d4ff4e2d52fbb72ae5bb12c
+    action: same_as
+    same_as:
+    - obis a637edeb-cc94-4fbc-b70d-4f4b165ddfdc
+    note: Same Halophila stipulacea compilation as the OBIS entry; OBIS record should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:600f998f5986f1dc854c3deadba16435c64f865ec83ecdc81d35ca420f4a7cec
+    action: same_as
+    same_as:
+    - dataone sha256:96b196253eccc32ce69ccc328292f3c2d9bf19cfd45538a86464f3b3c19aef9c
+    note: Duplicate of a DataONE copy without DOI (sha256:96b196...); this DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:68f5b4c08529fe72209ed56b42aba1e48b2d92a821b7fab6f3c196f7e9753852
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.688111.1
+    note: Same BCO-DMO bivalve barcode record; home is the other DataONE entry carrying the DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:76765c1ec10283a136ec516d8f0ab7ec8048e6e5a94c801df235d1795c854f53
+    action: same_as
+    same_as:
+    - dataone sha256:0d545fab0e4957fe69801a1dc463f8f835708d1b50f96d65cf817832c0152bfc
+    note: Same BCO-DMO genotype dataset as row 576; this DOI entry (bco-dmo.666350.1) is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:7d9aa044189802b10029763e198115a56b5052de2d94d8fa46c300d0a2f33652
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.846964.1
+    note: Same photo-transect counts as row 605, which has the BCO-DMO DOI and should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:822d5c80323fb330abe5267dcef29ebcfb4526df80d7ae159b712e93e2f1461f
+    action: same_as
+    same_as:
+    - dataone sha256:2db7b96d9d8499673bebd47723fb0322540a0a7c22eda4e4a077e8e69a8fea8f
+    note: Duplicate of a DataONE copy without DOI (sha256:2db7b9...); this DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:8eb5f1ef89dc6c66ad9e4917151763871291375c7addbe53fc28a40a7f5693c5
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.3979.1
+    note: Same BCO-DMO PR coral disease prevalence as 10.26008/1912/bco-dmo.3979.1; that DOI entry is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:93ef80569053d292f27b5aa875ddb54cb72c458baa44c63581d7f4c6c84c8b10
+    action: same_as
+    same_as:
+    - dataone sha256:2a44e1d4a081411634f15b3c4c446bb1b83d53f6aca58c529cf17419e3d2acc8
+    note: Same title and description as entry sha256:2a44e1...; this DOI entry (bco-dmo.754403.1) should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:96b196253eccc32ce69ccc328292f3c2d9bf19cfd45538a86464f3b3c19aef9c
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.814490.1
+    note: Same BCO-DMO TCRMP sponge volume record; home is the other DataONE entry with the DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9b8760dc0527ac87b60fc671b07a4d6db3dc108ed1bedeb8f0db6f5639c2ecdc
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.3973.1
+    note: Same BCO-DMO reef temperature data as 10.26008/1912/bco-dmo.3973.1; that DOI entry is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9e1fbe1355f12b5273a7dd16f7d8a9a96733651dede080a3386a6a47fbdacfdc
+    action: same_as
+    same_as:
+    - gbif 10.15468/8ru86j
+    note: OBIS copy of the GBIF dataset 10.15468/8ru86j; GBIF entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a1d01db15d77ce36d3d0758f862ca8af0183e93495b813943b05509d90e866b7
+    action: same_as
+    same_as:
+    - gbif 10.15468/heuugg
+    note: Same program compilation as GBIF 10.15468/heuugg; no DOI here, so the GBIF DOI entry is the home (inferred).
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a93158b8eb859a0ac9fa3f6adc3ad1ef7d8eab010b612a40a9d8b746b414fb9c
+    action: same_as
+    same_as:
+    - dataone sha256:7d9aa044189802b10029763e198115a56b5052de2d94d8fa46c300d0a2f33652
+    note: Same as row 593; this entry carries the DOI, so it should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b4b5e339ef025f149b76a7589f7f6a3a494932de51743950f4bf403f80d51d93
+    action: same_as
+    same_as:
+    - obis dfb911f2-138a-42b4-95d0-37ed041b9490
+    note: DataONE copy of the OBIS La Parguera benthic dataset; home is the OBIS entry
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b9213442dd7409fb5801104c409ba3a19affd5af9ecbbc7d22819a7a97e40e81
+    action: same_as
+    same_as:
+    - gbif 10.15468/yxt4e4
+    note: OBIS copy of GBIF 10.15468/yxt4e4 (row 633); GBIF entry is the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c05b2ec0dd125847996fdbfee063ed933ec66c5ad6659605d7dc885b4e6b30c4
+    action: same_as
+    same_as:
+    - datacite 10.23719/1532236
+    note: Same title as EPA datacite copy 10.23719/1532236; Dryad copy should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c06d8c4c22a318d559196e1db53d696b3fe2386b38d01108ece43da4e4e22d11
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.683419.1
+    note: Same BCO-DMO spongivore abundance record; home is the other DataONE entry carrying the DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c3e0a0db9efc6387ff71df2f23d1f0f8470475a15a7590dd412bd3c0888f8f51
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.683464.1
+    note: Same BCO-DMO benthic cover data as 10.26008/1912/bco-dmo.683464.1; that DOI entry is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c5e0046e46b6bc26d38e7f066d5533178413ab53b1f5f04b74cb1e7b9b84ec73
+    action: same_as
+    same_as:
+    - gbif 10.15468/bbyie2
+    note: OBIS copy of GBIF 10.15468/bbyie2 (row 637); GBIF entry is the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:cdf51e90f43b94c045016ad38165d90d0594839838b5cc7f1935803e6ccbf142
+    action: same_as
+    same_as:
+    - dataone sha256:8eb5f1ef89dc6c66ad9e4917151763871291375c7addbe53fc28a40a7f5693c5
+    note: Duplicate of a DataONE copy without DOI (sha256:8eb5f1...); this DOI entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d1101cf91ede242670684572cf3caf318561034cd4e4bf960a7d51447e23b5df
+    action: same_as
+    same_as:
+    - gbif 10.15468/dec2m2
+    note: USVI-TCRMP in both OBIS and GBIF; home is the GBIF entry with DOI 10.15468/dec2m2
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:e6bad7f95b6eae925a5d6fbc70730eb24fea54f10c510b473e75626f56af035b
+    action: same_as
+    same_as:
+    - dataone 10.26008/1912/bco-dmo.666321.2
+    note: Title matches the entry with DOI 10.26008/1912/bco-dmo.666321.2 (microsatellite mutations); that DOI entry is the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: '{86562239-1C75-4733-9173-E90E98500D73}'
+    action: same_as
+    same_as:
+    - dataone {B1F66E22-239C-453B-B45A-6570F79A40B3}
+    note: Same NCEI NCRMP USVI fish accession 0151731 listed twice in DataONE; keep one
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: '{B1F66E22-239C-453B-B45A-6570F79A40B3}'
+    action: same_as
+    same_as:
+    - dataone {86562239-1C75-4733-9173-E90E98500D73}
+    note: Both DataONE records cite NCEI Accession 0151731; same data under two identifiers (home unclear)
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15292036'
+    action: same_as
+    same_as:
+    - figshare 10.6084/m9.figshare.28826516
+    note: Same supplementary materials as figshare row 625; Zenodo is preferred home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1532236
+    action: same_as
+    same_as:
+    - dataone 10.5061/dryad.573n5tbkh
+    note: EPA record duplicates Dryad 10.5061/dryad.573n5tbkh; Dryad should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.28826516
+    action: same_as
+    same_as:
+    - zenodo 10.5281/zenodo.15292036
+    note: Same supplementary materials as Zenodo row 621; Zenodo is preferred home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2018-0063
+    action: same_as
+    same_as:
+    - dataone https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/211/11
+    note: Same species list as EDI knb-lter-luq/211/11 copy; USFS entry with its own DOI should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 94cdaf77-e99f-4da3-bcca-61e44c1f9669
+    action: same_as
+    same_as:
+    - dataone sha256:9e1fbe1355f12b5273a7dd16f7d8a9a96733651dede080a3386a6a47fbdacfdc
+    note: GBIF record and DataONE copy of the PR artificial reef fish data; home is the DataONE entry
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: a050fb15-1ab6-4d29-b444-b7b8ae576499
+    action: same_as
+    same_as:
+    - dataone sha256:b9213442dd7409fb5801104c409ba3a19affd5af9ecbbc7d22819a7a97e40e81
+    note: GBIF original of the Reef Visual Census dataset; this should be the home for row 609.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: a43faa76-9803-4e7f-9b11-315983fd8c49
+    action: same_as
+    same_as:
+    - obis 015f58ef-99a1-4ee7-b78a-84a3d473bef7
+    note: Nudi Pixel dataset in both GBIF and OBIS; home is the GBIF entry with DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: b3b7d5c4-f73a-475b-a203-c6a1ddd040cd
+    action: same_as
+    same_as:
+    - dataone sha256:a1d01db15d77ce36d3d0758f862ca8af0183e93495b813943b05509d90e866b7
+    note: Same PRCRMP compilation in GBIF and DataONE; DataONE entry preferred over GBIF per repository order
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: c2171c0e-90b4-4d73-98a3-e55d4c5925dc
+    action: same_as
+    same_as:
+    - dataone sha256:c5e0046e46b6bc26d38e7f066d5533178413ab53b1f5f04b74cb1e7b9b84ec73
+    note: GBIF original of the Cabo Rojo salterns metagenomics dataset; this should be the home for row 613.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: eb2e874c-ecb8-4969-9e37-a4f3694cf174
+    action: same_as
+    same_as:
+    - obis 5cee0d88-c2bd-47fe-9a02-5e1a34af8fb3
+    note: MNRJ Cnidaria collection in both GBIF and OBIS; home is the GBIF entry with DOI
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: fd7167be-cf97-4dff-a151-db071bfde91b
+    action: same_as
+    same_as:
+    - dataone sha256:d1101cf91ede242670684572cf3caf318561034cd4e4bf960a7d51447e23b5df
+    note: Likely the DataONE/OBIS copy of the same USVI TCRMP database; GBIF entry should be the home (content not shown).
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: obis
+    source_id: dfb911f2-138a-42b4-95d0-37ed041b9490
+    action: same_as
+    same_as:
+    - dataone sha256:b4b5e339ef025f149b76a7589f7f6a3a494932de51743950f4bf403f80d51d93
+    note: Same La Parguera benthic monitoring title as DataONE copy; OBIS entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: obis
+    source_id: d7db88c1-6dd1-4dbc-ba5b-14067e91652e
+    action: same_as
+    same_as:
+    - dataone sha256:0ba302691d310b2cb0a7e761b2c96ead4f63a7f26aee91633e9d8cf809fa1ca0
+    note: OBIS La Parguera fish dataset also copied in DataONE; OBIS entry (this row) should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: obis
+    source_id: 015f58ef-99a1-4ee7-b78a-84a3d473bef7
+    action: same_as
+    same_as:
+    - gbif 10.15468/q4syzw
+    note: OBIS record duplicates GBIF 10.15468/q4syzw; GBIF entry (has DOI) should be the home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: obis
+    source_id: 5cee0d88-c2bd-47fe-9a02-5e1a34af8fb3
+    action: same_as
+    same_as:
+    - gbif 10.71819/ql59sy
+    note: OBIS record and GBIF record (10.71819/ql59sy) of the same MNRJ Cnidaria collection; GBIF has the DOI.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: obis
+    source_id: a637edeb-cc94-4fbc-b70d-4f4b165ddfdc
+    action: same_as
+    same_as:
+    - dataone sha256:4ff2819886507515a8f161af36cf5b735f4315113d4ff4e2d52fbb72ae5bb12c
+    note: Same Halophila stipulacea compilation as DataONE copy; OBIS entry should be the home.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 23ead3719e75c068e3daeb4a61f2528b
+    action: keep
+    note: 'separate dataset despite the identical title: Same title but consecutive PANGAEA DOIs (691022 vs 691025) likely different stations or parts of the cruise.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 6885fc2cca2b4ebe8af560f96d95bdb4
+    action: keep
+    note: 'separate dataset despite the identical title: Same title but separate PANGAEA DOI (691025 vs 691022); likely different stations in one cruise series.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a51e737b47a19a467d3eedea4922b13419d8075e46ad782ad0e971152aa8f550
+    action: keep
+    note: 'separate dataset despite the identical title: Different PANGAEA DOIs (974433 vs 974445) for hamlet photographs; likely separate species/location sets'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 86760641-4425-4130-9d20-4dd1eaa5c4a4
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF records with different DOIs (25xdz4 vs xj8ju5); likely separate datasets of the same collection.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 8e7562e2-a8ce-4b80-bad9-d7f115534865
+    action: keep
+    note: 'separate dataset despite the identical title: Different GBIF DOIs and the description suggests separate Cornell collections (lichen herbarium vs plant pathology).'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: a10bc4ad-ba01-4947-8ecb-470a18811005
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF datasets with different DOIs under one collection name; likely separate sub-collections.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: d01d75ac-09d3-464f-8b0f-0a4ddecd6c10
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF datasets with different DOIs and publisher keys; likely separate Academy collections.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: dd98c5314eeb8f811cc599bf71868ca4
+    action: phase4
+    note: Strontium-90 in eastern Caribbean seawater is environmental chemistry near Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 9ad6e621-7870-4c0a-a1b5-a77635a2a16b
+    action: phase4
+    note: Dams and reservoirs coverage for US and Puerto Rico is hydrology/infrastructure, environmental layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:cdafbef4dd3d5f7578a1ba62df3ee99e10292eec1423fa3ce28dabfd6c269469
+    action: phase4
+    note: Compiled ultramafic soil polygons are an environmental (soil/geology) layer including Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1521124
+    action: phase4
+    note: Mangrove soil accretion, carbon and isotope cores in San Juan Bay; soil/geochemistry rather than organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25921/3zm3-g168
+    action: phase4
+    note: Coral Sr/Ca temperature proxy incl. Mona Island; paleoclimate/environmental, not organism data
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25921/ge49-hw88
+    action: phase4
+    note: Coral radiocarbon record from SW Puerto Rico used as water mass tracer; paleo-oceanography.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 19347ca5f8bee978c13c9d9f5fe081c0
+    action: phase4
+    note: Seawater oxygen-18 database is environmental-only chemistry; place reaches Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.CUPE.DP1.20093.2014.12.2017.12.12.21.09.25
+    action: phase4
+    note: NEON surface water chemistry at Cupeyes (CUPE) site, Puerto Rico; environmental only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.CUPE.DP1.20097.2015.03.2017.07.05.17.15.39
+    action: phase4
+    note: 'NEON dissolved gases in surface water at CUPE: environmental chemistry in Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.CUPE.DP1.20190.2015.03.2017.10.04.14.38.57
+    action: phase4
+    note: NEON stream reaeration (gas exchange) at CUPE, Puerto Rico; environmental only
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.CUPE.DP1.20206.2015.03.2017.07.05.22.51.20
+    action: phase4
+    note: NEON surface-water stable isotopes at Cupeyes (CUPE) is environmental chemistry in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.CUPE.DP1.20267.2015.01.2017.12.12.23.33.33
+    action: phase4
+    note: NEON stream gauge height at CUPE, Puerto Rico; hydrology only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.00001.2017.01.2017.10.04.01.15.42
+    action: phase4
+    note: 'NEON wind speed and direction at GUAN: weather data in Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.00004.2017.01.2017.10.20.18.39.37
+    action: phase4
+    note: NEON barometric pressure at GUAN, Puerto Rico; weather/environmental only
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.00098.2017.01.2017.10.23.20.57.07
+    action: phase4
+    note: NEON relative humidity at Guanica (GUAN) is weather data in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: NEON.D04.GUAN.DP1.10066.2015.04.2017.07.07.14.30.59
+    action: phase4
+    note: 'NEON root sampling megapit at GUAN, Puerto Rico; soil characterization (borderline: roots are biomass)'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/13/4
+    action: phase4
+    note: Coordinates/KML of research plots near El Verde Field Station; spatial site layer, no organism data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:40ee3aacdb6e28c42ad97f234c08dd1bd3bbed7b60de105250ac81e9321247b6
+    action: phase4
+    note: Rio Mameyes watershed delineation, NE Puerto Rico; environmental layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:6cfd9354b1f0099f56bed4b32a67790d80066075aa1973fd8b936b5936ce0252
+    action: phase4
+    note: 'Stalagmite isotopes and trace elements from Cueva Larga PR: paleoclimate, not organisms'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:8149e69807d68e709b3a823800d4bf5c0c608bfa3689de13a37b5e674a884ec0
+    action: phase4
+    note: Light logger data at seagrass experimental network sites; environmental only
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:8e82a25be34df1ee9ef96ae87c57e7f6021c93d1a467e3b4e06d8d6b56a93fed
+    action: phase4
+    note: Th/U dating of Cueva Larga stalagmite is geochronology/paleoclimate, not organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b575fb19d31f444528016eb9177721e93fc1c8ad992901c7cb14b035ef577ded
+    action: phase4
+    note: Light logger data at seagrass experimental network sites; environmental only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d5098557e4590e69bbc801fdf8c667857879c31f12d7c36b24366257f258cf40
+    action: phase4
+    note: 'Rio Mameyes watershed delineation in northeastern Puerto Rico: hydrology layer'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d99d7a72168a83c4f579f3de22cf23c352db339b6a5afdb6adac427741bd655a
+    action: phase4
+    note: AI model for groundwater wells with maps; hydrology/environmental layer in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/QOWMT
+    action: phase4
+    note: 'Census water bodies layer for Puerto Rico: hydrography layer'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: pangaea
+    source_id: '915000'
+    action: phase4
+    note: Stalagmite isotope and dating data from Cueva Larga is paleoclimate, not organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17190/amf/1773394
+    action: phase4
+    note: AmeriFlux carbon flux data at NEON Lajas, Puerto Rico; environmental.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17190/amf/3010288
+    action: phase4
+    note: 'AmeriFlux flux tower data at NEON Lajas PR: environmental'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1503096
+    action: phase4
+    note: Air quality (PM2.5, NO2) sensors in Penuelas, Puerto Rico; environmental.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/d-893g
+    action: phase4
+    note: Ambient air quality sensor data in Puerto Rico is environmental-only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25810/12vz-tb86
+    action: phase4
+    note: 'Fire event polygons from MODIS burned area: remote sensing layer'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5067/cpexaw/radiosonde/data101
+    action: phase4
+    note: Radiosonde weather soundings in Puerto Rico; atmospheric/environmental
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2016-0003
+    action: phase4
+    note: Ecoregion boundaries for US, Puerto Rico and USVI; environmental layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2018-0004
+    action: phase4
+    note: 'Shapefiles of potential land areas for agriculture forestry conservation in PR: land-use layers'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2021-0028
+    action: phase4
+    note: Abiotic 30-minute data from Luquillo canopy trimming experiment; environmental-only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: usfs_rda
+    source_id: 10.2737/rds-2015-0012-5
+    action: phase4
+    note: Wildland-urban interface land cover layer including Puerto Rico; environmental layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '67738'
+    action: phase4
+    note: Neotoma geochronologic dataset (cave radiocarbon ages) in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '67737'
+    action: phase4
+    note: Speleothem (cave deposit) record from SISAL; paleoclimate, not organisms
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '68522'
+    action: phase4
+    note: Neotoma geochronologic dataset (radiocarbon ages) from Larga Cave.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '68521'
+    action: phase4
+    note: Speleothem record from Larga Cave, Puerto Rico; paleoclimate/geochronology, not organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '68546'
+    action: phase4
+    note: Neotoma geochronologic dataset (cave radiocarbon ages) in Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: neotoma
+    source_id: '68545'
+    action: phase4
+    note: Speleothem (cave deposit) record from SISAL; paleoclimate, not organisms
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:33ebde7ab13534dc7addc774a7a7edc43a278a385a063c982c7f5ede9b16d7bc
+    action: phase4
+    note: Drone survey of Rio Caonillas after Hurricane Fiona; river topography, environmental
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5bc014a087a8b674b2a70019ac981824b962f2c5010879f262a9b0e99a70bd15
+    action: phase4
+    note: Nitrate uptake and dissolved organic matter in Luquillo streams; water chemistry/biogeochemistry.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a018bc292ac9a8d8ab07489895b021df80049a611afdef45e1cd8ddc39cde536
+    action: phase4
+    note: Pre-Maria DigitalGlobe satellite images; remote sensing layers
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d81ec7dd8acdf932806d3bc5bb61c655de5dc6ba4fbf873f82ef0afe102344bf
+    action: phase4
+    note: Drone survey of Rio Caonillas after Hurricane Fiona is physical/hydrological, not organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f9b06fef785203a0f2f2bfcb3f67acf38c1e634278972aef56ab8c9797f3d1ba
+    action: phase4
+    note: Post-Maria DigitalGlobe satellite images; remote sensing layers
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/chttd297fb
+    action: phase4
+    note: 'Cabo Rojo lagoon cores: XRF, LOI, grain size for hurricane signatures; geology/paleoclimate.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p9xfty06
+    action: phase4
+    note: 'Watershed delineation geospatial layers for Puerto Rico StreamStats: hydrology'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/26/7
+    action: phase4
+    note: Luquillo plot boundary KML is a site spatial layer, not organism data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/9/14
+    action: phase4
+    note: El Verde Field Station boundary KML is a site spatial layer, not organism data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17190/amf/1773393
+    action: phase4
+    note: AmeriFlux carbon flux tower data at NEON Guanica is environmental flux data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17190/amf/3365270
+    action: phase4
+    note: AmeriFlux flux tower data at NEON Guanica forest; environmental measurements
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/edi/1735/2
+    action: phase4
+    note: Gas exchange and hydraulic geometry from NEON stream reaeration data (includes PR streams); hydrology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/221/3
+    action: phase4
+    note: Stream pool area and depth in Prieta Streams (Luquillo); physical stream habitat/hydrology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/sdtybytxyv
+    action: phase4
+    note: 'Microplastics in tidal flat sediments at La Parguera: environmental contamination'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25921/bb5n-r350
+    action: phase4
+    note: Coral skeleton isotope proxies reconstruct SST at La Parguera; paleoclimate rather than organism data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5e37184ac94a81db4dcad7fac87845b204a46701a97d79510be0cbfa3fdf017a
+    action: include
+    scope: regional
+    note: Anolis roosevelti phylogeny; context does not state Puerto Rico origin. [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b70af2f6237121214ed0815ff5bb20a0f3bba7669b179b5bb81194426976374e
+    action: exclude
+    note: Sea fan octocoral immunity data (bio) but excerpt shows no Puerto Rico connection
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 178f0a02d8cd6458fdbdd96a740a85b1
+    action: exclude
+    note: 'DSDP Hole 4-28 sound velocity: geophysical core data; title alone does not show a Puerto Rico focus'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 29f3775940777baa3c83afb488db2e45
+    action: exclude
+    note: 'DSDP Hole 4-28 wet bulk density: sediment physical property; no sign the study is about Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 7548cdf74cd0b3a1b48bf234efe265f2
+    action: exclude
+    note: Sediment grain size of a drill hole; unclear whether the cruise is about the Puerto Rico region.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 98315793d96e88b2b374f0137b7af5d0
+    action: exclude
+    note: Smear slide sediment analysis of a drill hole; unclear if Puerto Rico region study (may hold nannofossils).
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: c8b124ba7828d1c2a6e9e8bab38a8cad
+    action: exclude
+    note: 'DSDP Hole 4-28 paleomagnetics: geology; no sign the study is about Puerto Rico'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: d27d38cc9937f081e507fdec7a62bfec
+    action: exclude
+    note: Silt mineral composition of a drill hole; unclear if Puerto Rico region; physical sediment data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 48682d92-19e3-45e4-9392-80778882d5e8
+    action: exclude
+    note: Atlantic seabird database; only keywords reportedly name Puerto Rico, context does not show PR data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ess-dive-1bae01de65530b5-20241028T152402201539
+    action: keep
+    note: 'separate dataset despite the identical title: Same title as datacite NGEE entry but different DOIs (1495204 vs 1495206); cannot tell if same data'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:14261140e4b618e4244fa6a8081152de8b002e1eb14132b03e00067332ebea15
+    action: exclude
+    note: Same title shared with another BCO-DMO copy; cannot tell versions from content.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2dfea6ab8d2411645838066e5e0856986a90e996f0419bc2837335f99ac99112
+    action: keep
+    note: 'separate dataset despite the identical title: Two DataONE/HydroShare LCZO soil microbe records with same title; cannot tell duplicate or different versions'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:434f7ae242fcb14444f1f1adb80281be09ec89d07b5fa13af21558687ea6d25d
+    action: exclude
+    note: Same title as another entry; DOI ends in .2 (a version) so may differ in content.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5c9700daf50eaa7d3aac43228d511cbe0c63a11084c0ad0fdf64e6c77593daec
+    action: exclude
+    note: Same title as another entry; cannot tell if same data or a different version.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:87cb6f099525bb1a4d1eb7c7f30644876f61e0987ca2b1e9b38d69d7f7fc93cd
+    action: keep
+    note: 'separate dataset despite the identical title: Two DataONE HydroShare records with identical title; may be versions with different content'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9371f1f1e7507aee8095359dbafa63ddf131a432d1c5b2dcd95d8b33df041e22
+    action: exclude
+    note: Same title as another entry; Florida Keys/USVI 16S data may be split across versions.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a2a6f73ad12572f7fe2cf3405164eb4218bc4760a26097833163c5d5ee737ccb
+    action: keep
+    note: 'separate dataset despite the identical title: Two DataONE HydroShare records with identical title; may be versions with different content'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:ae093bb47473616d53da5b2d649bc793701bcb8e52985151efb53681cf4e3273
+    action: keep
+    note: 'separate dataset despite the identical title: Identical title in two DataONE HydroShare entries without DOI; cannot tell versions from distinct datasets.'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b5b9bad29fc23aadee62b62ccdbf0a84f75894bdbf8a31953ae7377f6c478d89
+    action: exclude
+    note: Two DataONE/HydroShare LCZO canopy trimming records with same title; cannot tell duplicate or versions
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f5ffec1aae5756f8cba70413fa473c2b12e3170d5f15c3b854584cb58252c42a
+    action: exclude
+    note: Same title as another entry; related-datasets note suggests several similar records.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:fe647502fd9bb25ed2cce977ad788a9ea0cd0644261f741ac80f1af6fb67954d
+    action: exclude
+    note: Identical title in two DataONE HydroShare entries without DOI; cannot tell versions from distinct datasets.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: pangaea
+    source_id: '974445'
+    action: exclude
+    note: Same title as PANGAEA DataONE copy 974433 but different DOI number; may be separate photo sets.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15486/ngt/1495206
+    action: keep
+    note: 'separate dataset despite the identical title: Same title as DataONE ESS-DIVE entry but different DOI (1495206 vs 1495204); cannot tell if same data'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 356b321d-7d47-4380-89e2-87bae6d8c250
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF INECOL herbarium datasets with same title; may be different collections or duplicates'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 5a6538b8-e35c-46c4-8978-6858a657a75f
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF registrations (different DOIs) of Cornell Plant Pathology Herbarium; cannot tell duplicate or split collections'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: 98c51784-da02-4f0e-81a4-f3635cb3cba7
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF registrations (different DOIs) of INECOL herbarium; cannot tell duplicate or different collections'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: gbif
+    source_id: f873ef66-231a-4ea3-bd4d-a16f182bf337
+    action: keep
+    note: 'separate dataset despite the identical title: Two GBIF registrations (different DOIs) titled Academy of Natural Sciences of Drexel; collections may differ'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:1ff8d6cdeec75bf8a186208ad90a26671bcd259fac44324d9325e0b4ec00fa53
+    action: include
+    scope: puerto_rico
+    note: Vine trait data for a 'Puerto Rican' tropical region but excerpt never shows where data were collected [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:347c0dd2478478587cc76689876802e11945eca41c5b6f9e4143faf1e15f2939
+    action: include
+    scope: puerto_rico
+    note: Tropical tree seedling transition study; context cut off before showing where data were collected. [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:bd17ec814fa53172ac2faec743b142b33cb17f982a4da47ca79b100179d79f9f
+    action: include
+    scope: regional
+    note: Anolis epigenetic data mentions 'Puerto Rican' but excerpt does not show where samples were collected [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:75e7908c4e6df0b4c7af620d6ea1fbe560a85c19e5d05df7b530b9e6f69ee337
+    action: include
+    scope: global
+    note: Schistosoma mansoni exome genotypes incl. Puerto Rico isolates; human parasite genomics, may be biomedical [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:ca4c1487968e7c0ca44bcdde15817658bfbace632d712b9629f578c53bc75ef3
+    action: include
+    scope: regional
+    note: Anole radiation across Greater Antilles; unclear whether Puerto Rico samples are in the data [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '5209793'
+    action: include
+    scope: regional
+    note: Consolea phylogeography across Caribbean; unclear if Puerto Rico was sampled [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ec3ba4751d0f80dd0afa2f7820f6d6ba
+    action: include
+    scope: regional
+    note: Trichodesmium nitrogen fixation in eastern Sargasso Sea; biological but far from Puerto Rico. [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/10/11
+    action: include
+    scope: puerto_rico
+    note: 'KML of Canopy Trimming Experiment plots: plot locations only; unclear if it counts as biodiversity data [scope chosen by Claude]'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/3/19
+    action: include
+    scope: puerto_rico
+    note: 'KML of Luquillo Forest Dynamics Plot: plot coordinates only; unclear if it counts as biodiversity data [scope chosen by Claude]'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:7a0e657cf4ff8e9fde8714fe8ab078f7d8708d7b6e6d15e170386f667af18835
+    action: include
+    scope: puerto_rico
+    note: Luquillo CZO stream game-camera photos and videos; unclear if used for wildlife or hydrology. [scope chosen by Claude]
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/edi/1454/1
+    action: exclude
+    note: Yasuni, Ecuador plots; Puerto Rico only named as a comparable study site.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/161/382450
+    action: exclude
+    note: Bromeliad invertebrates in Dominica, outside Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 06850ef5a886481f15728402e35b0b35
+    action: exclude
+    note: Hydrochemistry on a North Atlantic transect station (63W); basin-wide cruise, not PR-focused
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 2e4bfec8307e0b11807c4b1b26590627
+    action: exclude
+    note: Hydrochemistry on a North Atlantic transect station; basin-wide cruise, not PR-focused
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 2ffe2dd14cc8ef3fe56c9adff0a3e05e
+    action: exclude
+    note: Paleomagnetic hole data is geology, not about organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 35c316fe2c92191318ebf3be6df1f839
+    action: exclude
+    note: World heat flow collection is geophysics, global, not about organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 3ec21b3e5285faa3d8e25c9fd11539a9
+    action: exclude
+    note: Hydrochemistry on a 1985 North Atlantic transect station; basin-wide cruise merely crossing the EEZ
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 41d1195c5a8a85e86a71d40fa09c37ee
+    action: exclude
+    note: Hydrochemistry bottle samples at North Atlantic station; not Puerto Rico region, environmental only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 4cad4cb3e4e86ee655b039f7bc1822a5
+    action: exclude
+    note: 'SOFAR float velocity: float track data with no Puerto Rico focus in title'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 5439a9a36bb2c342e0ea3deeaf2cef49
+    action: exclude
+    note: Carbon analysis (sediment chemistry) of Hole 4-28; no evidence cruise is about the PR region
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 6e282620a61a754a4c4f25653c485ec1
+    action: exclude
+    note: PALACE float position messages; float tracks with no sign of a PR-focused study
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 755b8942ebc83756cb674188b424732e
+    action: exclude
+    note: Hydrochemistry on a 1985 North Atlantic transect station; basin-wide cruise merely crossing the EEZ
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 827dc8108c6488decdc1cf43d6454ebb
+    action: exclude
+    note: SOFAR float current velocity; no Puerto Rico link in title.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 8d5d1a6f24ec6c6d42eed3f324522b2f
+    action: exclude
+    note: 'Global heat flow compilation: geology/geophysics not about organisms'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 9ab2b6dbfbbe22e65563d407e459f022
+    action: exclude
+    note: Hydrochemistry on a North Atlantic transect station; basin-wide cruise, not PR-focused
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: c9b10752ed93b074706d10e3d2202e4a
+    action: exclude
+    note: 210Pb/210Po seawater chemistry at a North Atlantic site; chemical oceanography, not PR-focused
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: cdfd15229e9c7d720136f94ab9a65e92
+    action: exclude
+    note: PALACE float position messages are drifter tracks with no Puerto Rico link.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: dab258a74aa0702d611b707d519c9111
+    action: exclude
+    note: Hydrochemistry on a 1985 North Atlantic transect station; basin-wide cruise merely crossing the EEZ
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: dd3fb512201713a1d2abb6a386d52699
+    action: exclude
+    note: Physical properties of sediment Hole 4-28; no evidence of a PR-focused study
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: e361f0b744afb856f555d78374fb6cc3
+    action: exclude
+    note: Hydrochemistry on a North Atlantic transect station; basin-wide cruise, not PR-focused
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: f2c41fd2851697f687e103c8e40c4957
+    action: exclude
+    note: Strontium-90 in eastern Caribbean seawater; basin-wide radiochemistry, not Puerto Rico specific.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: fd616bfb-9530-49eb-8aac-3c162d730dd6
+    action: exclude
+    note: 'US county-level water use estimates: socio-environmental, nationwide, not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: ff7491024d29b5f2b44d33a4a6f831dd
+    action: exclude
+    note: Surface water analyses at the Orinoco River mouth; chemical oceanography far from PR
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:1ecd67705f8b048949b950bcff3395508edb2f1fc4c103e4f6397f5d3715b80d
+    action: exclude
+    note: Drifter track off Brazil during Tara cruise; not Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:33d73be26446cb83dd7f5b61b91a3f7c8d7e65ec1d51481448b016e6dd98cfea
+    action: exclude
+    note: Drifter track off Brazil during Tara cruise; not Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:72a11a96f05eb7d16fd385cb446c008df9b991914925a8e399770b8e0ae0b1b6
+    action: exclude
+    note: Lionfish sightings along the coast of Venezuela; not Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b31a5591289126514a63560ebe59ffe07bb377c3a905e39f58b5f8303392fa7f
+    action: exclude
+    note: Spatial database for Colombia.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b97f9430e1d3a4e8957635a5dd5d96da60e22c857b8276e3f06b4be1bdf2f4ca
+    action: exclude
+    note: Drifter track off Brazil during Tara cruise; not Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c7d18a23e8fd28f7d49660e118032ecfca7ee7e1f743dc130200039b8f978090
+    action: exclude
+    note: Crustacean collection of Universidad Simon Bolivar, Venezuela; not Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: pangaea
+    source_id: '948233'
+    action: exclude
+    note: Drifter track off Brazil during Tara cruise; not Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: pangaea
+    source_id: '948245'
+    action: exclude
+    note: Drifter track off Brazil during Tara cruise; not Puerto Rico
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7914/sn/zz_2015
+    action: exclude
+    note: Ocean-bottom seismometer deployment; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: c5ed05e5-8f8c-4cc4-b912-b059079fae02
+    action: exclude
+    note: Conterminous US county boundaries; Puerto Rico is explicitly excluded and non-biological.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:131bb80275f5147e80d00946a7520dd6fde991f0d1c2caef68b9ba43158d0c60
+    action: exclude
+    note: U-series dating of coral boulders in Anegada BVI for tsunami; Puerto Rico only as trench name
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:4c406be85aa49efcff92e7313e2945bd3776406201ab673b0e497f3ea2bdf602
+    action: exclude
+    note: Human asthma epigenetics; Puerto Rico only names the human cohort
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '10779271'
+    action: exclude
+    note: Isopod taxonomy database; Puerto Rico only in a cited reference
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '12750047'
+    action: exclude
+    note: Hispaniola anoles; Puerto Rico mentioned only as a comparison
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '13283185'
+    action: exclude
+    note: Earthworm patch; Puerto Rico appears only in a literature citation
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '13283222'
+    action: exclude
+    note: Puerto Rico appears only in a literature citation in an EOL taxonomic patch.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '13321623'
+    action: exclude
+    note: Puerto Rico only appears in a literature citation; trophic guild data for microbial eukaryotes.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '13917042'
+    action: exclude
+    note: Stink bug checklist of Colombia; Puerto Rico only a comparison column
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '14188485'
+    action: exclude
+    note: Sponge records from Brazil; Puerto Rico only a comparison record in a table.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15136177'
+    action: exclude
+    note: Spionid polychaete table from Japan; Puerto Rico Trench appears only as comparison sequence source.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15140019'
+    action: exclude
+    note: Thailand fungi table; Puerto Rico only in a distribution list
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15145765'
+    action: exclude
+    note: Fungal phylogeny from Thailand; Puerto Rico only in a host/locality list from literature
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15151511'
+    action: exclude
+    note: Mite species description table; Puerto Rico only in a country list.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15153465'
+    action: exclude
+    note: Taxonomic table of Antillean planthopper distributions from literature; not data collected in Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15156028'
+    action: exclude
+    note: Peru insect taxonomy table; Puerto Rico only as a listed locality of another species
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15157227'
+    action: exclude
+    note: Nematodes from India; Puerto Rico only in a comparison row
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15157734'
+    action: exclude
+    note: Leafhopper identification table; Puerto Rico only in a distribution note.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15157860'
+    action: exclude
+    note: Mexican leafhopper taxonomy table; Puerto Rico only in a distribution list
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15158845'
+    action: exclude
+    note: Taxonomic table of Neotropical Orthonevra flies; PR only in species range list
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15158921'
+    action: exclude
+    note: Costa Rica margin nemerteans; Puerto Rico Trench only a comparison record.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '15857244'
+    action: exclude
+    note: Pacific sponge table; Puerto Rico only as a distribution note
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '16752775'
+    action: exclude
+    note: Northeast Brazil shrimp table; Puerto Rico only in comparison distributions.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '18371327'
+    action: exclude
+    note: Costa Rica planthopper table; Puerto Rico only in a distribution list
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '19694865'
+    action: exclude
+    note: Earthworm species from India; Puerto Rico only in a distribution list.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '21247838'
+    action: exclude
+    note: Sculpture 3D scan; Puerto Rico only a museum mention
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '21643945'
+    action: exclude
+    note: Forest disturbance mapping that explicitly excludes Puerto Rico.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '21876732'
+    action: exclude
+    note: Hogfish reproduction in southern Gulf of Mexico; Puerto Rico only mentioned as other literature.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '24544037'
+    action: exclude
+    note: Eugenics and population control history compendium.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15482/usda.adc/25707393.v1
+    action: exclude
+    note: Crop sorghum accessions field disease trial; agronomy, not wild organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15482/usda.adc/25707396.v1
+    action: exclude
+    note: 'Sorghum crop accessions field trial in Isabela PR: agronomy not wild organisms'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/8ffrsf6ksf
+    action: exclude
+    note: Leafhopper phylogeography across eight countries; Puerto Rico only cited as an earlier invasion (could be sampled, unclear).
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/ryr859j6pr
+    action: exclude
+    note: Influenza virus lab data; strain name only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/selfhelp-ouc16955678
+    action: exclude
+    note: Art print; Puerto Rico only names the printing location
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25550/56-es6p
+    action: exclude
+    note: Orofacial cleft human genetics; biomedicine
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p92uckvj
+    action: exclude
+    note: Manatee measurements from Guantanamo Bay Cuba; PR only in a project description
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5524/101011
+    action: exclude
+    note: Hoatzin genome from a Venezuelan bird; Puerto Rico only the collector's affiliation.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.60645/bdc-6ssl-i289
+    action: exclude
+    note: Human heart disease cohort; Puerto Rico only as comparison population.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.12647144
+    action: exclude
+    note: Immigrant mothers study; social science.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.12853521
+    action: exclude
+    note: Guam diatom taxonomy; Puerto Rico only a morphological comparison
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.14748007
+    action: exclude
+    note: Zika virus in human cells; lab virology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.14910096
+    action: exclude
+    note: Human cancer genetics; Puerto Rico only as a hospital location.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.22180836
+    action: exclude
+    note: Cuban ophiolite geology; Puerto Rico only mentioned in passing.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.23909523
+    action: exclude
+    note: Influenza peptide lab study; PR only a virus strain name
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.26768635
+    action: exclude
+    note: Human cell RNAi screen; PR8 is a virus strain name
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.28569231
+    action: exclude
+    note: Mushroom taxonomy of Holarctic clade; Puerto Rico only in a species note.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.29651447
+    action: exclude
+    note: Theoretical model code (intransitive competition); PR only inspires the system, no PR data stated
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.30927926
+    action: exclude
+    note: SARS-CoV-2 sequences; human virology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.31289587
+    action: exclude
+    note: Influenza vaccine immunology in mice; PR8 is a virus strain name.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.5668525
+    action: exclude
+    note: Lab mosquito immune response using dengue virus from PR; not wild organism data
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.7459853
+    action: exclude
+    note: Human cardiomyopathy omics; Puerto Rico only a population label.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.7725182
+    action: exclude
+    note: Fossil dugongine from Panama; Puerto Rico only mentioned as comparison.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.c.3675889_d2
+    action: exclude
+    note: Sorghum crop germplasm field-evaluated in Puerto Rico; not wild organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '11451883'
+    action: exclude
+    note: Dengue case counts; human health
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '11451887'
+    action: exclude
+    note: Dengue case counts; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '11451889'
+    action: exclude
+    note: Dengue case counts; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 63728a11ab4f1807e56468446bb036d0
+    action: exclude
+    note: World heat flow collection is geophysics, not about organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 74366fb9c7e63e52c8f65c6eb3cc2875
+    action: exclude
+    note: World heat flow collection is geophysics, not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 858b2d94ccdfadcd5f54354d21cc5752
+    action: exclude
+    note: World heat flow collection is geophysics, not about organisms.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: 936a9442c448aec0b542b5a6da841488
+    action: exclude
+    note: World heat flow collection is geophysics, not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: https://pasta.lternet.edu/package/metadata/eml/knb-lter-luq/27/2
+    action: exclude
+    note: Power-line KML near El Verde; infrastructure, not biodiversity or environment.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:00cbf46eb4b5612787630093209488586c93d7cd95a304468856e05432928b9f
+    action: exclude
+    note: CDC behavioral risk factor health survey; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:0efb711e6ffaf7ca77f5a4b57762d205fdcd9a973db2ac3ac0151cde0dace77c
+    action: exclude
+    note: Census state boundary shapefile is an administrative layer, not biodiversity or environment.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2e8b0698dd44c0c5c7fbb8cdea5de36d838563d82e45ddb73824a4c41a2ca578
+    action: exclude
+    note: Historical agricultural production shapefile from the 1770s; economic history
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:4eb8dcc552984694b2d4105e301963fe15d6d69dde31100969225b531665ae5b
+    action: exclude
+    note: A test file (Test netCDF); no biodiversity content
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:5219f660a311f1a49c6d4163f77a99e6f8b3a2ecf32fd415585b9e084a190541
+    action: exclude
+    note: Historical census of enslaved people; social science.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:6004295496c2b07cb78d63abc7cb2e029bae1008769799a689443b05d920025a
+    action: exclude
+    note: BRFSS human health survey data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:70da7b537eb508b4a19ea65f16845f2c733c4c0a9b013b666e2ba62acf7c81aa
+    action: exclude
+    note: Demographic and legislative boundaries; social data
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9410d75e87f7cfbf4c86e5c93e7da479860cff2ea940747be906a7ed93562852
+    action: exclude
+    note: Plagioclase mineral chemistry; geology, not environmental or biological.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:9a0f8ac3b7d13167d522d1716d721789c703b4debaee6789988acd1434ed4dc8
+    action: exclude
+    note: Census block boundaries; social science.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a16cd25fe0d21639ef3cbde79918a058cab691dfdc28ac1850689b2afe2ec001
+    action: exclude
+    note: Economics replication data on municipal market concentration.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a21bd0258d71d1605ad881ef27a6a70879ad9420215daf04894304267bc9b82e
+    action: exclude
+    note: Census data on race and incarceration; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:a74bae5bf06e9c7395912ef8e08a60395293189088be68c3455e94485464246b
+    action: exclude
+    note: 1872 slave registry of Mayaguez; history
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b1486a4c0c7c029bbe8b7f9eb89bb2c5c84e56dbec4486dad5cb5bfcfc2c0e67
+    action: exclude
+    note: BRFSS human health survey data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b2f4d90af1765c106c87c3514e4571939133a4489f4b3c80f4c3784ccfa76dbe
+    action: exclude
+    note: CDC behavioral risk factor data; human health
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:b7f349b711b086bc2d8a36251427f01a483837c52de7a65b70295e421536bd5c
+    action: exclude
+    note: Road network shapefile; infrastructure.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:c533f3ac61e7d6ae066d06f300c5a32ed2e42e8026412f9a0e12ea5b4de414a3
+    action: exclude
+    note: External trade data; economics.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:d5d3e7429057443e3582eec691e9d62a0c66bd97a55af2aed348d37a56729c73
+    action: exclude
+    note: State boundary shapefile for Puerto Rico; administrative boundary, not biodiversity
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:feac1effbfb856f0a7530b00907c79a342eded9016e05f7bfaf325989290a911
+    action: exclude
+    note: Demographic and legislative boundaries; social data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E240631
+    action: exclude
+    note: Administrative subdivisions (subbarrios); not biodiversity or environment.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E240631V2
+    action: exclude
+    note: Subbarrio administrative boundaries.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E240631V1
+    action: exclude
+    note: Administrative subdivisions (subbarrios); not biodiversity or environment.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.18738/T8/BFOYYF
+    action: exclude
+    note: 1789 royal decree on slave trade; history
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.25940/ROPER-31115633
+    action: exclude
+    note: 'Opinion survey of Puerto Rico residents: social science'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/QFNI5
+    action: exclude
+    note: Census road layer; infrastructure
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/HKVSU
+    action: exclude
+    note: Census county boundaries; administrative layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/DWLXT
+    action: exclude
+    note: Census county boundaries.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/CC3XR
+    action: exclude
+    note: 'Census transport and power-line features: infrastructure not environmental'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/G15I0
+    action: exclude
+    note: Census railroad features; infrastructure.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.18130/V3/R4DZTQ
+    action: exclude
+    note: Legislative voting records.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243183V1
+    action: exclude
+    note: 'Weekly death counts: human health'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243183
+    action: exclude
+    note: Weekly death counts; human health
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '1432823'
+    action: exclude
+    note: Arecibo radio-telescope Galactic survey; astronomy.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '10227939'
+    action: exclude
+    note: 3D scan of a pre-Columbian pottery vessel; archaeology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '10243262'
+    action: exclude
+    note: Coin 3D model; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '10287080'
+    action: exclude
+    note: 3D scan of a historic building.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '19025791'
+    action: exclude
+    note: Salsa dance motion capture; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '20382498'
+    action: exclude
+    note: 'Crop bean nutritional traits under drought: agronomy not wild biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '24171131'
+    action: exclude
+    note: Night-light imagery for energy resilience; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '24545613'
+    action: exclude
+    note: Electrical code regulations; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '24720010'
+    action: exclude
+    note: 'Counts of social media outage mentions: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '17522023'
+    action: exclude
+    note: 'Time-synchronisation system metrics: engineering'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.13140/rg.2.2.13310.56647
+    action: exclude
+    note: Collecting history data; archaeology/history of collections
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.13140/rg.2.2.18032.53761
+    action: exclude
+    note: Wind load engineering analysis.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.13140/rg.2.2.34404.14727/1
+    action: exclude
+    note: Collecting history table; social history.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.13140/rg.2.2.36542.33604
+    action: exclude
+    note: 'Education thesis on keyboard use: social science'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18021454
+    action: exclude
+    note: Earthquake back-projection; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18021693
+    action: exclude
+    note: Earthquake event plots; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18021719
+    action: exclude
+    note: 'Seismology: earthquake ground motion'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18022068
+    action: exclude
+    note: Earthquake energy product; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025178
+    action: exclude
+    note: Earthquake synthetic; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025186
+    action: exclude
+    note: Earthquake synthetic seismograms; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025190
+    action: exclude
+    note: 'Seismology: synthetic earthquake record'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025194
+    action: exclude
+    note: Earthquake synthetic seismogram movie; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025235
+    action: exclude
+    note: Earthquake ground motion; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18025263
+    action: exclude
+    note: Earthquake synthetic seismograms; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18118195
+    action: exclude
+    note: 'Seismology: earthquake moment tensor'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18118207
+    action: exclude
+    note: Earthquake moment tensor; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18118213
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18139890
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18142216
+    action: exclude
+    note: 'Seismology: synthetic earthquake record'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18144979
+    action: exclude
+    note: Earthquake moment tensor; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145099
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145105
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145165
+    action: exclude
+    note: 'Seismology: earthquake moment tensor'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145171
+    action: exclude
+    note: Earthquake moment tensor; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145177
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145327
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145339
+    action: exclude
+    note: 'Seismology: earthquake moment tensor'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145357
+    action: exclude
+    note: Earthquake moment tensor; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145429
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18145837
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18236419
+    action: exclude
+    note: 'Seismology: earthquake moment tensor'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18276267
+    action: exclude
+    note: Earthquake synthetic seismogram movie; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18352662
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18410462
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18616472
+    action: exclude
+    note: 'Seismology: earthquake moment tensor'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/18941972
+    action: exclude
+    note: Earthquake moment tensor; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.17611/dp/23088780
+    action: exclude
+    note: Earthquake moment tensor; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/6ytxry8mrp
+    action: exclude
+    note: Economic indicators; economics
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.18430/m35cqe
+    action: exclude
+    note: Influenza protein crystal structure; strain name only.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.20350/digitalcsic/1134
+    action: exclude
+    note: 'Historical railways of Spanish Antilles: history/economics'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1390125
+    action: exclude
+    note: Beachgoer saliva immunoassay; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1503882
+    action: exclude
+    note: 'Human immune responses of beachgoers: human health'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1519429
+    action: exclude
+    note: Human well-being index metrics; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1520593
+    action: exclude
+    note: Tapwater endocrine bioassay; human health/water quality.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.23719/1529916
+    action: exclude
+    note: PFAS in landfill leachate; environmental chemistry/pollution, not biodiversity or monitored environment layer
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25318/1210008201-eng
+    action: exclude
+    note: Canadian trade statistics.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/examiner-m14319
+    action: exclude
+    note: 'Historical news photo: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/impa-c123-91184
+    action: exclude
+    note: 1968 mission photograph; history
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/impa-c123-91185
+    action: exclude
+    note: Historical photograph; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/impa-c123-91187
+    action: exclude
+    note: Historical photograph of missionary.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/one-c4-54753
+    action: exclude
+    note: Letters 1955-1958; history
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/one-c4-5820
+    action: exclude
+    note: Historical photograph; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/one-c4-5821
+    action: exclude
+    note: Historical photograph; social.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p18spreu
+    action: exclude
+    note: Fault zone neotectonics; geology/seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.12055494
+    action: exclude
+    note: 'US county boundaries: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.2076229
+    action: exclude
+    note: Library poster; not biodiversity.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.21713999
+    action: exclude
+    note: Podcaster financing table; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.22626817
+    action: exclude
+    note: 'Podcaster survey questionnaire: social science'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.6086/n1ht2mct
+    action: exclude
+    note: Census TIGER boundary layer.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.6086/n1tt4p08
+    action: exclude
+    note: 'Census TIGER boundary layer: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/14jv-2j74
+    action: exclude
+    note: GPS geodetic network station; geophysics, not biodiversity or environmental layer
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/8sda-0p70
+    action: exclude
+    note: GPS geodesy station.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/ag1s-sa40
+    action: exclude
+    note: GPS geodesy station data; geophysics, not environmental or biological.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/cv7m-9w45
+    action: exclude
+    note: 'GPS geodesy network: geophysics like seismology not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/cyv5-7y98
+    action: exclude
+    note: GPS geodetic network station; geophysics, not biodiversity or environmental layer
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/j29h-3x49
+    action: exclude
+    note: GPS geodesy station.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/pmk9-y729
+    action: exclude
+    note: GPS geodesy station data; geophysics, not environmental or biological.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/t58g8j2p
+    action: exclude
+    note: 'GPS geodesy network: geophysics like seismology not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/t5br8qhz
+    action: exclude
+    note: GPS geodetic network; geophysics, not biodiversity or environmental layer
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/t5hx1b1r
+    action: exclude
+    note: GPS geodesy network.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/t5nc5zzj
+    action: exclude
+    note: GPS geodesy network data; geophysics, not environmental or biological.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/wb65-d759
+    action: exclude
+    note: 'GPS geodesy network: geophysics like seismology not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.7283/zg9h-2n92
+    action: exclude
+    note: GPS geodetic network station; geophysics, not biodiversity or environmental layer
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:08f94602a051bb7c3425f9cde174d4656469fd279b56e9f4ba0fa980473f5827
+    action: exclude
+    note: Pharmacy locations; human health infrastructure.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:db1f780a1fe69e9ca58a1f0befe2727c91e16b84f17f2f888c632d667fbe52ce
+    action: exclude
+    note: Pharmacy locations; health infrastructure
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:e364330876d1f1b78b55253720fc7c16b64e16ff786c39e084c06047e25b91cf
+    action: exclude
+    note: Census county/municipio boundaries; social data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.25940/ROPER-31086072
+    action: exclude
+    note: Political opinion poll; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E226412
+    action: exclude
+    note: 'Veterans statistics: social data'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E226412V1
+    action: exclude
+    note: Veterans statistics summary; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/ICPSR30262
+    action: exclude
+    note: Historical census records (padrones); history.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/ICPSR30262.V1
+    action: exclude
+    note: 'Historical population censuses (padrones): history/social science'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.18130/V3/151ON0
+    action: exclude
+    note: Election results; social science.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/5R1KW
+    action: exclude
+    note: Census non-visible boundaries layer; administrative
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.6/8A5O2
+    action: exclude
+    note: Census voting districts.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243036
+    action: exclude
+    note: Live birth and death counts; human health
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243036V1
+    action: exclude
+    note: Birth and death counts; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '16413929'
+    action: exclude
+    note: Legal/institutional analysis; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '20314097'
+    action: exclude
+    note: Drone images of a school for a bee-hunting activity; education, not PR biodiversity data
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '20315567'
+    action: exclude
+    note: Drone images of a school for a bee-hunting activity; not a biodiversity dataset itself.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '17518495'
+    action: exclude
+    note: Digital time system test; engineering.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15483/2586778
+    action: exclude
+    note: Travel patterns and energy use study; transport.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.15483/2586779
+    action: exclude
+    note: Travel patterns and energy consumption study.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: mendeley
+    source_id: 10.17632/xn5gzz2m87
+    action: exclude
+    note: Cardiovascular risk in pregnant women; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.21227/fctm-rd61
+    action: exclude
+    note: Microgrid engineering data; engineering
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.34703/gzx1-9v95/jomx6h
+    action: exclude
+    note: Historical newspaper; humanities.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.7999370
+    action: exclude
+    note: Service trip survey; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:54996d9ee2841a6c768ee85492b60d4a44ec2a141ed354dc6ac8ad720eb6922f
+    action: exclude
+    note: Pa/Th sediment records from Blake-Bahama Outer Ridge; not Puerto Rico, geochemistry.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f4a1d63d5740cdb6ca8d462cec6b70377ca4be3a97e181749374313216ea7152
+    action: exclude
+    note: FEMA damage assessments after Maria; not biodiversity or environment.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f6a6512ec6ba0f2731d63fedecf8748c02d51d7d37875cffa87f226bd8ae49b4
+    action: exclude
+    note: 'FEMA hurricane damage assessments: infrastructure not biodiversity or environment'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '24729939'
+    action: exclude
+    note: Place names and map layers of US territories; gazetteer, not biodiversity
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5066/p13qyxut
+    action: exclude
+    note: Tsunami evacuation time maps; hazard planning.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5880/geofon.gfz2008ckrj
+    action: exclude
+    note: 'Seismology: earthquake event'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5880/geofon.gfz2011xhom
+    action: exclude
+    note: Earthquake event record; seismology
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.5880/geofon.gfz2014awfz
+    action: exclude
+    note: Earthquake event; seismology.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:0ed842f6c86341c9fdfa7db7c70dafba5b9883f70644597197eedabd64a2f9ec
+    action: exclude
+    note: Interviews with residents after Hurricane Maria; social science
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:87e8b76e3106cc4263c47520db696f96c1c7ddbbe49e10afb1de9a0319b0dd30
+    action: exclude
+    note: Human population estimates by municipio; social data.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:8c8a960bc45c0819df89188a3507d0c4f7e78749b478b32bfe355ff0a9ef86a1
+    action: exclude
+    note: Census population estimates for municipios; social data
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:af302871b28741d8b37d530dc698f6d50a022b7660e361711cfef4c5c49c208b
+    action: exclude
+    note: Interviews with residents after Hurricane Maria; social science.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: hdl:1902.5/626919
+    action: exclude
+    note: Oil import reports; economics.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243057
+    action: exclude
+    note: 'Weekly death counts: human health'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243057V1
+    action: exclude
+    note: Weekly death counts; human health
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243110V1
+    action: exclude
+    note: Weekly death counts; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataverse
+    source_id: doi:10.3886/E243110
+    action: exclude
+    note: US weekly death counts; human health.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25549/impa-m61563
+    action: exclude
+    note: 'Historical postcard of a plaza: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25584/3362785
+    action: exclude
+    note: Hydropower generation; energy.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.29500484
+    action: exclude
+    note: 'Billboard dataset: not biodiversity'
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25584/3362794
+    action: exclude
+    note: Hydropower plant database; engineering/energy.
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: doi:10.6067:XCV81V5H44_meta$v=1502816731733
+    action: exclude
+    note: Archaeological collections curation inventory across the Southeast Region; not biodiversity
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.25934/00006244
+    action: exclude
+    note: Clinical bioequivalence study; Puerto Rico only a tablet factory
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+
