@@ -16,7 +16,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `title` | text | Title from the dataset's home repository. NEON titles have the site and date removed | never missing |
 | `doi` | text | DOI, lowercase, without `https://doi.org/` | `null` = no DOI (permanence tier 2) |
 | `url` | text | `https://doi.org/<doi>` when there is a DOI, otherwise the home landing page | never missing |
-| `home_repository` | text | Where the dataset lives: `dryad`, `zenodo`, `pangaea`, `dataverse`, `dataone (<member node>)`, `gbif` or `obis` | never missing |
+| `home_repository` | text | Where the dataset lives: `dryad`, `zenodo`, `figshare`, `mendeley` (Mendeley Data), `usfs_rda` (USDA Forest Service Research Data Archive), `neotoma`, `pangaea`, `dataverse`, `dataone (<member node>)`, `gbif`, `obis`, or `datacite (<publisher>)` for any other repository found through DataCite | never missing |
 | `home_id` | text | The dataset's id in its home repository (DataONE pid, Dataverse DOI, GBIF key, …). Used by step 04 to read the home record's own metadata | never missing |
 | `access_routes` | list | Every place the same dataset was found (`repository`, `id`, `url`). Fallbacks if the home goes dark | never empty |
 | `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records), `unknown` (a GBIF dataset with Puerto Rico records but no extent and no Puerto Rico place in its title: usually a collection from many regions; its reach can't be told from the metadata) | never missing |
@@ -36,7 +36,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `in_gbif`, `in_obis` | boolean | Also published in GBIF / OBIS | never missing |
 | `licence` | text or list | Short label (e.g. `CC0-1.0`, `CC-BY-4.0`), or the stated text verbatim if it isn't a standard licence | `null` = not stated in the harvested metadata |
 | `licence_status` | text | `stated` or `no indicada`. «No indicada» means not found, **not** "free to use" | never missing |
-| `licence_source` | text | Where the licence was read: `search results` (step 02), or `home metadata (step 04)` for DataONE and Dataverse entries, whose search results carry none | `null` = no licence found |
+| `licence_source` | text | Where the licence was read: `search results` (step 02), `home metadata (step 04)` for DataONE and Dataverse entries, whose search results carry none, or `copy metadata (step 04)` when only another copy of the same dataset (an access route) states it | `null` = no licence found |
 | `authors`, `published`, `temporal`, `keywords` | text / object | As given by the home repository (trimmed to 300 and 400 characters) | `null` = not given |
 | `permanence_tier` | integer | 1 = trusted repository with a DOI; 2 = stable platform URL, no DOI; 3 = web page or PDF only | never missing |
 | `link_status` | text | From the newest link check (step 05): `activo`, `movido` (permanent redirect: the link needs updating), `sin acceso` (404/410, unknown DOI, domain gone, or GBIF dataset deleted), `no comprobable` (could not tell: blocked, bot check, server error; **not** dead), or `sin verificar` (not checked yet). A dead link never removes an entry | never missing |

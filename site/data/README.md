@@ -5,13 +5,14 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
 
 | File | Contents | Features | CRS |
 |---|---|---|---|
-| `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (91 polygon parts) | EPSG:4326 (WGS84) |
+| `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (92 polygon parts) | EPSG:4326 (WGS84) |
 | `pr_costa.geojson` | Dissolved outline of the whole archipelago | 1 | EPSG:4326 |
-| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 1,833 entries (2026-12-05) | boxes in EPSG:4326 |
+| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 1,936 entries (snapshot 2026-12-05; DataCite, Forest Service archive and Neotoma added 2026-12-17) | boxes in EPSG:4326 |
 | `sinonimos.json` | Search term groups, Spanish ↔ English ↔ scientific (see below). Hand-written | 59 groups | — |
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
 | `vacios.json` | The numbers behind Vacíos y metas: cells without records, last year per cell, records per year, numbers per group (see below) | one object | corners in EPSG:4326 |
-| `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,883 name files (median 1 KB, largest 113 KB), 128 detail files (≈ 26 KB); 15.4 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
+| `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,971 name files (median 2 KB, largest 211 KB), 128 detail files (≈ 26 KB), `lists.json`; 25.5 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
+| `lugares.json` | Named places for the search box: barrios, protected areas and named natural features (see below) | 2,040 places | EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
 | Field | Type | Meaning | Nodata |
@@ -20,11 +21,12 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
 | `municipio` | text | Official municipio name, with Spanish accents | none |
 
 ## Coverage: the whole archipelago
-- Included: Isla Grande, Vieques and Culebra (each its own municipio), Mona and Desecheo
+- Included: Isla Grande, Vieques and Culebra (each its own municipio), Mona, Monito and Desecheo
   (part of Mayagüez), Caja de Muertos (part of Ponce), and the cays.
-- **Caveat:** Isla Monito (≈0.15 km²) is not in the Census 1:500k source, so it is
-  missing here.
-- Extent: longitude −67.945 to −65.221, latitude 17.883 to 18.516.
+- Islote Monito is not in the Census 1:500k source. It is added from the full-resolution TIGER/Line
+  2024 barrio «Isla de Mona e Islote Monito» minus the TIGER/Line water areas of Mayagüez: 0.139 km² of land
+  (published figures are about 0.15 km²). Since 2026-12-17.
+- Extent: longitude −67.951 to −65.221, latitude 17.883 to 18.516.
 
 ## Processing
 1. Source: US Census Bureau cartographic boundary file, counties, 1:500k, 2024
@@ -32,10 +34,11 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
    `D:\basebiobori_data\raw\census_cb_2024\`.
 2. Kept `STATEFP = "72"` (78 rows).
 3. Reprojected to EPSG:32161 (NAD83 / Puerto Rico & Virgin Is.).
-4. `shapely.coverage_simplify` at 50 m. Island parts 91 → 91; land area unchanged
-   (8,927.9 km², as computed from this generalised shoreline).
-5. Reprojected to EPSG:4326. The NAD83 → WGS84 datum shift here is about 1 m.
-6. Coordinates rounded to 5 decimals (≈1 m).
+4. Islote Monito added to Mayagüez (see Coverage).
+5. `shapely.coverage_simplify` at 50 m. Island parts 92 → 92; land area unchanged
+   (8,928.1 km², as computed from this generalised shoreline).
+6. Reprojected to EPSG:4326. The NAD83 → WGS84 datum shift here is about 1 m.
+7. Coordinates rounded to 5 decimals (≈1 m).
 
 **For display only.** These are not legal boundaries.
 
@@ -125,8 +128,8 @@ swapped in at once. Counts only; no record or coordinate is copied.
 - `names/n_<xxx>.json`: every species with a word starting with `xxx` in its scientific, Spanish or English
   name (lowercase, no accents). Rows `[id, scientific name, [Spanish names], [English names], pr_records,
   group, rank, iucn, [lists], [more]]`, most records first. A species is in several files (one per first-three-letters of each
-  name word). Filler words (`skip_words`: de, del, la, of, the…) get no file; the site never looks one up. The `n_` prefix is there because `aux`, `con`, `nul` and `prn` are reserved file names on Windows. `id` is the species' place in this build (most records first); it changes between builds,
-  so links use the GBIF key and the name.
+  name word). Filler words (`skip_words`: de, del, la, of, the…) get no file; the site never looks one up. The `n_` prefix is there because `aux`, `con`, `nul` and `prn` are reserved file names on Windows. `id` is the species' GBIF taxon key
+  (since 2026-12-17; before, its rank in the build), so a rebuild rewrites only the files whose species changed.
   - `pr_records`: GBIF records with country = PR, summed over the catalog's GBIF datasets.
   - `group`: site taxon group, as in `grid.json`; `null` = Chromista or not placed (never guessed).
   - `iucn`: IUCN Red List code as GBIF gives it (`LC`, `NT`, `VU`, `EN`, `CR`, `DD`…); `null` = not assessed
@@ -153,6 +156,31 @@ swapped in at once. Counts only; no record or coordinate is copied.
     instead `"b": [[w, s], …]`, the south-west corners of the 0.1° blocks (≈ 10 km) holding their cells
     (AGENTS.md rule 3).
   - A species with records in Puerto Rico but none with coordinates in the grid has `"c": []`.
+
+- `lists.json`: the ready-made lists of the «several species» panel: `{"built", "from": step-08 file,
+  "lists": {code: {"ids": [species ids, most records first], "absent": [names on the list with no GBIF records in
+  Puerto Rico]}}, "rows": {id: name-file row}}`, for `ESA`, `DRNA-6766` and `PRSWAP-2025` (step 11's `READY_LISTS`).
+  2026-12-17 build: ESA 88 (0 absent), DRNA-6766 129 (5 absent), PRSWAP-2025 338 (13 absent). An absent name is
+  listed, never dropped: no records in GBIF is not the same as not present.
+
+## `lugares.json`
+Written by `scripts/11_build_site_data.py` (section 6) from `D:\basebiobori_data\derived\boundaries\gazetteer.geojson`
+(step 01, section 7). Lets a person pick a barrio, a protected area or a named bay, cay or beach in the search box.
+`{"built", "fields", "sources", "places": [[name, kind, municipio, [w, s, e, n], [cells], shape], …]}`:
+- `kind`: `barrio` (901; Census TIGER/Line 2024 county subdivisions, clipped to land; the 38 «Municipio subdivision
+  not defined» water polygons left out), `protected` (164; USGS PAD-US 4.1 fee layer, parcels merged by unit name;
+  411 local parks left out), and USGS GNIS natural features (2026-11-02): `island` 145, `bay` 101, `beach` 98,
+  `cape` 198, `reef` 69 (GNIS «Bar»), `lake` 49, `swamp` 9, `summit` 306. GNIS rows with 0, 0 coordinates
+  (GNIS's «none») are left out. GNIS has no forest or reserve class for Puerto Rico; those come from PAD-US.
+- `municipio`: the municipio (barrios, GNIS) or the municipios a protected area touches (comma-separated, cut at
+  120 characters). `""` = none recorded.
+- `bbox`: west, south, east, north, degrees (4 decimals).
+- `cells`: positions in `grid.json` `cells` that the place's full shape touches (GNIS: a circle of 0.5 km, 1 km for
+  swamps and summits, 1.5 km for bays, around the GNIS point, which marks a spot, not an outline).
+  `[]` = no cell with GBIF records there.
+- `shape`: outline rings `[[lon, lat], …]` simplified to ≈ 50 m (outer rings only, for drawing), or
+  `[lon, lat, radius_km]` for a GNIS feature.
+Sources are public domain. For display and search only; these are not legal boundaries.
 
 ## `vacios.json`
 Written by `scripts/11_build_site_data.py` (section 5) from the record grid (step 06, including its raw file of

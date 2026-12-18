@@ -38,10 +38,11 @@
   <details class="splist" id="splist">
     <summary>Buscar varias especies a la vez</summary>
     <div class="splist-in">
-      <label for="splist-text">Pega una lista de nombres científicos o comunes: uno por línea, o separados por comas o punto y coma (hasta 150). Sirve una columna copiada de una hoja de cálculo.</label>
+      <label for="splist-text">Pega una lista de nombres científicos o comunes: uno por línea, o separados por comas o punto y coma (hasta 1,000). Sirve una columna copiada de una hoja de cálculo.</label>
       <textarea id="splist-text" rows="5" spellcheck="false" placeholder="Eleutherodactylus coqui&#10;Iguana iguana&#10;guaraguao&#10;Pterois volitans"></textarea>
+      <p class="ready">O carga una lista: <button type="button" data-list="ESA">especies en peligro o amenazadas (ESA)</button> · <button type="button" data-list="DRNA-6766">Reglamento 6766 del DRNA</button> · <button type="button" data-list="PRSWAP-2025">prioridad de conservación del DRNA (borrador 2025)</button> · <label class="file">un archivo CSV o de texto<input type="file" id="splist-file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></p>
       <div class="splist-acts"><button type="button" class="find" id="splist-go">Buscar estas especies</button>
-        <p class="fine">Verás qué especies tienen datos, cuántos registros, en qué conjuntos y dónde. La lista se busca en el índice de especies del sitio; no se envía a ningún lugar.</p></div>
+        <p class="fine">Verás qué especies tienen datos, cuántos registros, en qué conjuntos y dónde. La lista (y el archivo) se leen en tu navegador, en el índice de especies del sitio; no se envían a ningún lugar.</p></div>
     </div>
     <div id="splist-out" aria-live="polite"></div>
   </details>

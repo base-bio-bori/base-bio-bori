@@ -16,6 +16,13 @@
 #           (cb_2024_us_county_500k.shp; public domain). Puerto Rico's 78 municipios
 #           are the county-equivalents with STATEFP = "72".
 #           Raw download lives OUTSIDE the repo (see RAW_DIR below).
+#           US Census TIGER/Line 2024 county subdivisions (barrios) for Puerto Rico and area water for
+#           Mayagüez (tl_2024_72_cousub, tl_2024_72097_areawater; public domain): only to add Islote Monito,
+#           which the 1:500k file leaves out (its barrio polygon minus the water polygons = its land).
+#           For the gazetteer (section 7): the TIGER/Line barrios above; USGS PAD-US 4.1 protected areas for Puerto Rico
+#           (fee layer, State_Nm = 'PR', fetched from the PAD-US 4.1 map service as GeoJSON; public domain,
+#           https://doi.org/10.5066/P96WBCHS); USGS GNIS domestic names for Puerto Rico (DomesticNames_PR_Text.zip;
+#           public domain).
 #           NOAA Office of Coast Survey, US maritime limits and boundaries (lines; public
 #           domain), for the US Caribbean EEZ outline.
 # Outputs : site/data/pr_municipios.geojson  78 municipios, EPSG:4326 (for the map)
@@ -25,6 +32,10 @@
 #             pr_zone          Puerto Rico land + ZONE_DISTANCE_NM of sea
 #             usvi_zone        US Virgin Islands land + the same distance
 #             us_caribbean_eez joint PR + USVI EEZ (NOAA draws no line between them)
+#           D:\basebiobori_data\derived\boundaries\gazetteer.geojson, EPSG:4326: named places beyond municipios for the
+#             site's search: barrios clipped to land, protected areas, and GNIS natural features as a circle of their
+#             search radius (kind, municipio, source; lon/lat and radius_km for the GNIS points). Step 11 turns them
+#             into grid cells and light outlines for site/data/lugares.json.
 #           D:\basebiobori_data\derived\boundaries\pr_zone_gbif.wkt, EPSG:4326: the PR zone,
 #             grown by GBIF_WKT_TOLERANCE_M then simplified, short enough for a GBIF
 #             occurrence search URL (step 02 asks GBIF which datasets have points in it)
@@ -43,6 +54,13 @@ NM_TO_M = 1852                 # international nautical mile
 USVI_STATEFP = "78"
 GBIF_WKT_TOLERANCE_M = 1000    # GBIF search polygon: grow then simplify by this much (errs outward, never inward)
 OVERWRITE = True               # False = skip if the outputs already exist
+# Gazetteer (section 7). PAD-US designation types left out: LP = local parks (411, mostly urban plazas and fields).
+PADUS_SKIP_TYPES = {"LP"}
+# GNIS classes kept, as the site's kind of place, and the radius (km) searched around the GNIS point, which
+# marks a spot, not an outline: small things (a cay, a beach, a cape) get the ≈ 2 km cell they are in and its
+# neighbours within 0.5 km; a bay or a swamp spreads further. Streams (a point at the mouth) and populated places are left out.
+GNIS_KINDS = {"Island": ("island", 0.5), "Bay": ("bay", 1.5), "Beach": ("beach", 0.5), "Swamp": ("swamp", 1.0),
+              "Lake": ("lake", 0.5), "Cape": ("cape", 0.5), "Bar": ("reef", 0.5), "Summit": ("summit", 1.0)}
 
 # %% 📁 Paths (anchored to the project root, not the working directory)
 # =============================================================================
@@ -54,11 +72,19 @@ RAW_SHP = RAW_DIR / "cb_2024_us_county_500k.shp"
 OUT_DIR = PROJECT_ROOT / "site" / "data"
 OUT_MUNI = OUT_DIR / "pr_municipios.geojson"
 OUT_COAST = OUT_DIR / "pr_costa.geojson"
+TIGER_DIR = Path(r"D:\basebiobori_data\raw\census_tiger_2024")
+TIGER_COUSUB = TIGER_DIR / "tl_2024_72_cousub" / "tl_2024_72_cousub.shp"
+TIGER_WATER_MAYAGUEZ = TIGER_DIR / "tl_2024_72097_areawater" / "tl_2024_72097_areawater.shp"
+MONITO_BARRIO = "Isla de Mona e Islote Monito"   # Monito is the part of this barrio north of MONITO_MIN_LAT
+MONITO_MIN_LAT = 18.15
+PADUS_GEOJSON = Path(r"D:\basebiobori_data\raw\padus_4_1\padus41_fee_pr.geojson")
+GNIS_TXT = Path(r"D:\basebiobori_data\raw\gnis_2026-11-02\unzipped\Text\DomesticNames_PR.txt")
 NOAA_SHP = Path(r"D:\basebiobori_data\raw\noaa_maritime_limits\unzipped\USMaritimeLimitsNBoundaries.shp")
 NOAA_REGION = "Puerto Rico and U.S. Virgin Islands"
 DERIVED_DIR = Path(r"D:\basebiobori_data\derived\boundaries")   # derived pipeline files live outside the repo
 OUT_ZONES = DERIVED_DIR / "screening_zones.gpkg"
 OUT_GBIF_WKT = DERIVED_DIR / "pr_zone_gbif.wkt"
+OUT_GAZ = DERIVED_DIR / "gazetteer.geojson"
 
 # %% 1. Load and check
 # =============================================================================
@@ -86,6 +112,24 @@ pr = counties.loc[counties["STATEFP"] == "72", ["GEOID", "NAME", "geometry"]].co
 print(f"{now()} 🏝️  kept {len(pr)} Puerto Rico municipios (dropped {len(counties) - len(pr):,} non-PR rows)")
 assert len(pr) == MIN_EXPECTED_MUNICIPIOS, f"expected {MIN_EXPECTED_MUNICIPIOS} municipios, got {len(pr)}"
 
+# %% 1b. Islote Monito, which the 1:500k file drops (decision 2026-12-17)
+# =============================================================================
+# The barrio «Isla de Mona e Islote Monito» (TIGER/Line, full resolution) has two parts: Mona and Monito. Its
+# polygons reach into the sea, so the water polygons are taken away to keep only land (Monito ≈ 0.14 km²).
+# Both files are NAD83 (EPSG:4269), like the counties.
+barrios = gpd.read_file(TIGER_COUSUB)
+water = gpd.read_file(TIGER_WATER_MAYAGUEZ)
+assert barrios.crs == counties.crs == water.crs, "TIGER and cartographic files are not in the same CRS"
+mona_parts = barrios.loc[barrios["NAME"] == MONITO_BARRIO].geometry.explode(index_parts=False)
+monito_part = [g for g in mona_parts if g.representative_point().y > MONITO_MIN_LAT]
+assert len(monito_part) == 1, f"expected one Monito part in {MONITO_BARRIO}, got {len(monito_part)}"
+monito = monito_part[0].difference(water.union_all())
+monito_km2 = gpd.GeoSeries([monito], crs=barrios.crs).to_crs(WORK_CRS).area.iloc[0] / 1e6
+print(f"{now()} 🏝️  Islote Monito from TIGER/Line: {monito_km2:.3f} km² of land")
+assert 0.05 < monito_km2 < 0.3, "Monito's land area is off; check the TIGER files"
+i_may = pr.index[pr["NAME"] == "Mayagüez"][0]
+pr.loc[i_may, "geometry"] = pr.loc[i_may, "geometry"].union(monito)   # Monito is part of Mayagüez, like Mona
+
 # %% 2. Archipelago check: every island must be present before we touch the geometry
 # =============================================================================
 pr = pr.to_crs(WORK_CRS)
@@ -109,7 +153,7 @@ for muni in ["Vieques", "Culebra"]:
 mayaguez_parts = pr.loc[pr["NAME"] == "Mayagüez"].geometry.explode(index_parts=False)
 west_parts = mayaguez_parts[mayaguez_parts.centroid.to_crs(WEB_CRS).x < -67.40]   # Mona (~-67.9) and Desecheo (~-67.48)
 print(f"{now()} 🏝️  Mayagüez parts west of 67.40° W (Mona, Monito, Desecheo): {len(west_parts)}")
-assert len(west_parts) >= 2, "Mona and/or Desecheo missing from Mayagüez"
+assert len(west_parts) >= 3, "Mona, Monito and/or Desecheo missing from Mayagüez"
 
 # %% 3. Simplify as a coverage so shared borders stay identical and no gaps open
 # =============================================================================
@@ -219,5 +263,52 @@ tmp = OUT_GBIF_WKT.with_suffix(".tmp")
 tmp.write_text(gbif_wkt, encoding="utf-8")
 os.replace(tmp, OUT_GBIF_WKT)
 print(f"{now()} 💾 wrote {OUT_GBIF_WKT} ({len(parts)} polygons, {sum(len(q.exterior.coords) for q in parts)} vertices, {len(gbif_wkt):,} characters)")
+
+# %% 7. Gazetteer: barrios, protected areas and named natural features (decision 2026-12-17)
+# =============================================================================
+# So that «Collores», «Bosque Estatal de Guánica» or «Bahía de Jobos» can be picked in the site's search, as
+# municipios already can. Everything in metres (WORK_CRS) for the clipping, written in EPSG:4326.
+import pandas as pd
+
+land = pr.union_all()                                   # the 78 municipios with Monito, in WORK_CRS
+muni_of = dict(zip(pr["GEOID"].str[2:], pr["NAME"]))     # COUNTYFP → municipio
+b = barrios.loc[barrios["NAME"] != "Municipio subdivision not defined"].to_crs(WORK_CRS)   # those 38 are water, not barrios
+print(f"{now()} 🗺️  barrios: {len(b)} (left out {len(barrios) - len(b)} «Municipio subdivision not defined», all water)")
+b = b.assign(geometry=b.geometry.intersection(land))    # TIGER barrios reach into the sea; keep their land, like the municipios
+b = b.loc[~b.geometry.is_empty]
+areas = [gpd.GeoDataFrame({"name": b["NAME"], "kind": "barrio", "municipio": b["COUNTYFP"].map(muni_of), "source": "Census TIGER/Line 2024"},
+                          geometry=b.geometry.values, crs=WORK_CRS)]
+pa = gpd.read_file(PADUS_GEOJSON).to_crs(WORK_CRS)
+n_pa = len(pa)
+pa = pa.loc[~pa["Des_Tp"].isin(PADUS_SKIP_TYPES)]
+pa = pa.assign(geometry=pa.geometry.buffer(0)).dissolve(by="Unit_Nm", as_index=False)   # one place per unit (some are split in parcels)
+munis_pa = [", ".join(sorted(pr.loc[pr.intersects(g), "NAME"]))[:120] for g in pa.geometry]
+areas.append(gpd.GeoDataFrame({"name": pa["Unit_Nm"], "kind": "protected", "municipio": munis_pa, "source": "PAD-US 4.1"},
+                              geometry=pa.geometry.values, crs=WORK_CRS))
+print(f"{now()} 🌳 protected areas: {n_pa} PAD-US parcels → {len(pa)} units (local parks left out)")
+areas = pd.concat(areas, ignore_index=True).to_crs(WEB_CRS)
+
+gn = pd.read_csv(GNIS_TXT, sep="|", encoding="utf-8-sig", dtype=str)
+gn = gn.loc[gn["feature_class"].isin(GNIS_KINDS)].copy()
+gn["lat"], gn["lon"] = gn["prim_lat_dec"].astype(float), gn["prim_long_dec"].astype(float)
+n_gn = len(gn)
+gn = gn.loc[(gn["lat"] != 0) & (gn["lon"] != 0)]          # GNIS writes 0 for «no coordinates»; never a real place here
+gn = gn.drop_duplicates(subset=["feature_name", "county_name", "feature_class"])
+radius = [GNIS_KINDS[c][1] for c in gn["feature_class"]]
+points = gpd.GeoDataFrame({"name": gn["feature_name"].values, "kind": [GNIS_KINDS[c][0] for c in gn["feature_class"]],
+                           "municipio": gn["county_name"].str.replace(" Municipio", "", regex=False).values, "source": "USGS GNIS",
+                           "lon": gn["lon"].values, "lat": gn["lat"].values, "radius_km": radius},
+                          geometry=gpd.points_from_xy(gn["lon"], gn["lat"]), crs="EPSG:4269").to_crs(WORK_CRS)
+points["geometry"] = points.geometry.buffer([r * 1000 for r in radius])   # the circle searched, drawn in metres
+points = points.to_crs(WEB_CRS)
+print(f"{now()} 📍 GNIS natural features: {n_gn} in the kept classes → {len(points)} with coordinates, one per name, municipio and class")
+gb = pd.concat([areas.geometry.bounds, points.geometry.bounds]).agg({"minx": "min", "miny": "min", "maxx": "max", "maxy": "max"})
+print(f"{now()} 🧭 gazetteer extent lon {gb['minx']:.3f} to {gb['maxx']:.3f}, lat {gb['miny']:.3f} to {gb['maxy']:.3f} ({WEB_CRS})")
+gaz = pd.concat([areas, points], ignore_index=True)
+gaz["geometry"] = shapely.set_precision(gaz.geometry.values, 10 ** -COORD_DECIMALS)
+tmp = OUT_GAZ.with_suffix(".tmp.geojson")
+gaz.to_file(tmp, driver="GeoJSON", COORDINATE_PRECISION=COORD_DECIMALS)
+os.replace(tmp, OUT_GAZ)
+print(f"{now()} 💾 wrote {OUT_GAZ} ({OUT_GAZ.stat().st_size / 1024:,.0f} KB; {len(areas):,} areas, {len(points):,} GNIS features as circles)")
 
 print(f"{now()} ✅ done")

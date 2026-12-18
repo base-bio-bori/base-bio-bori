@@ -14,6 +14,15 @@
 # Inputs  : public search APIs (no keys, no accounts):
 #             DataONE (federates LTER, EDI, Dryad, USGS, NCEI, BCO-DMO, …), Harvard
 #             Dataverse, Zenodo, Dryad, PANGAEA
+#           and three more routes (decisions 2026-12-17):
+#             DataCite  every dataset DOI that mentions Puerto Rico, from any repository that registers DOIs with
+#                       DataCite (figshare, Mendeley Data, USGS, Smithsonian, KNB, BOLD, EDI, NCEI, EPA, …),
+#                       except GBIF's own (the GBIF lists cover them) and the repositories searched directly above
+#             USFS RDA  the USDA Forest Service Research Data Archive (its DOIs are Crossref's, not DataCite's)
+#             Neotoma   paleoecology datasets (pollen, speleothems) at sites inside Puerto Rico; Neotoma's
+#                       records rarely name the island, so it is asked by area
+#           OSF (no datasets about Puerto Rico) and Movebank (no public study list without an account) were checked
+#           and are not harvested.
 #           plus two REFERENCE lists (dataset-level metadata only, no occurrence records),
 #           so screening can spot repository datasets that are also published there:
 #             GBIF  every dataset with Puerto Rico occurrences (facet on country=PR),
@@ -30,6 +39,8 @@
 # Run     : uv run scripts/02_harvest_repositories.py                      full run
 #           uv run scripts/02_harvest_repositories.py --max-pages 2         quick test
 #           uv run scripts/02_harvest_repositories.py --repos zenodo dryad  some repos
+#           uv run scripts/02_harvest_repositories.py --repos datacite --run-label 2026-12-05
+#                                                         add a repository to an earlier snapshot
 # Resume  : rerunning skips pages already on disk (RESUME = True), so a failure
 #           costs only the page that failed.
 # =============================================================================
@@ -42,6 +53,7 @@ from zoneinfo import ZoneInfo
 RUN_LABEL = datetime.now(ZoneInfo("America/Puerto_Rico")).strftime("%Y-%m-%d")  # one snapshot folder per day; set by hand to resume an older run
 RESUME = True                  # True = keep pages already on disk; False = fetch everything again into this RUN_LABEL
 REPOS = ["dataone", "dataverse", "zenodo", "dryad", "pangaea",   # the "core five" (decision 2026-12-05)
+         "datacite", "usfs_rda", "neotoma",                        # decisions 2026-12-17
          "gbif", "gbif_geo", "obis"]                                # reference lists for duplicate checks (decision 2026-12-05)
 MAX_PAGES = None               # None = all pages; a small number for a test run (also --max-pages)
 TIMEOUT_S = 90                 # per request
@@ -57,9 +69,21 @@ WINDOW = {"w": -68.5, "e": -63.9, "s": 14.9, "n": 21.9}
 REGION_LIMIT = {"w": -100, "e": -40, "s": -10, "n": 40}
 
 # Page size and politeness per repository (limits checked against each live API, 2026-12-05).
-PAGE_SIZE = {"dataone": 500, "dataverse": 100, "zenodo": 25, "dryad": 100, "pangaea": 500,   # Zenodo refuses >25 without an account
+# DataCite: every client except these. GBIF's DOIs (gbif.gbif, and gbif.col / gbif.co for Plazi and GBIF Colombia,
+# all published through GBIF) are in the GBIF lists; Zenodo, Harvard Dataverse and PANGAEA are searched directly
+# (DataCite also lists every Zenodo version and every Dataverse file, which would only add noise). Checked 2026-12-17:
+# 17,781 dataset DOIs mention Puerto Rico; about 2,600 are left after these.
+# Also left out, as out of scope or as copies: ICPSR (gesis.icpsr: social science, and DataLumos, its rescue copies of US
+# federal datasets whose originals are harvested here under other DOIs), BindingDB (cdl.ucsd), the Protein Data Bank
+# (ryng.eocfuh) and CNGB (cngb.cga; its Puerto Rico entries are human genomes). Checked 2026-12-17.
+DATACITE_SKIP = ["gbif.gbif", "gbif.col", "gbif.co", "cern.zenodo", "gdcc.harvard-dv", "pangaea.repository",
+                 "gesis.icpsr", "cdl.ucsd", "ryng.eocfuh", "cngb.cga"]
+DATACITE_Q = f'{PR_PHRASE} AND NOT client_id:({" OR ".join(DATACITE_SKIP)})'
+# Neotoma: datasets at sites inside this box (the archipelago, Mona to Culebra; Neotoma has no Puerto Rico field).
+NEOTOMA_BOX = '{"type":"Polygon","coordinates":[[[-68.0,17.8],[-65.2,17.8],[-65.2,18.6],[-68.0,18.6],[-68.0,17.8]]]}'
+PAGE_SIZE = {"usfs_rda": 100, "neotoma": 500, "datacite": 500, "dataone": 500, "dataverse": 100, "zenodo": 25, "dryad": 100, "pangaea": 500,   # Zenodo refuses >25 without an account
              "gbif": 1000, "gbif_geo": 1000, "obis": 500}                                                         # GBIF caps facet pages at 1,000
-PAUSE_S = {"dataone": 1.0, "dataverse": 1.0, "zenodo": 2.5, "dryad": 1.0, "pangaea": 1.0,    # Zenodo allows 30 requests/min
+PAUSE_S = {"usfs_rda": 1.0, "neotoma": 1.0, "datacite": 1.0, "dataone": 1.0, "dataverse": 1.0, "zenodo": 2.5, "dryad": 1.0, "pangaea": 1.0,    # Zenodo allows 30 requests/min
            "gbif": 1.0, "gbif_geo": 1.0, "obis": 1.0}
 GBIF_DETAIL_PAUSE_S = 0.4      # between the ~1,300 single-dataset registry calls
 
@@ -139,6 +163,25 @@ REPO_SPECS = {
         total=lambda j: j["hits"]["total"] if isinstance(j["hits"]["total"], int) else j["hits"]["total"]["value"],
         items=lambda j: j["hits"]["hits"],
         query=f"q={PANGAEA_Q}"),
+    "datacite": dict(    # DataCite REST API, datasets only, oldest first (a stable order for resuming)
+        url=lambda i, k: url("https://api.datacite.org/dois", {
+            "query": DATACITE_Q, "resource-type-id": "dataset",
+            "page[size]": k, "page[number]": i + 1, "sort": "created"}),
+        total=lambda j: j["meta"]["total"],
+        items=lambda j: j["data"],
+        query=f"query={DATACITE_Q} | resource-type-id=dataset"),
+    "usfs_rda": dict(    # Crossref REST API: Forest Service Research Data Archive (prefix 10.2737), datasets
+        url=lambda i, k: url("https://api.crossref.org/works", {
+            "query": "Puerto Rico", "filter": "prefix:10.2737,type:dataset", "rows": k, "offset": i * k,
+            "sort": "created", "order": "asc"}),
+        total=lambda j: j["message"]["total-results"],
+        items=lambda j: j["message"]["items"],
+        query="query=Puerto Rico | filter=prefix:10.2737,type:dataset"),
+    "neotoma": dict(     # Neotoma API v2: datasets at sites inside NEOTOMA_BOX
+        url=lambda i, k: url("https://api.neotomadb.org/v2.0/data/datasets", {"loc": NEOTOMA_BOX, "limit": k, "offset": i * k}),
+        total=lambda j: None,
+        items=lambda j: j["data"],
+        query=f"datasets loc={NEOTOMA_BOX}"),
     "gbif": dict(        # facet pages: dataset keys + Puerto Rico record counts. No total of datasets is
                          # reported, so paging stops at the first short page.
         url=lambda i, k: url("https://api.gbif.org/v1/occurrence/search", {
@@ -207,7 +250,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-pages", type=int, default=MAX_PAGES)
     ap.add_argument("--repos", nargs="+", default=REPOS, choices=list(REPO_SPECS))
+    ap.add_argument("--run-label", default=RUN_LABEL, help="snapshot folder (a date); an earlier one to add repositories to it")
     args = ap.parse_args()
+    RUN_DIR = RAW_ROOT / args.run_label   # each repository's manifest.json keeps its own fetch dates
+    LOG_FILE, SUMMARY_FILE = RUN_DIR / "harvest.log", RUN_DIR / "summary.json"
 
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     log(f"🚀 Phase 2 harvest → {RUN_DIR} | repos: {', '.join(args.repos)} | max pages: {args.max_pages or 'all'} | resume: {RESUME}")
@@ -239,7 +285,7 @@ if __name__ == "__main__":
                 status["total_reported"] = total
                 status["pages"] += 1
                 status["items"] += len(items)
-                if total is None:   # GBIF facets (both lists): no total, stop at the first short page
+                if total is None:   # GBIF facets (both lists), Neotoma: no total, stop at the first short page
                     log(f"   {repo} page {i + 1}: +{len(items)} → {status['items']:,}")
                     if len(items) < k:
                         status["total_reported"] = status["items"]

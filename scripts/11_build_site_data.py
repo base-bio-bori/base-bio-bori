@@ -2,6 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "tzdata==2026.6",   # Windows has no system time-zone database; needed for America/Puerto_Rico timestamps
+#   "shapely==2.2.0",   # section 6: which grid cells each named place touches
 # ]
 # ///
 # =============================================================================
@@ -25,8 +26,10 @@
 #           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 09; must come from the same grid)
 # Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
 #           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
-#           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json, words.json   (section 4)
+#           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json, words.json, lists.json   (section 4)
 #           site/data/vacios.json    (section 5)
+#           site/data/lugares.json   (section 6) {"built", "sources", "fields", "places": [[name, kind, municipio, [w, s, e, n],
+#                                    [grid.json cell positions], outline rings | [lon, lat, radius_km]], …]}
 #           Rows are arrays in the order of "fields" (about half the size of objects).
 # Run     : uv run scripts/11_build_site_data.py    (after steps 03, 06, 07, 08, 09 and 10)
 # =============================================================================
@@ -47,6 +50,8 @@ NAME_PREFIX_LEN = 3            # name slices are keyed by the first 3 letters of
                                # 2 letters made slices of up to 410 KB («de», «co»), 3 keeps them small
 NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "or"]   # filler words: no slice of their own (they would hold
                                # most names); the site reads this list from meta.json and never picks a slice by them
+READY_LISTS = ["ESA", "DRNA-6766", "PRSWAP-2025"]   # step-08 lists offered as ready-made lists on Explorar (FWS species of concern
+                               # left out: not a protection status, and fewer buttons keep the panel plain)
 FUZZY_MIN_LEN = 4              # typo-tolerant search: only words this long go in species/words.json (shorter ones need an exact start)
 SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
 SENSITIVE_BLOCK_DEG = 0.1      # sensitive species (IUCN CR/EN/VU, or on any list of step 08): cells shown as 0.1° blocks (≈ 10 km),
@@ -74,6 +79,10 @@ OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
 RAW_GRID_DIR = Path(r"D:\basebiobori_data\raw\gbif_grid")
 YEARS_DIR = Path(r"D:\basebiobori_data\derived\gbif_years")
 OUT_VACIOS = PROJECT_ROOT / "site" / "data" / "vacios.json"
+GAZETTEER = Path(r"D:\basebiobori_data\derived\boundaries\gazetteer.geojson")   # step 01, section 7
+OUT_PLACES = PROJECT_ROOT / "site" / "data" / "lugares.json"
+PLACE_OUTLINE_DEG = 0.0005     # outlines simplified to ≈ 50 m for drawing on the map (the cells use the full shape)
+PLACE_DECIMALS = 4             # ≈ 10 m
 
 # %% 1. Build compact rows
 # =============================================================================
@@ -303,6 +312,7 @@ else:
 #                             A search for «coquí» loads names/n_coq.json only.
 #   species/sp/<n>.json       per species (id % SP_BUCKETS = n): {"k": GBIF key, "d": [[catalog row, records], …],
 #                             "c": [grid cell index, …]} or, for sensitive species, "b": [[w, s], …] 0.1° blocks instead of "c"
+#   species/lists.json        ready-made lists (READY_LISTS): {"lists": {code: {"ids": [...], "absent": [names]}}, "rows": {id: name row}}
 #   species/words.json        every name word of FUZZY_MIN_LEN+ letters with the records of its most-recorded species:
 #                             [[word, records], …]. The site loads it only when a search finds nothing, to offer
 #                             «¿Quisiste decir…?» (typo-tolerant search, DECISIONS 2026-12-17 22:58)
@@ -317,12 +327,17 @@ else:
         shutil.rmtree(tmpdir)
     (tmpdir / "names").mkdir(parents=True); (tmpdir / "sp").mkdir()
     names, buckets, n_blocks, vocab = {}, {}, 0, {}
-    for i, (key, sp) in enumerate(sp_items):
+    rows_by_key = {}
+    for key, sp in sp_items:
+        # id = the GBIF taxon key: stable between builds, so a rebuild rewrites only the files whose species changed
+        # (until 2026-12-17 it was the species' rank by records, and one new species shifted every file).
+        i = int(key)
         lists = sorted({t["list"] for t in SENS.get(key, {}).get("lists", [])})
         es, en = NAMES.get(key, {}).get("es", sp["es"]), NAMES.get(key, {}).get("en", sp["en"])
         row = [i, sp["name"], es, en, sp["pr_records"], sp["group"], sp["rank"], sp["iucn"], lists, MORE.get(key, [])]
         prefixes = {w[:NAME_PREFIX_LEN] for nm in [sp["name"], *es, *en]
                     for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
+        rows_by_key[key] = row
         for pre in prefixes:
             names.setdefault(pre, []).append(row)
         for w in {w for nm in [sp["name"], *es, *en] for w in norm(nm).split() if len(w) >= FUZZY_MIN_LEN}:
@@ -348,6 +363,17 @@ else:
             "sensitive_from": sens_files[-1].name, "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn", "lists", "more"],
             "names_from": names_files[-1].name if names_files else None}
     (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    # Ready-made lists for the list search (Explorar): the conservation lists of step 08, each species as its name row.
+    # Species on a list with no GBIF records in Puerto Rico are kept by name (`absent`), so the page can show them.
+    ready = {"built": now(), "from": sens_files[-1].name, "lists": {}, "rows": {}}
+    for code in READY_LISTS:
+        on = [(k, v) for k, v in SENS.items() if any(t["list"] == code for t in v["lists"])]
+        ids = sorted((int(k) for k, _ in on if k in rows_by_key), key=lambda i: -rows_by_key[str(i)][4])
+        absent = sorted(v["name"] for k, v in on if k not in rows_by_key)
+        ready["lists"][code] = {"ids": ids, "absent": absent}
+        for i in ids:
+            ready["rows"][str(i)] = rows_by_key[str(i)]
+    (tmpdir / "lists.json").write_text(json.dumps(ready, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (tmpdir / "words.json").write_text(json.dumps(sorted(vocab.items()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # Swap the new folder in whole, so the site never sees a half-written index.
     old = OUT_SPECIES.with_name("species.old")
@@ -411,4 +437,49 @@ else:
     dated = [y for y in last if y is not None]
     print(f"{now()} 🕳️ vacios.json ({OUT_VACIOS.stat().st_size / 1024:,.0f} KB): {len(empty):,} of {len(asked):,} cells without records; "
           f"{sum(y < RECENT_FROM_YEAR for y in dated):,} cells last recorded before {RECENT_FROM_YEAR}; {no_year:,} records with no year")
+# %% 6. Named places for the search box → lugares.json (decision 2026-12-17)
+# =============================================================================
+# Barrios, protected areas and named natural features (bays, cays, beaches, swamps…) from step 01's gazetteer. Each
+# place carries the grid.json cells it touches, so choosing it in the search works like choosing a municipio, and a
+# light outline (or its point and radius) to draw. Grid cells and places are both EPSG:4326: touching is a
+# topological test, so degrees are fine here.
+import shapely
+
+if not GAZETTEER.exists() or not OUT_GRID.exists():
+    print(f"{now()} ⚠️ no gazetteer ({GAZETTEER}) or grid.json: run step 01 (and 06). lugares.json not written")
+else:
+    gz = json.loads(GAZETTEER.read_text(encoding="utf-8"))
+    G = json.loads(OUT_GRID.read_text(encoding="utf-8"))
+    d = G["grid_deg"]
+    boxes = [shapely.box(c[0], c[1], c[0] + d, c[1] + d) for c in G["cells"]]
+    tree = shapely.STRtree(boxes)
+    rnd = lambda v: round(v, PLACE_DECIMALS)
+    places, no_cells = [], 0
+    for f in gz["features"]:
+        pr_ = f["properties"]
+        geom = shapely.geometry.shape(f["geometry"])
+        cells = sorted(int(i) for i in tree.query(geom, predicate="intersects"))   # empty = no GBIF records there (not zero cells asked)
+        no_cells += not cells
+        w, s_, e, n = geom.bounds
+        if pr_.get("radius_km") is not None:
+            shape = [rnd(pr_["lon"]), rnd(pr_["lat"]), pr_["radius_km"]]
+        else:
+            simple = geom.simplify(PLACE_OUTLINE_DEG, preserve_topology=True)
+            polys = shapely.get_parts(simple)   # a Polygon, a MultiPolygon, or a collection left by the land clip (lines dropped)
+            polys = [q for g in polys for q in (shapely.get_parts(g) if g.geom_type != "Polygon" else [g]) if q.geom_type == "Polygon" and not q.is_empty]
+            shape = [[[rnd(x), rnd(y)] for x, y in q.exterior.coords] for q in polys]   # outer rings only: drawn as a line, holes don't change it
+        places.append([pr_["name"], pr_["kind"], pr_["municipio"] or "", [rnd(w), rnd(s_), rnd(e), rnd(n)], cells, shape])
+    places.sort(key=lambda r: (r[1], r[0]))
+    out = {"built": now(), "fields": ["name", "kind", "municipio", "bbox", "cells", "shape"],
+           "sources": {"barrio": "US Census Bureau, TIGER/Line 2024, county subdivisions of Puerto Rico (public domain)",
+                       "protected": "USGS Gap Analysis Project, PAD-US 4.1 (2024), https://doi.org/10.5066/P96WBCHS (public domain)",
+                       "gnis": "USGS Geographic Names Information System, domestic names for Puerto Rico, 2026-11-02 (public domain)"},
+           "places": places}
+    tmp = OUT_PLACES.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, OUT_PLACES)
+    kinds = {}
+    for r in places: kinds[r[1]] = kinds.get(r[1], 0) + 1
+    print(f"{now()} 📍 lugares.json ({OUT_PLACES.stat().st_size / 1024:,.0f} KB): {len(places):,} places {kinds}; {no_cells:,} touch no cell with records")
+
 print(f"{now()} ✅ done")
