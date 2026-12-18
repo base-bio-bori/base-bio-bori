@@ -428,3 +428,14 @@ Append-only record of structural changes (created, archived, moved, renamed).
   numcodecs 0.17.1 and scipy 1.18.1.
 - `site/js/capas.js`: a picture can carry its own note (`pic_note_es` / `pic_note_en` in `capas_imagenes.json`).
 - `site/img/capas/`: 20 pictures. READMEs updated (project, `D:\basebiobori_data\README.md`, `derived\README.md`).
+
+## 2026-12-18 16:52 AST — Link check for layers; homepage photo ribbon (new step 14)
+- `scripts/05_check_links.py`: also checks the links of `catalog/layers.yaml` (needs pyyaml); `catalog/layers.yaml`:
+  Web Soil Survey link → `/app/`; `site/data/capas.json` rebuilt (step 11).
+- New `catalog/fotos.yaml` and `scripts/14_build_photos.py`: `site/img/fotos/foto-01…19.webp` (no metadata) and
+  `site/data/fotos.json`. The originals moved from `site/img/fotos/` (never committed) to
+  `D:\basebiobori_data\raw\fotos\`.
+- `site/index.html`, `site/en/index.html`, `site/js/inicio.js`, `site/css/site.css`: the «Desde el campo» / «From the
+  field» ribbon. `site/acerca/index.html`, `site/en/about/index.html`: photo licence line.
+- READMEs: project (step 14, homepage, licences, `img/fotos/`), `catalog/README.md` (`fotos.yaml`),
+  `D:\basebiobori_data\README.md` (`raw/fotos/`).

@@ -455,3 +455,20 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
   .capas li.has-pic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 0 clamp(24px, 3vw, 48px); align-items: start; }
   .capas li.has-pic .capa-pic { margin-top: 2px; }
 }
+
+/* homepage photo ribbon: one row at the photos' own shapes, scrolled sideways (decision 2026-12-18) */
+.ribbon-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ribbon-nav { display: flex; gap: 8px; }
+.ribbon-nav button { width: 40px; height: 40px; border: 1px solid var(--hair); border-radius: 50%; background: var(--paper);
+  color: var(--ink); font: 400 18px var(--sans); cursor: pointer; }
+.ribbon-nav button:hover:not(:disabled) { border-color: var(--ink); }
+.ribbon-nav button:disabled { color: var(--hair); cursor: default; }
+.ribbon-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none;
+  margin: 24px 0 0; padding: 0 0 12px; scrollbar-width: thin; }
+.ribbon-track li { flex: 0 0 auto; scroll-snap-align: start; margin: 0; }
+.ribbon-track img { display: block; height: 220px; width: auto; background: var(--hair); }
+.ribbon-track figure { margin: 0; }
+.ribbon-track figcaption { font-size: 13px; color: var(--soft); margin-top: 8px; }
+.ribbon-credit { font-size: 13px; color: var(--soft); margin-top: 4px; }
+@media (max-width: 700px) { .ribbon-track img { height: 170px; } .ribbon-nav { display: none; } }
+
