@@ -95,8 +95,8 @@
   },
   {
    "path": "/api/v1/datasets.csv",
-   "bytes": 1538453,
-   "sha256": "1198ef2547d21770feac1c8b92c8aae23ff10cca0ddebffff8dd6dc46b5a24a9"
+   "bytes": 1536307,
+   "sha256": "310d2da558caacdff00501c630a9e53957c334855a0d24a930982c30b5829a88"
   }
  ],
  "lookup_files_checksums": "/api/v1/manifest.json",

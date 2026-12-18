@@ -56,6 +56,12 @@ GBIF_WKT_TOLERANCE_M = 1000    # GBIF search polygon: grow then simplify by this
 OVERWRITE = True               # False = skip if the outputs already exist
 # Gazetteer (section 7). PAD-US designation types left out: LP = local parks (411, mostly urban plazas and fields).
 PADUS_SKIP_TYPES = {"LP"}
+# PAD-US units whose place keeps only the parts within N km of the unit's largest part. El Yunque National Forest
+# (USFS) also carries two detached parcels 39 and 73 km away (133 ha on the Cayey–Guayama–Salinas line, 37 ha on the
+# Florida–Manatí line); kept, they made «El Yunque» search and count records on the south coast. Not a general rule:
+# Boquerón's mangrove tracts and the Culebra, Cordillera and Caja de Muertos cays are far-apart parts that ARE the unit.
+# The dropped parcels stay inside their municipios' places. Decision 2026-12-18.
+PADUS_KEEP_NEAR_MAIN_KM = {"El Yunque National Forest": 10}
 # GNIS classes kept, as the site's kind of place, and the radius (km) searched around the GNIS point, which
 # marks a spot, not an outline: small things (a cay, a beach, a cape) get the ≈ 2 km cell they are in and its
 # neighbours within 0.5 km; a bay or a swamp spreads further. Streams (a point at the mouth) and populated places are left out.
@@ -282,6 +288,15 @@ pa = gpd.read_file(PADUS_GEOJSON).to_crs(WORK_CRS)
 n_pa = len(pa)
 pa = pa.loc[~pa["Des_Tp"].isin(PADUS_SKIP_TYPES)]
 pa = pa.assign(geometry=pa.geometry.buffer(0)).dissolve(by="Unit_Nm", as_index=False)   # one place per unit (some are split in parcels)
+for unit, km in PADUS_KEEP_NEAR_MAIN_KM.items():
+    i = pa.index[pa["Unit_Nm"] == unit]
+    assert len(i) == 1, f"{unit} not in PAD-US (renamed?)"
+    parts = gpd.GeoSeries([pa.at[i[0], "geometry"]], crs=WORK_CRS).explode(index_parts=False)
+    main = parts.iloc[parts.area.argmax()]
+    near = parts[parts.distance(main) <= km * 1000]
+    print(f"{now()} ✂️  {unit}: kept {len(near)} of {len(parts)} parts within {km} km of the main body "
+          f"(left out {(parts.area.sum() - near.area.sum()) / 1e4:,.0f} ha)")
+    pa.at[i[0], "geometry"] = near.union_all()
 munis_pa = [", ".join(sorted(pr.loc[pr.intersects(g), "NAME"]))[:120] for g in pa.geometry]
 areas.append(gpd.GeoDataFrame({"name": pa["Unit_Nm"], "kind": "protected", "municipio": munis_pa, "source": "PAD-US 4.1"},
                               geometry=pa.geometry.values, crs=WORK_CRS))

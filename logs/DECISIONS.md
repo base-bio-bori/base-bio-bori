@@ -1498,3 +1498,21 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   says what `sensitive` means (the draft Wildlife Action Plan names several common bats), and warns that fossil,
   sequence and specimen collections are not sightings.
 - Coquí: 77 municipios; Puerto Rican parrot: none.
+
+## 2026-12-18 19:20 AST — El Yunque place: only the forest, not two detached parcels
+- PAD-US 4.1 maps "El Yunque National Forest" (USFS) as one feature with 7 parts: the forest (≈ 11,200 ha), four small
+  parcels beside it, and two detached parcels 39 and 73 km away (133 ha on the Cayey–Guayama–Salinas line; 37 ha on
+  the Florida–Manatí line). PAD-US doesn't say what those two are; not guessed. Kept, they made the «El Yunque» place
+  list 13 municipios and take in grid cells on the south coast and the north-central region.
+- Step 01 now keeps, for named units only (`PADUS_KEEP_NEAR_MAIN_KM`), the parts within 10 km of the largest part.
+  El Yunque: 5 of 7 parts, 169 ha left out; municipios 13 → 8 (Canóvanas, Ceiba, Fajardo, Juncos, Las Piedras,
+  Luquillo, Naguabo, Río Grande); grid cells 48 → 44. The left-out parcels stay in their municipios' places.
+- **Rejected:** a general rule dropping far-apart parts. Of 164 units, 188 parts lie > 5 km from their unit's main
+  body, nearly all real: Boquerón's mangrove tracts, the Culebra refuge, La Cordillera and Caja de Muertos cays,
+  Mona's Monito. A general cut would remove cays, and every island has to stay in.
+
+## 2026-12-18 19:20 AST — API checksum fix; GitHub actions on Node 24
+- The first site check on main failed: step 15 wrote `datasets.csv` with CRLF, git stored it with LF, so the deployed
+  file no longer matched `manifest.json`. Step 15 now writes LF. Live API files were otherwise unaffected.
+- `actions/checkout` v4 → v7 and `actions/setup-python` v5 → v7 in both workflows (both run on node24; GitHub had
+  warned that Node 20 actions are deprecated).

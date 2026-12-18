@@ -452,3 +452,10 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - READMEs: project (step 15, AI assistants), `site/data/README.md` (name files are part of the API),
   `D:\basebiobori_data\derived\README.md` (screening log); `SECURITY.md` (site checks; report instruction-like
   dataset text privately); `logs/2026-12-18_api_and_ai_plan.md` marked decided.
+
+## 2026-12-18 19:20 AST — El Yunque place trimmed; CSV line endings; workflow actions
+- `scripts/01_prepare_boundaries.py`: new setting `PADUS_KEEP_NEAR_MAIN_KM` (El Yunque National Forest, 10 km).
+  Reran step 01 (gazetteer), step 11 (`site/data/lugares.json`: only El Yunque changed) and step 15 (`site/api/v1/`).
+- `scripts/15_build_api.py`: `datasets.csv` written with LF.
+- `.github/workflows/check-catalog.yml`, `check-site.yml`: checkout@v7, setup-python@v7.
+- `site/data/README.md`: protected-area note.
