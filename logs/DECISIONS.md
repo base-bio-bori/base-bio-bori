@@ -1213,3 +1213,16 @@ Asked: make sure the common environmental and biodiversity repositories are incl
   Salterns: CC-BY-4.0 and CC-BY-NC-4.0).
 - **Link check of the 251 new entries:** catalog now activo 2,006, no comprobable 122, sin acceso 22.
 - Known: 1 entry lost its copy-derived licence (Seedling census and natural enemy survey, Forest Service RDA).
+
+## 2026-12-18 11:48 AST — Same-title pairs ruled (11); «cc-zero» read as CC0
+- **Rulings (project lead confirmed Claude's drafts, `logs/phase2/2026-12-18_same_title_draft_rulings.csv`):** four
+  datasets are one dataset in several repositories, merged (`same_as`): the La Parguera sea fan health surveys
+  (two DataONE copies of BCO-DMO 3720), «Geographic shifts in the effects of habitat size…» (Dryad/Zenodo, UBC
+  Abacus, Borealis), «The effects of food web structure…» (UBC Abacus, Borealis) and «Specific leaf area is lower on
+  ultramafic…» (Dryad, Taylor & Francis figshare). «Nannofossil abundance of Hole 4-28» stays two entries (`keep`):
+  two PANGAEA DOIs, likely different sample series (low confidence; no abstract).
+- **Result:** 2,150 → 2,145 entries; borderline queue empty.
+- **Home of a merged entry** is chosen by the existing repository order, so the two drafts that named Dryad as home
+  ended up with Borealis and figshare as home; Dryad stays an access route. Not changed: the order is the catalog rule.
+- **Licence:** Zenodo's id «cc-zero» is now read as CC0-1.0 (96 entries tidied: 85 had it beside CC0-1.0 as if a
+  second licence).

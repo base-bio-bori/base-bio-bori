@@ -1,13 +1,13 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-18 11:28:00 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
+Generated 2026-12-18 11:47:48 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result
-- **16,356 search hits → 11,652 distinct datasets** (duplicates joined on DOI, GBIF↔OBIS links, EDI package ids, NEON product codes).
-- **2,150 catalog entries** (biodiversity, reaching Puerto Rico): unknown 693, puerto_rico 649, global 524, regional 284.
+- **16,356 search hits → 11,647 distinct datasets** (duplicates joined on DOI, GBIF↔OBIS links, EDI package ids, NEON product codes).
+- **2,145 catalog entries** (biodiversity, reaching Puerto Rico): unknown 693, puerto_rico 648, global 523, regional 281.
 - **Phase 4 queue:** 3,953 environmental datasets reaching Puerto Rico.
-- **Borderline queue:** 11 datasets for human rulings (`logs/phase2/2026-12-05_borderline.csv` → `catalog/overrides.yaml`).
+- **Borderline queue:** 0 datasets for human rulings (`logs/phase2/2026-12-05_borderline.csv` → `catalog/overrides.yaml`).
 - **Excluded:** 5,549 datasets.
 - **Audit sample:** 60 records in `logs/phase2/2026-12-05_audit_sample.csv` (seed 20261205).
 
@@ -30,18 +30,18 @@ Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 ## Catalog entries
 | | count |
 |---|---|
-| home repository | gbif 1,287, dataone 447, datacite 163, zenodo 76, obis 53, figshare 39, dryad 35, pangaea 19, neotoma 12, mendeley 9, usfs_rda 9, dataverse 1 |
+| home repository | gbif 1,287, dataone 444, datacite 161, zenodo 76, obis 53, figshare 39, dryad 35, pangaea 19, neotoma 12, mendeley 9, usfs_rda 9, dataverse 1 |
 | also in GBIF | 1,300 |
 | also in OBIS | 127 |
-| with DOI (permanence tier 1) | 1,776 |
-| no DOI (tier 2) | 374 |
-| licence stated | 1,977 |
-| licence «no indicada» (NA, not guessed) | 173 |
-| extent known (bbox) | 1,047 |
+| with DOI (permanence tier 1) | 1,772 |
+| no DOI (tier 2) | 373 |
+| licence stated | 1,974 |
+| licence «no indicada» (NA, not guessed) | 171 |
+| extent known (bbox) | 1,046 |
 | … of which south and north swapped back | 3 |
-| extent unknown | 1,103 |
+| extent unknown | 1,099 |
 | «menor» (≤ 10 Puerto Rico records in GBIF) | 659 |
-| possible duplicate by title | 10 |
+| possible duplicate by title | 0 |
 
 ## Most common reasons
 **Place**

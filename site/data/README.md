@@ -7,7 +7,7 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
 |---|---|---|---|
 | `pr_municipios.geojson` | The 78 municipios of Puerto Rico, simplified as a coverage (shared borders stay identical) | 78 (92 polygon parts) | EPSG:4326 (WGS84) |
 | `pr_costa.geojson` | Dissolved outline of the whole archipelago | 1 | EPSG:4326 |
-| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 2,150 entries (snapshot 2026-12-05; DataCite, Forest Service archive and Neotoma added 2026-12-17) | boxes in EPSG:4326 |
+| `catalog.json` | Compact copy of `catalog/datasets.jsonl` for the homepage and Explorar (see below) | 2,145 entries (snapshot 2026-12-05; DataCite, Forest Service archive and Neotoma added 2026-12-17) | boxes in EPSG:4326 |
 | `sinonimos.json` | Search term groups, Spanish ↔ English ↔ scientific (see below). Hand-written | 59 groups | — |
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
 | `vacios.json` | The numbers behind Vacíos y metas: cells without records, last year per cell, records per year, numbers per group (see below) | one object | corners in EPSG:4326 |
