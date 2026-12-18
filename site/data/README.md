@@ -121,7 +121,7 @@ Written by `scripts/11_build_site_data.py` from `D:\basebiobori_data\derived\gbi
 (step 07) and `D:\basebiobori_data\derived\sensitive_lists\sensitive_<date>.json` (step 08). Rebuilt whole and
 swapped in at once. Counts only; no record or coordinate is copied.
 - `meta.json`: build time, source files (`index_from`, `sensitive_from`), number of species, `name_prefix_len` (3),
-  `skip_words`, `buckets` (128), `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
+  `skip_words`, `fuzzy_min_len` (4), `buckets` (128), `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
 - `names/n_<xxx>.json`: every species with a word starting with `xxx` in its scientific, Spanish or English
   name (lowercase, no accents). Rows `[id, scientific name, [Spanish names], [English names], pr_records,
   group, rank, iucn, [lists], [more]]`, most records first. A species is in several files (one per first-three-letters of each
@@ -143,6 +143,9 @@ swapped in at once. Counts only; no record or coordinate is copied.
     `eBird (Puerto Rico)`, `eBird`, `iNaturalist (Puerto Rico)` or `iNaturalist`. A name with no entry here is GBIF's.
     Names from eBird are under eBird's terms (non-commercial use, credit eBird.org), not CC0.
     `meta.json` `names_from` names the step-10 file used.
+- `words.json`: `[[word, records], …]`, every word of 4+ letters (`meta.json` `fuzzy_min_len`) in any scientific,
+  Spanish or English name, lowercase without accents, with the GBIF records in Puerto Rico of the most-recorded species
+  using it. Read only by the typo-tolerant search («¿Quisiste decir…?»), on the first search that finds nothing.
 - `sp/<n>.json`: details by `id % 128`: `{"<id>": {"k": GBIF taxon key, "d": [[catalog row, records], …],
   "c": [grid cell index, …]}}`. Catalog rows are positions in `catalog.json` `entries`; cell indexes are
   positions in `grid.json` `cells` (as written, after empty cells are dropped).

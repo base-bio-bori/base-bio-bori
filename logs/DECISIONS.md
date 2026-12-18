@@ -1031,3 +1031,66 @@ entry.
   group: birds 96%, fish 80%, mammals 86%, amphibians and reptiles 72%, plants 40%, corals 20%, invertebrates 17%,
   fungi 4%. Checked locally: «comeñame», «jilguero», «pájaro bobo», «mucarito», «garza ganadera», «chillo», «juey
   común», «langosta», «puerto rican owl», «blue land crab»; no new console errors.
+
+## 2026-12-17 22:30 AST — Three checks from the revisit list: zone citation, swapped extents, unmatched names
+- **48 U.S.C. § 749 verified** (law.cornell.edu): the section, amended by Pub. L. 96-205 (1980), defines the waters
+  under Puerto Rico's control as reaching «three marine leagues» from the coastline of «the island of Puerto Rico and
+  the adjacent islands». A marine league is 3 nautical miles, so 9 nmi; the law itself says leagues. Comment in
+  `scripts/01_prepare_boundaries.py` updated; the zone is unchanged.
+- **Three extents with south above north:** all plainly swapped as published (two worldwide GBIF datasets with
+  s = 90, n = -90; the USGS Hurricane María dataset with s = 18.80, n = 17.52). Not changed: whether step 03 swaps,
+  nulls or keeps them is the project lead's call. Recommended: swap and flag.
+- **42 unmatched common-name rows:** none can be joined without guessing. Where GBIF knows the printed name, it points
+  to two or more accepted species (*Sabinea florida* → *Poitea florida* or *P. punicea*; *Psychotria nutans* →
+  *Eumachia nutans* or a laurel; *Maytenus cymosa*, *Sida eggersii*, *Calyptranthes zuzygium* likewise); the rest
+  GBIF lacks. «Rana castebiana» is a misprint of *Rana catesbeiana*, but the DRNA sheet prints no common name for it,
+  so nothing would be gained. Left unmatched; a specialist could resolve them.
+
+## 2026-12-17 22:40 AST — Extents published with south above north are swapped back and flagged
+- **Project lead's ruling** on the 22:30 recommendation: swap and flag. Step 03 swaps s and n whenever a source
+  publishes s > n (before the place screening, so it uses the true extent) and sets `extent_status` to
+  `bbox_swapped`. The source's intent is never in doubt (s = 90, n = -90 on worldwide datasets; Puerto Rico's
+  latitudes reversed on the USGS one), and the flag keeps the change visible. Rejected: nulling them (loses a real
+  extent) and keeping them (the site and any user reading the box would get an impossible extent).
+- Three entries changed (bbb-29b2357f97, bbb-c42cb509de, bbb-ca03a92ba6); no inclusion decision, scope or coverage
+  class changed. The catalog check now accepts `bbox_swapped` and fails on any remaining s > n.
+
+## 2026-12-17 22:58 AST — Typo-tolerant species search, species-list search, homepage map in view, a blue map for gaps
+Done without the project lead's input, as asked («use your best judgement»), on the plans in `logs/revisit.md`.
+- **Typo-tolerant search** (revisit plan, points 1–6). Suggestions stay exact-first; only when the index has no
+  such name does the page offer the closest names under «¿Quisiste decir…?» / «Did you mean…?», never replacing
+  the query, with a button to ask GBIF for the words as typed. Closeness: Spanish spelling folds first (b/v, s/c/z,
+  silent h, ll/y/i, g/j and c/qu/k before e/i, doubled letters; a folded-equal spelling costs 0.5), then edit
+  distance with adjacent swaps = 1 (1 for words of 4–7 letters, 2 for 8+, which also covers Latin endings);
+  closest, then most recorded. When every word exists but not together («Anolis cristatella»), each is
+  re-checked. Family and order names (-idae, -aceae, -formes…) go straight to GBIF: the index holds species only.
+  New file `site/data/species/words.json` (step 11): 41,196 name words of 4+ letters with the records of their
+  most-recorded species, 667 KB (≈ 200 KB compressed), loaded only on the first search that finds nothing.
+  Tested on real misspellings (no logging of searches): jilgero, coki, Eleuterodactylus coqui, mucarrito, pájaro
+  vovo, iguanna, zumbadorsito, Anolis cristatella, red taled hawk all reach the intended species; matched word
+  starts are in bold; ↓/↑/Esc move through the suggestions; the count is in the announced heading.
+- **Several species from a list.** Most likely user: someone holding a checklist (a manager's invasive species
+  or species of conservation need, an assessor's project list, a site checklist) who wants, per species, whether
+  there are data, how many records, where and in which datasets, then the datasets covering most of the list.
+  A researcher after the records themselves is best served by a GBIF download (citable, DOI), so the page hands
+  over the GBIF keys (species CSV) and a GBIF search link for the list. Rejected: building it around bulk record
+  download (the catalog links, it does not host). Design: paste names (lines, `;` or `,`, a spreadsheet column;
+  up to 150); each line is matched in the index, nothing sent: exact scientific name, or an exact common name no
+  other species starts with, is taken; several fits (a shared common name, a genus) or a close spelling are offered
+  in a menu and never taken silently (one button takes every first option of the «several» lines); lines with no
+  match stay visible, and a button asks GBIF `/species/match` for them (synonyms, old names: Herpestes
+  auropunctatus → H. javanicus, Epicrates inornatus → Chilabothrus inornatus; exact matches taken and labelled,
+  fuzzy ones offered). Results: datasets with any / with all of the species, most of the list first; the map shows
+  where any was recorded (sensitive species in 0.1° blocks only); with a place chosen, how many of the list's
+  species have records there and, per species, yes / no records / sensitive (not matched). The GBIF link leaves
+  sensitive species out and says so. CSVs: the species table, and the dataset list with one column per species
+  (GBIF records in PR; «texto» = named in the entry's text, no count; empty = not held). The list is kept in the
+  address (`#lista=…`, scientific names) so it can be shared.
+- **Homepage map in view on desktop.** Same order and type; on screens 900 px and wider the hero scales with the
+  window's height (title up to 48 px, set in two lines broken after the first clause; gaps in vh) and short
+  windows get a slimmer header. The map now starts at 558 px in a 1440 × 789 window (was 1,705 px at 1440 × 900),
+  508 px in 1024 × 600, and shows whole in 1920 × 960. Phones unchanged. Rejected: map beside the title (a
+  3.8 : 1 map in a column is too small) and moving the facts below the map (changes the order).
+- **Vacíos «Dónde» map in blue**, darker = fewer records (#8DBFE6 / #3F7FC0 / #173F78; L* 75 / 52 / 27), so it can't
+  be read against the homepage's orange (darker = more). Blue rather than teal: the map's sea is pale larimar
+  teal, and coastal cells in a similar hue would melt into it.

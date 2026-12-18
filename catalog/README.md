@@ -21,7 +21,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `access_routes` | list | Every place the same dataset was found (`repository`, `id`, `url`). Fallbacks if the home goes dark | never empty |
 | `scope` | text | `puerto_rico` (the extent stays within Puerto Rico's waters), `regional` (also covers the USVI or the wider Caribbean), `global` (a global dataset with Puerto Rico records), `unknown` (a GBIF dataset with Puerto Rico records but no extent and no Puerto Rico place in its title: usually a collection from many regions; its reach can't be told from the metadata) | never missing |
 | `extent` | object | Bounding box `{w, s, e, n}` in decimal degrees, WGS84 (EPSG:4326) | `null` = extent unknown |
-| `extent_status` | text | `bbox` or `unknown` | never missing |
+| `extent_status` | text | `bbox`; `bbox_swapped` = the source published south above north and step 03 swapped s and n back; or `unknown` | never missing |
 | `neon_sites` | list | NEON site codes in Puerto Rico (GUAN, LAJA, GUIL, CUPE) | `null` = not NEON |
 | `place_reason` / `topic_reason` | text | Why the rules included it (auditable) | never missing |
 | `pr_records_in_gbif` | integer | Records with country = PR in GBIF, from the GBIF facet count | `null` = not in GBIF |
