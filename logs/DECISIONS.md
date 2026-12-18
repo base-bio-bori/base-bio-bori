@@ -1226,3 +1226,10 @@ Asked: make sure the common environmental and biodiversity repositories are incl
   ended up with Borealis and figshare as home; Dryad stays an access route. Not changed: the order is the catalog rule.
 - **Licence:** Zenodo's id «cc-zero» is now read as CC0-1.0 (96 entries tidied: 85 had it beside CC0-1.0 as if a
   second licence).
+
+## 2026-12-18 11:52 AST — Homepage: bigger title, fewer notes
+- Title on wide screens up to 52px (was 48px max; about 20% larger at 1366×768), still two lines in Spanish and English,
+  map top still in view at 1280×720 and up. The facts line reads «4.3 millones de registros, de la montaña al arrecife».
+- Removed as redundant: «Haz clic en el mapa…» (the «Explorar el mapa» button), the GBIF-only note under the map (the
+  legend says «Registros en GBIF»), the counting note under the groups, and «Las ubicaciones de especies sensibles se
+  generalizan» from the footer of every page (the Acerca page explains it; the footer links to it).

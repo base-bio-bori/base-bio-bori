@@ -115,19 +115,20 @@ br.wide { display: none; }   /* a line break for the wide title only */
 @media (min-width: 900px) {
   br.wide { display: inline; }
   .hero { padding-top: clamp(8px, 1.6vh, 40px); }
-  .hero h1 { font-size: clamp(30px, min(3.4vw, 5.6vh), 48px); line-height: 1.1; max-width: 25em; }
+  .hero h1 { font-size: clamp(34px, min(3.7vw, 7vh), 52px); line-height: 1.08; max-width: 25em; }   /* larger for impact (2026-12-18);
+     3.7vw and the 52px cap (the column stops at 1240px) keep the Spanish title on two lines; 7vh keeps the map in view */
   .hero .lede { margin-top: clamp(8px, 2vh, 24px); font-size: clamp(16px, min(1.4vw, 2.3vh), 22px); max-width: 52em; }
   .hero .search { margin-top: clamp(16px, 2.8vh, 32px); }
   .hero .search input { padding: clamp(12px, 1.6vh, 22px) 22px; font-size: clamp(18px, 1.5vw, 21px); }
   .hero .try { margin-top: 8px; font-size: 16px; }
-  .facts { margin-top: clamp(20px, 2.8vh, 40px); padding-top: clamp(12px, 1.8vh, 26px); font-size: clamp(18px, min(1.4vw, 2.2vh), 24px); max-width: none; }
+  .facts { margin-top: clamp(16px, 2.2vh, 36px); padding-top: clamp(12px, 1.8vh, 26px); font-size: clamp(18px, min(1.4vw, 2.2vh), 24px); max-width: none; }
   .facts small { margin-top: 6px; font-size: 14px; }
   .facts + .section { margin-top: clamp(22px, 3vh, 44px); }
   .facts + .section > p.sub { margin-top: 6px; font-size: 15px; max-width: 74em; }
   .facts + .section h2 { font-size: clamp(24px, min(2vw, 3.4vh), 34px); }
   .facts + .section a.preview { margin-top: clamp(12px, 1.6vh, 20px); }
 }
-@media (min-width: 900px) and (max-height: 760px) {   /* short laptop windows: a slimmer header */
+@media (min-width: 900px) and (max-height: 820px) {   /* short laptop windows (incl. 1366×768): a slimmer header */
   header:has(+ main .hero) { padding: 12px 0; }
 }
 /* the map preview is one big link */
