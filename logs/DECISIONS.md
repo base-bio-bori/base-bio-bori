@@ -1357,3 +1357,23 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   page's own font, both languages.
 - «lo que» / «what we» joined by a non-breaking space, so the highlighted phrase never starts with a lone word at a
   line's end.
+
+## 2026-12-18 14:46 AST — Homepage: the lede and the record count on lines of their own
+- **Project lead:** «Te llevamos a los datos originales…» and «4.3 millones de registros…» were wrapped inside the
+  search column. Each now has a full line: the lede under the headline, then white space, then the search-and-map
+  row, then the record count.
+- On desktops both lines never wrap (one line each from 900 to 2560 px, both languages, measured). On phones they
+  wrap as normal text. The search box now starts level with the top of the map, under the map's title.
+- Measured: the map fully in view on arrival at every desktop size from 900×700 to 2560×1440; the record count
+  also in view from 1180×720 up.
+
+## 2026-12-18 14:50 AST — Homepage: matching titles over the search and the map
+- **Project lead:** more white space under the headline; «Busca una especie, un lugar o un tema» becomes a title over
+  the search, the same size and on the same line as «Dónde están los registros…»; the examples line goes inside the
+  field; white space between the lede and the search-and-map row.
+- The examples are now the field's hint: «Prueba con coquí, El Yunque o corales» / "Try coquí, El Yunque or corals".
+  «Luquillo» and «especies invasoras» dropped: with them the hint did not fit the field (measured), and a hint
+  cannot hold links. The invasive-species list is still one click away on Explorar.
+- Measured, both languages: the two titles on one line, level, at every width from 1180 px; the hint fits from
+  320 to 2560 px; the map fully in view on arrival on desktops. The extra white space puts «4.3 millones…» just
+  below the fold on some laptop windows (e.g. 1366×768); it is in view at 1440×900 and 1920×1080.
