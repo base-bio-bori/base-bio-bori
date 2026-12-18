@@ -1272,3 +1272,36 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   over none; recommended was none at first). It is a preview image, not the data: the site still hosts no layer.
 - Still proposed, not yet confirmed: layers as entries of the same catalog with a few layer fields (G1); the theme
   chips in the brainstorm; no live map from source map services (a third-party request from the visitor's browser).
+
+## 2026-12-18 13:49 AST — Island-wide layers: 34 candidates verified, 25 to keep
+- **How:** four subagents (climate; relief and sea; soils, geology, water and protected areas; land cover, forests
+  and imagery) read each publisher's pages, metadata, DataCite/Crossref records, STAC APIs and tile indexes, without
+  downloading data. Claude spot-checked the key claims (licences in DataCite or ScienceBase, DOIs, PRISM terms, the
+  SSURGO and C-CAP coverage at Mona and Desecheo, CUDEM tiles). Record: `logs/layers/2026-12-18_layer_candidates.csv`
+  (one row per layer: DOI, licence and where it is stated, resolution, CRS and datum, access, coverage per island
+  with the kind of evidence, verdict).
+- **Keep (25):** PRISM PR 1963–1995, Daymet V4 R1, CHELSA v2.1, USGS WRF 2 km projections; 3DEP 1 m and 1/3″,
+  NCEI CUDEM topobathy 1/9″, NCCOS benthic habitats (1999), GEBCO_2026; SSURGO, USGS geology OFR 98-38, USGS karst
+  map, WBD, NHD HR, PAD-US 4.1; C-CAP 2010, PR GAP land cover, Kennaway & Helmer forest formations (RDS-2023-0022),
+  the two Helmer maps already in the catalog, USFS tree canopy cover 1985–2025, ESA WorldCover, Hansen GFC, Landsat
+  C2 L2, Sentinel-2 L2A. **Alternatives (9):** WorldClim 2.1 (non-commercial), USGS 1 km bias-corrected rainfall
+  (misses the outer islands), NEPR 2015 benthic map, NGS 2019 topobathy (misses Mona), Allen Coral Atlas, gSSURGO,
+  NHDPlus HR, PACAT 2018, NLCD 2001 PR.
+- **What the site must say, layer by layer (archipelago rule):** Mona and Desecheo are often not covered or
+  unknown. Confirmed gaps: C-CAP (neither), SSURGO (Desecheo), karst map (Vieques, Culebra). Small cays are unknown
+  everywhere. Coverage by bounding box only is shown as «sin confirmar», not «sí».
+- **Licences:** stated for 15 of the 25; 4 rest on an agency-wide policy (USGS public domain for 3DEP; NASA data
+  policy for Daymet), recorded as such, the Neotoma precedent; unclear for C-CAP and PR GAP; not stated for the
+  NCCOS benthic map, the geology and karst maps, WBD and NHD. They stay as found.
+- **Found problems:** the CUDEM DOIs land on a 404 NCEI page (the data are in NOAA's S3 bucket); the NCCOS benthic
+  map's InPort download link is dead (a CDN copy works); USGS 3DEP tile metadata says NAVD88 for Puerto Rico, while
+  the project reports say PRVD02.
+- **Previews:** PRISM's terms require its copyright notice, URL and date on any map image.
+- **Next:** confirm Mona/Desecheo pixels where only a bounding box is known (read a few pixels from the COGs);
+  settle the C-CAP and PR GAP licences; then the layer fields in the catalog and the page.
+
+## 2026-12-18 13:51 AST — Layers need not cover Mona and Desecheo
+- **Project lead:** it is fine if a layer does not cover Mona or Desecheo; they are often too small for these
+  products. No layer is dropped for it, and no pixel check is run to confirm them. Each layer still states its
+  coverage per island (yes / no / unconfirmed), so users can see it. Replaces «confirm Mona/Desecheo pixels» in the
+  previous entry's next steps. The site's own maps and extents still always include every island.
