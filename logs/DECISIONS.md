@@ -993,3 +993,41 @@ entry.
   («Erubia», «Vahl's Boxwood»); splitting it would be guessing.
 - Checked locally: «pájaro carpintero», «san pedrito», «guajón», «culebrón», «demonio de Puerto Rico», «roble
   cimarrón», «woodpecker» (English page); choosing a species works; no console errors.
+
+## 2026-12-17 22:20 AST — Common names for birds, fish and crustaceans: eBird, Sea Grant, Dennis 2000, DRNA vol. 9
+- **Asked:** sources for birds (the group with the most records), fish and invertebrates. The project lead chose all
+  four offered: eBird's «Español (Puerto Rico)» names, DRNA's *Nomenclatura de los organismos acuáticos y marinos*
+  vol. 9 (decapod crustaceans, Grana Raffucci 2007), Dennis (2000) USGS checklist of Puerto Rico Plateau marine fishes
+  (Spanish names from Erdman 1983; CC BY 4.0, Zenodo 5770763) and Sea Grant's *Peces de Puerto Rico* (5th ed., 2011).
+- **How each is read:** eBird from its API (taxonomy, locales `es_PR` and `en`; no key needed). DRNA vol. 9 and Dennis
+  from their PDFs' text layer in step 10 (each character's position and font decide the column; counts printed for
+  checking). Sea Grant transcribed from page images (95 fishes), checked against the PDF's caption text and spot-checked
+  against a page image.
+- **eBird and GBIF name some birds differently** (GBIF *Saurothera vieilloti*, eBird *Coccyzus vieilloti*). 35 of our
+  436 birds weren't found by name; GBIF's synonym list joins them when exactly one synonym is an eBird name (424 of
+  436 birds joined in all, 23 of them this way or by hand).
+  *Euphonia musica* is mapped by hand to eBird's *Chlorophonia sclateri* (Puerto Rican Euphonia, «Jilguero»): GBIF's
+  synonym would have given eBird's Hispaniolan Euphonia after eBird's split, wrong for Puerto Rico's records.
+- **Where eBird has no Puerto Rican Spanish name it returns the English one;** identical names are not counted as
+  Spanish (38 birds).
+- **Dennis prints «English, Spanish, …» on one line with nothing to tell extra English names apart.** All 197 entries
+  with more than one name were read one by one; 23 extra English names are listed in `USGS_LATER_ENGLISH`. Left out,
+  not guessed: «grand ecaille» (French), «crevalle» (language unclear), «voraz» (Spanish word printed where the English
+  name goes).
+- **Wrong GBIF fuzzy matches rejected by hand:** «Crangon packardii» (GBIF offered an amphipod genus) and «Axiopsis
+  inaequalis» (another genus). The other fuzzy matches are misprints GBIF corrected correctly («Farfantepenaus»).
+- **Sea Grant prints no licence;** only the names are used (facts), never its text or drawings. «Cornuda o Martillo»
+  read as two names.
+- **eBird's terms:** API Terms (2021-10-19) allow non-commercial websites with credit to eBird.org; the Data Access
+  Terms (2020-11-09) say data derived from eBird are passed on under the same terms. So the eBird names in
+  `site/data/species/` are labelled as under eBird's terms, not CC0, and the About pages credit eBird with a link.
+  **Open for the project lead:** keep them on these terms, or ask eBird (ebird@cornell.edu) for wider permission.
+- **Search change:** the words that name a kind of organism («pájaro», «árbol», «pez»…) are now dropped only when the
+  whole phrase finds nothing, because some names keep them («pájaro bobo»).
+- **GBIF match cache:** step 10 saves GBIF's answers (`gbif_match_cache_<date>.json`), so reruns take under a minute
+  instead of ~22. Considered and not done (project lead, 22:05): a local lookup first, GBIF only for misses; a lookup
+  alone would lose 277 of 1,313 matched species (misprints and old synonyms).
+- **Result:** 8,402 species with a name from step 10 (Spanish 5,289, English 7,678). Species with a Spanish name, by
+  group: birds 96%, fish 80%, mammals 86%, amphibians and reptiles 72%, plants 40%, corals 20%, invertebrates 17%,
+  fungi 4%. Checked locally: «comeñame», «jilguero», «pájaro bobo», «mucarito», «garza ganadera», «chillo», «juey
+  común», «langosta», «puerto rican owl», «blue land crab»; no new console errors.

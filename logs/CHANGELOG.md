@@ -303,3 +303,12 @@ Append-only record of structural changes (created, archived, moved, renamed).
   `little_woodbury_1969_transcribed.csv` renamed `little_woodbury_1980_transcribed.csv` to match the printed date) and
   `raw\common_names\inaturalist_2026-12-01\` (the export, plus three extracted files).
 - Derived: `D:\basebiobori_data\derived\common_names\`. Site: `site/data/species/` rebuilt with a 10th field.
+
+## 2026-12-17 22:20 AST — Step 10: four more name sources; GBIF match cache
+- `scripts/10_build_common_names.py`: new sections 1b (two PDF lists) and 2 (eBird); iNaturalist is now section 3,
+  writing section 4. New dependency: pymupdf 2.2.
+- Raw data added to `D:\basebiobori_data\raw\common_names\2026-12-17\`: `drna_nomenclatura_vol9.pdf`,
+  `dennis_2000_usgs_pr_plateau_fishes.pdf`, `seagrant_libro_de_peces_pr.pdf`, `seagrant_libro_de_peces_transcribed.csv`,
+  `ebird_taxonomy_es_PR.csv`, `ebird_taxonomy_en.csv`.
+- Derived: `D:\basebiobori_data\derived\common_names\gbif_match_cache_2026-12-17.json` (new). Site:
+  `site/data/species/` rebuilt; About, Gaps and Explore texts name the new sources.

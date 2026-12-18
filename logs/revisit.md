@@ -44,8 +44,25 @@ the outcome and strike it here.
 ## Search (long term; see DECISIONS for the short-term version)
 - ~~Species index for Puerto Rico~~ and ~~per-species maps~~: built 2026-12-06 (steps 07, 08; DECISIONS). Still open:
   - ~~**Puerto Rican common names**~~: step 10, 2026-12-17 (DECISIONS 20:55). Still open: Regulation 6766's name column
-    (Spanish and English mixed); a Puerto Rican bird list (e.g. the Sociedad Ornitológica Puertorriqueña's) and fish
-    and invertebrate names, which the chosen documents don't cover; 11 unmatched transcribed names.
+    (Spanish and English mixed); ~~a Puerto Rican bird list and fish and invertebrate names~~ (added 2026-12-17: eBird
+    «Español (Puerto Rico)», Sea Grant, Dennis 2000, DRNA crustaceans; DECISIONS 22:20); 42 unmatched names (most
+    printed only to genus); land invertebrates (17% have a Spanish name), fungi (4%) and plants (40%) still lack
+    local sources; the Sociedad Ornitológica Puertorriqueña's checklist, if it publishes one, to compare with eBird's.
+  - **Typo-tolerant species search** (asked 2026-12-17). Today a misspelled name («jilgero», «coki», «Eleuterodactylus»)
+    finds nothing in the index and falls through to GBIF's live search. Best for the user, in order:
+    1. Keep the as-you-type suggestions exact-first: exact name, then names starting with what's typed, then by records.
+    2. When that finds nothing (and only then), show the closest names in the data under a plain heading,
+       «¿Quisiste decir…?» / «Did you mean…?», never silently swapping the query, so nobody lands on the wrong species
+       without seeing it. Closest = edit distance on accent-free words (1 typo for words of 4–7 letters, 2 for longer;
+       swapped letters count as one), ranked by distance, then records.
+    3. Spanish-aware spelling equivalents before measuring distance: b/v, s/c/z, ll/y, silent h, g/j before e/i,
+       qu/k («coki» → «coquí»), so common spelling slips cost nothing.
+    4. Typos in the first letters break today's slicing (files by first three letters). Needs a small vocabulary file
+       of every name word (one download, cached) to correct words before picking the slice; check its size.
+    5. Scientific names: tolerate Latin endings (-us/-a/-um) and one-letter genus slips, as GBIF's matcher does.
+    6. Accessible: keyboard selection, the number of suggestions announced to screen readers (aria-live), the
+       matched part shown in bold.
+    No logging of what people type (privacy), so test with a fixed list of real misspellings instead.
   - ~~**ESA and DRNA Regulation 6766 sensitive lists** on top of IUCN CR/EN/VU.~~ Done 2026-12-17 (step 08; DECISIONS 19:27).
   - **Sensitive lists to watch:** DRNA's final Wildlife Action Plan (replaces the 2025 draft), a revised Regulation 6766,
     and PRSWAP «Bispirina brunnea» (unmatched: ask DRNA which species it is). Rerun step 08 when one changes.

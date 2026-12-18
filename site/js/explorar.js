@@ -643,23 +643,28 @@ async function indexSuggest(text) {
   if (!meta) return null;
   let ws = words(text).split(' ').filter(w => w.length >= meta.name_prefix_len);
   if (ws.some(w => !STOP.has(w))) ws = ws.filter(w => !STOP.has(w));
-  // Words that only say what kind of organism («pájaro carpintero», «árbol de roble») are dropped when another word is
-  // given: names rarely include them, so requiring them finds nothing.
-  if (ws.some(w => !SP_KIND_WORDS.has(w))) ws = ws.filter(w => !SP_KIND_WORDS.has(w));
-  if (!ws.length) return null;
-  const key = ws.find(w => !(meta.skip_words || []).includes(w));   // filler words have no slice
-  if (!key) return null;
-  const rows = await spFile(`data/species/names/n_${key.slice(0, meta.name_prefix_len)}.json`) || [];
-  const q = ws.join(' '), out = [];
-  for (const r of rows) {
-    let best = 9;
-    for (const nm of [r[1], ...r[2], ...r[3]]) {
-      const h = ' ' + words(nm) + ' ';
-      if (!ws.every(w => h.includes(' ' + w))) continue;
-      best = Math.min(best, h.trim() === q ? 0 : h.startsWith(' ' + q) ? 1 : 2);
+  // Words that only say what kind of organism («pájaro carpintero», «árbol de roble») are dropped when the whole phrase
+  // finds nothing: most names leave them out, but some keep them («pájaro bobo»), so the phrase as typed is tried first.
+  const tries = [ws];
+  if (ws.some(w => SP_KIND_WORDS.has(w)) && ws.some(w => !SP_KIND_WORDS.has(w))) tries.push(ws.filter(w => !SP_KIND_WORDS.has(w)));
+  const out = [];
+  for (const tw of tries) {
+    const key = tw.find(w => !(meta.skip_words || []).includes(w));   // filler words have no slice
+    if (!key) continue;
+    const rows = await spFile(`data/species/names/n_${key.slice(0, meta.name_prefix_len)}.json`) || [];
+    const q = tw.join(' ');
+    for (const r of rows) {
+      let best = 9;
+      for (const nm of [r[1], ...r[2], ...r[3]]) {
+        const h = ' ' + words(nm) + ' ';
+        if (!tw.every(w => h.includes(' ' + w))) continue;
+        best = Math.min(best, h.trim() === q ? 0 : h.startsWith(' ' + q) ? 1 : 2);
+      }
+      if (best < 9) out.push([best, r]);
     }
-    if (best < 9) out.push([best, r]);
+    if (out.length) break;
   }
+  if (!out.length) return ws.length ? [] : null;
   out.sort((a, b) => a[0] - b[0] || b[1][4] - a[1][4]);
   // Names come in display order (step 11: Puerto Rican sources first, then GBIF's, then iNaturalist's).
   // src: name → its source for names that aren't GBIF's alone (r[9]), to say where a shown name comes from.
@@ -684,8 +689,8 @@ async function suggestSpecies(text) {
     const fromIndex = await indexSuggest(q);
     if (seq !== suggestSeq) return;
     if (fromIndex && fromIndex.length) { showSuggestions(fromIndex, t('En Puerto Rico, según el índice de especies (registros de GBIF):', 'In Puerto Rico, according to the species index (GBIF records):'),
-      t('Nombres comunes de GBIF, iNaturalist y fuentes de Puerto Rico (DRNA; Little y Woodbury 1980), en español e inglés; aún faltan muchos nombres locales. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.',
-        'Common names from GBIF, iNaturalist and Puerto Rican sources (DRNA; Little & Woodbury 1980), in Spanish and English; many local names are still missing. Choose one to see the datasets that hold it and where it has records.')); return; }
+      t('Nombres comunes de GBIF, iNaturalist, eBird y fuentes de Puerto Rico (DRNA; Little y Woodbury 1980; Sea Grant 2011; Dennis 2000), en español e inglés; aún faltan muchos nombres locales. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.',
+        'Common names from GBIF, iNaturalist, eBird and Puerto Rican sources (DRNA; Little & Woodbury 1980; Sea Grant 2011; Dennis 2000), in Spanish and English; many local names are still missing. Choose one to see the datasets that hold it and where it has records.')); return; }
     const enc = encodeURIComponent(q);
     const [sci, ver] = await Promise.all([
       gbif(`/species/suggest?q=${enc}&datasetKey=${BACKBONE}&limit=10`),
