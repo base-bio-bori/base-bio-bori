@@ -1,0 +1,34 @@
+# Guards for the site and its open API on every pull request (decision 2026-12-18): the Worker stays assets-only
+# (free, unlimited requests), headers stay, Cloudflare limits hold, API checksums match, sensitive species can't be
+# placed, and no third-party text reads like an instruction to an AI. The check is .github/scripts/check_site.py
+# (standard library only).
+name: Check site
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "wrangler.jsonc"
+      - "scripts/15_build_api.py"
+      - ".github/scripts/check_site.py"
+      - ".github/workflows/check-site.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read   # read the repository, nothing else
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check site/, wrangler.jsonc and the open API
+        run: python .github/scripts/check_site.py

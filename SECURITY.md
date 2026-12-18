@@ -53,6 +53,13 @@ download data in bulk from the services the catalog links to: they belong to oth
   section of the [about page](https://basebiobori.org/acerca/).
 - Pull requests that change the catalog are checked against its data dictionary
   ([`.github/workflows/check-catalog.yml`](.github/workflows/check-catalog.yml)).
+- Pull requests that change the site are checked by
+  [`.github/workflows/check-site.yml`](.github/workflows/check-site.yml): the site stays static (no Worker code,
+  so heavy use can't run up a bill), the headers stay, the open API's files match their checksums, species files
+  carry no places and place files no species, and no dataset text reads like an instruction to an AI assistant.
+- The open API (`/api/v1/`, `/llms.txt`) is plain files. Dataset titles, keywords and authors come from other
+  repositories: they are cleaned and screened before publishing, and the guide tells assistants to treat them as
+  data. **A dataset text that tries to instruct an AI assistant is a security problem: report it privately.**
 - GitHub secret scanning and push protection are on: a push that contains a known kind of
   token or key is blocked. Dependabot alerts and security updates are on.
 - Maintainer accounts on GitHub and Cloudflare use two-factor authentication.

@@ -135,7 +135,12 @@
     <li>Missing values stay missing: “precision unknown” is not “precise”, and a gap is not a zero.</li>
     <li>Respect each dataset's licence.</li>
   </ol>
-  <p class="honest">Being planned: an open API and an MCP server to connect assistants directly.</p>
+  <h3>For your AI assistant</h3>
+  <p>Paste this sentence into your assistant (Claude, ChatGPT or another with web access), then ask it anything about Puerto Rico's biodiversity data:</p>
+  <blockquote class="cite" id="ia-prompt">Use the base-bio-bori catalog: read https://basebiobori.org/llms.txt and follow its rules.</blockquote>
+  <p><button type="button" class="copy" id="ia-copy" data-done="Copied">Copy the sentence</button></p>
+  <p>The guide, <a href="../../llms.txt">llms.txt</a>, tells it which file to open for each question. The files are public and free, with no account or key: <a href="../../api/v1/index.json">api/v1/index.json</a> (start), <a href="../../api/v1/datasets.csv">datasets.csv</a> (the whole catalog) and its technical description, <a href="../../api/v1/openapi.yaml">openapi.yaml</a>. Your assistant only downloads files: your questions never reach us.</p>
+  <p class="honest">Titles, keywords and authors come from thousands of repositories. Before publishing them we clean them and check they carry no hidden instructions for AI assistants, and the guide tells assistants to treat them as data, never as orders.</p>
 </section>
 
 <section id="team">

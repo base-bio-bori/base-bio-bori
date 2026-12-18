@@ -23,3 +23,17 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
+
+# Open API for AI assistants and scripts (decision 2026-12-18; logs/2026-12-18_api_and_ai_plan.md): any website or
+# notebook may read these public files. Safe: the site sets no cookies and has no logins, so nothing private can leak.
+# The site's name index is part of the API (llms.txt step 1 of a species search).
+/api/*
+  Access-Control-Allow-Origin: *
+/data/species/names/*
+  Access-Control-Allow-Origin: *
+/llms.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+/api/v1/openapi.yaml
+  Content-Type: text/yaml; charset=utf-8
+

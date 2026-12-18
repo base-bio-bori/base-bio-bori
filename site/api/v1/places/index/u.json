@@ -1,0 +1,1 @@
+{"version":"2026-12-18","fields":["name","kind","municipio","file"],"places":[["Unibón","barrio","Morovis","/api/v1/places/unibon--morovis.json"],["Universidad","barrio","San Juan","/api/v1/places/universidad--san-juan.json"],["Utuado","municipio","Utuado","/api/v1/places/utuado.json"],["Utuado","barrio","Utuado","/api/v1/places/utuado--utuado.json"]]}

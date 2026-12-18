@@ -135,7 +135,12 @@
     <li>Los valores que faltan siguen faltando: «sin precisión conocida» no es «preciso», y un vacío no es un cero.</li>
     <li>Respeta la licencia de cada conjunto de datos.</li>
   </ol>
-  <p class="honest">En planificación: una API abierta y un servidor MCP para conectar asistentes directamente.</p>
+  <h3>Para tu asistente de IA</h3>
+  <p>Copia esta frase en tu asistente (Claude, ChatGPT u otro con acceso a la web) y pregúntale lo que quieras sobre los datos de biodiversidad de Puerto Rico:</p>
+  <blockquote class="cite" id="ia-prompt">Usa el catálogo base-bio-bori: lee https://basebiobori.org/llms.txt y sigue sus reglas.</blockquote>
+  <p><button type="button" class="copy" id="ia-copy" data-done="Copiada">Copiar la frase</button></p>
+  <p>La guía <a href="../llms.txt">llms.txt</a> le dice qué archivo abrir para cada pregunta. Los archivos son públicos y gratuitos, sin cuenta ni clave: <a href="../api/v1/index.json">api/v1/index.json</a> (inicio), <a href="../api/v1/datasets.csv">datasets.csv</a> (todo el catálogo) y su descripción técnica, <a href="../api/v1/openapi.yaml">openapi.yaml</a>. Tu asistente solo descarga archivos: tus preguntas no nos llegan.</p>
+  <p class="honest">Los títulos, palabras clave y autores vienen de miles de repositorios. Antes de publicarlos los limpiamos y revisamos que no traigan instrucciones ocultas para asistentes de IA, y la guía les dice que los traten como datos, nunca como órdenes.</p>
 </section>
 
 <section id="equipo">

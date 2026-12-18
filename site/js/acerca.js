@@ -1,6 +1,6 @@
 // =============================================================================
 // acerca.js — the «Acerca de» / «About» page: numbers from the species index, so the text never goes
-// stale, and the contact email. Runs site/acerca/ (Spanish) and site/en/about/ (English).
+// stale, the contact email, and the copy button of the sentence for AI assistants. Runs site/acerca/ (Spanish) and site/en/about/ (English).
 // =============================================================================
 const { t } = BBB;
 BBB.getJSON('data/species/meta.json').then(m => {
@@ -17,3 +17,11 @@ document.getElementById('reveal').addEventListener('click', () => {
   a.href = 'mailto:' + addr; a.textContent = addr; a.hidden = false;
   document.getElementById('reveal').hidden = true;
 });
+// «Para tu asistente de IA»: copy the sentence. Without clipboard access (old browser, http) the text stays selectable.
+document.getElementById('ia-copy').addEventListener('click', e => {
+  const b = e.currentTarget, label = b.textContent;
+  navigator.clipboard.writeText(document.getElementById('ia-prompt').textContent.trim())
+    .then(() => { b.textContent = b.dataset.done; setTimeout(() => { b.textContent = label; }, 2000); })
+    .catch(() => getSelection().selectAllChildren(document.getElementById('ia-prompt')));
+});
+
