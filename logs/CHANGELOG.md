@@ -279,3 +279,7 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Data outside the repo: `D:\basebiobori_data\raw\sensitive_lists\2026-12-17\` (regulation PDF, its transcription,
   DRNA plant list, draft plan PDF, ECOS and NOAA answers); `D:\basebiobori_data\derived\sensitive_lists\`; the
   derived README gains a section.
+
+## 2026-12-17 19:58 AST — wrangler.jsonc added
+- New: `wrangler.jsonc` (Cloudflare Worker config: name, fixed compatibility date, observability, assets `site/`,
+  `previews`). README: hosting note under «The website».

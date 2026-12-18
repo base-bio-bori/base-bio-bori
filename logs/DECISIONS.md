@@ -897,3 +897,16 @@ entry.
 - **Pipeline renumbered** so the new step runs after the species index: see CHANGELOG.
 - **OBIS-SEAMAP:** the project lead sent the note (`logs/2026-12-17_obis-seamap_note.md`) on 2026-12-17. Awaiting
   reply; if they send new DOIs, update the 21 entries.
+
+## 2026-12-17 19:58 AST — Wrangler config in the repo; previews for pull requests
+- **Problem:** the «Workers Builds» check failed on every pull request (#12, #13, #15, #17). Cloudflare builds
+  non-main branches with `npx wrangler preview`, which needs a Wrangler config with a `previews` block; the repo
+  had no config. Production was never affected: `npx wrangler deploy` generated a config on each run.
+- **Chosen (project lead):** commit `wrangler.jsonc` with the settings the deploy generated (worker `basebio-bori`,
+  assets `site/`, observability on), a fixed `compatibility_date` (2026-12-16; the generated one moved with each
+  deploy's date) and an empty `previews` block. Each pull request now gets a preview copy to check before merging;
+  preview URLs are reachable by anyone with the link, acceptable for a public catalog.
+- **Rejected:** turning off non-production branch builds in the Cloudflare dashboard (no previews, and a settings
+  change outside the repo).
+- Checked with `npx wrangler@4.176.0 deploy --dry-run`: reads the same 3,069 files as production. The preview step
+  itself is tested by this pull request's own build.
