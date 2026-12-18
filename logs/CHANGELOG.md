@@ -439,3 +439,16 @@ Append-only record of structural changes (created, archived, moved, renamed).
   field» ribbon. `site/acerca/index.html`, `site/en/about/index.html`: photo licence line.
 - READMEs: project (step 14, homepage, licences, `img/fotos/`), `catalog/README.md` (`fotos.yaml`),
   `D:\basebiobori_data\README.md` (`raw/fotos/`).
+
+## 2026-12-18 17:53 AST — Open API (new step 15), llms.txt, site checks in CI
+- New `scripts/15_build_api.py` → `site/api/v1/` (index.json, manifest.json, datasets.json, datasets.csv,
+  species_lists.json, gaps.json, layers.json, species/0–255.json, datasets/<xx>.json, places/<place>.json,
+  places/index/<letter>.json) and `D:\basebiobori_data\derived\api\screening_<date>.csv`.
+- New hand-written `site/llms.txt` and `site/api/v1/openapi.yaml`.
+- New `.github/scripts/check_site.py` and `.github/workflows/check-site.yml`.
+- `site/_headers`: CORS for `/api/*`, `/data/species/names/*`, `/llms.txt`; content types for llms.txt and openapi.yaml.
+- `site/acerca/index.html`, `site/en/about/index.html`, `site/js/acerca.js`, `site/css/site.css`: «Para tu asistente
+  de IA» box with a copy button, replacing the «En planificación: … servidor MCP» line.
+- READMEs: project (step 15, AI assistants), `site/data/README.md` (name files are part of the API),
+  `D:\basebiobori_data\derived\README.md` (screening log); `SECURITY.md` (site checks; report instruction-like
+  dataset text privately); `logs/2026-12-18_api_and_ai_plan.md` marked decided.

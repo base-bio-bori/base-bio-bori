@@ -472,3 +472,8 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
 .ribbon-credit { font-size: 13px; color: var(--soft); margin-top: 4px; }
 @media (max-width: 700px) { .ribbon-track img { height: 170px; } .ribbon-nav { display: none; } }
 
+/* About: copy button of the sentence for AI assistants (decision 2026-12-18) */
+button.copy { margin-top: 10px; padding: 8px 14px; border: 1px solid var(--ink); border-radius: 4px; background: var(--paper);
+  color: var(--ink); font: 400 15px var(--sans); cursor: pointer; }
+button.copy:hover { background: var(--ink); color: var(--paper); }
+

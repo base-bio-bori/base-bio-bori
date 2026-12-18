@@ -1461,3 +1461,40 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
 - First run (2026-12-18): 66 activo, 1 movido (Web Soil Survey → `/app/`, fixed), 4 no comprobable (Daymet's
   three ORNL DOIs answer 403 to scripts, as ORNL does; pubs.usgs.gov timed out, though it served the geology files
   the same day). None dead. The Capas page does not show link states yet; that can come later if links start to fail.
+
+## 2026-12-18 17:53 AST — Open API for AI assistants: static files and llms.txt, no MCP, no server code
+- **What:** `site/llms.txt` (a guide for assistants) and `site/api/v1/` (index, datasets JSON/CSV, species,
+  species lists, places, gaps, layers, OpenAPI description, checksums), built by new step 15 from what the site
+  already serves. A person pastes one sentence into their assistant (box with a copy button on Acerca de / About).
+  Plan: `logs/2026-12-18_api_and_ai_plan.md`.
+- **No MCP server, local or remote** (project lead: "i dont want to build an mcp, just something to make it easy for
+  someone's ai to use"). Replaces the MCP and R2 parts of the 2026-12-05 design proposal.
+- **Cost:** none, whatever the traffic. Cloudflare: "Requests to static assets are free and unlimited", no egress
+  charges, and only requests that run Worker code count (docs read 2026-12-18). The Worker stays assets-only; CI
+  (`.github/scripts/check_site.py`) fails any change that adds `main` or `run_worker_first`. R2 dropped.
+- **Sensitive species:** the API shows nothing finer than the site. Species files carry no places (the site's
+  species files carry 10 km blocks; the API carries none); place files carry no species; datasets made mostly of
+  sensitive species are listed for a place only as `datasets_nearby_10km`. Checked by step 15 and by CI. A test
+  assistant pointed out that joining a species' datasets with a place's nearby list says "within ≈ 10 km": that is
+  the chosen generalisation (0.1° blocks are the smallest unit), now stated in `llms.txt` as the allowed level.
+- **Prompt injection:** `llms.txt` is a guide, not a guard. Third-party text (title, keywords, authors, series) is
+  cleaned (HTML, control and invisible characters, lengths) and screened for instruction-like text; a flagged entry
+  keeps its id, DOI and licence, its text is withheld and logged for review. Patterns live once, in step 15; CI
+  rereads them. Tested: 6 of 6 sample attacks caught, 0 of 7 ordinary titles with words like «instructions»,
+  «system», «prior» flagged. Current catalog: 22 cleanings (one zero-width space, HTML entities), 0 withheld.
+- **Shape, from two tests with a fresh assistant given only the sentence:** many web tools cut pages at ≈ 100 KB, so
+  every lookup file is small (largest 52 KB): species by GBIF key mod 256, datasets by id prefix, one file per place
+  with a letter index. Bulk files (datasets.json/.csv) for code. The site's own name index
+  (`data/species/names/`) turns a name into a GBIF key, so 61 MB of copies were avoided. First layout rejected:
+  each species copied into every name file (89 MB); places grouped by municipio (up to 182 KB).
+- **Rejected:** a remote MCP Worker (would count requests; needs a plan check); R2 (bills operations); a server-side
+  "ask the catalog" chatbot (already rejected 2026-12-05: it would spend the owner's tokens).
+
+## 2026-12-18 17:56 AST — Open API: municipios for non-sensitive species
+- A second test assistant could not answer "is <species> in <place>?", and over-applied the sensitive-species
+  rule to refuse. Non-sensitive species now carry `municipios`: the municipios where they have GBIF records (from
+  the site's own ≈ 2 km cells, Explorar's rule). That is coarser than what Explorar already shows. Sensitive species
+  get no place of any kind, as before; step 15 and CI both check it. `llms.txt` now has a recipe for the question,
+  says what `sensitive` means (the draft Wildlife Action Plan names several common bats), and warns that fossil,
+  sequence and specimen collections are not sightings.
+- Coquí: 77 municipios; Puerto Rican parrot: none.

@@ -127,6 +127,9 @@ Written by `scripts/11_build_site_data.py` from `D:\basebiobori_data\derived\gbi
 swapped in at once. Counts only; no record or coordinate is copied.
 - `meta.json`: build time, source files (`index_from`, `sensitive_from`), number of species, `name_prefix_len` (3),
   `skip_words`, `fuzzy_min_len` (4), `buckets` (128), `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
+- **Part of the open API** (since 2026-12-18): `site/llms.txt` sends AI assistants to `names/n_<xxx>.json` to turn a
+  name into a GBIF key. Don't rename these files or reorder their row fields without updating `llms.txt`,
+  `site/api/v1/openapi.yaml` and step 15.
 - `names/n_<xxx>.json`: every species with a word starting with `xxx` in its scientific, Spanish or English
   name (lowercase, no accents). Rows `[id, scientific name, [Spanish names], [English names], pr_records,
   group, rank, iucn, [lists], [more]]`, most records first. A species is in several files (one per first-three-letters of each
