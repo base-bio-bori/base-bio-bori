@@ -437,3 +437,21 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
 .capas li p.code-size { margin-top: 10px; }
 .code { margin-top: 8px; padding: 14px 16px; background: #F5F5F3; font: 400 13px/1.6 ui-monospace, 'SFMono-Regular', Consolas, monospace; overflow-x: auto; max-width: 100%; }
 .capa-foot { margin-top: 32px; font-size: 14px; color: var(--soft); line-height: 1.6; max-width: 56em; }
+/* The layer's picture (scripts/13_build_layer_previews.py): beside the text from 900 px, under it on phones.
+   The picture keeps its 3.8 : 1 shape; the legend is HTML under it, in the page's text colour. */
+.capa-pic { margin-top: 16px; }
+.capa-pic img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); }
+.capa-pic figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); line-height: 1.5; }
+.capa-pic figcaption strong { display: block; font-weight: 500; color: var(--ink); font-size: 14px; }
+.capa-pic figcaption small { display: block; margin-top: 6px; font-size: 12px; }
+.capas li .capa-pic p.lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 13px; }
+.lg-ramp { display: inline-block; width: 96px; height: 10px; }
+.lg-n { font-variant-numeric: tabular-nums; color: var(--ink); }
+.capas li .capa-pic p.lg-cl { gap: 4px 14px; }
+.lg-cl span { display: inline-flex; align-items: center; gap: 6px; }
+.lg-cl i { display: inline-block; width: 12px; height: 12px; flex: none; }
+.lg-cl i.ln { height: 3px; }
+@media (min-width: 900px) {
+  .capas li.has-pic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 0 clamp(24px, 3vw, 48px); align-items: start; }
+  .capas li.has-pic .capa-pic { margin-top: 2px; }
+}

@@ -55,7 +55,7 @@ layers:
   resolution: 450 m (15″)
   crs: geográfico, WGS84
   scope: puerto_rico
-  islands: {puerto_rico: si, vieques: si, culebra: si, mona: "?", desecheo: "?", cayos: "?"}
+  islands: {puerto_rico: si, vieques: si, culebra: si, mona: "no", desecheo: "no", cayos: "?"}   # the grid ends at 67.32° W (its own header; read 2026-12-18)
   access:
     - {label: "Rejillas ASCII (zip)", url: "https://prism.oregonstate.edu/normals_other/public/pr/grids/"}
   note_es: "Método: Daly, Helmer y Quiñones (2003), doi:10.1002/joc.937."
