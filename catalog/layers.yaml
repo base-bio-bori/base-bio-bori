@@ -260,7 +260,7 @@ layers:
   scope: puerto_rico
   islands: {puerto_rico: si, vieques: si, culebra: si, mona: si, desecheo: "no", cayos: "?"}
   access:
-    - {label: "Web Soil Survey", url: "https://websoilsurvey.nrcs.usda.gov/"}
+    - {label: "Web Soil Survey", url: "https://websoilsurvey.nrcs.usda.gov/app/"}
     - {label: "Soil Data Access (consultas)", url: "https://sdmdataaccess.sc.egov.usda.gov/"}
   checked: 2026-12-18
 

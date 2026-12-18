@@ -1433,3 +1433,31 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   under the picture now says so in both languages; those islands stay grey.
 - **Still no picture (5):** Daymet (needs an Earthdata Login account, the project lead's to create), PR GAP (Earth
   Engine only), 3DEP 1 m (same look as 1/3″), Landsat and Sentinel-2 (a composite is a project of its own).
+
+## 2026-12-18 16:50 AST — Homepage photo ribbon «Desde el campo»
+- **What:** one row of photos between the Capas box and the footer, at their own shapes (no cropping), scrolled
+  sideways by arrows (desktop), swipe, keys or the scroll bar; images load only when near view. Asked for by the
+  project lead: "a ribbon row of 4 or 5 fotos". 19 photos by the project lead now; contributors later, through the
+  same hand-kept list (`catalog/fotos.yaml`) with a credit and licence per photo.
+- **Licence:** all rights reserved (project lead's choice), stated under the ribbon and on Acerca de, and in the
+  README, because the repository is MIT and the site text CC BY: the photos are under neither.
+- **Location privacy:** all 19 originals carry GPS. The public copies are fresh images with no EXIF, XMP or ICC data
+  (checked by the script on every file); the caption says only the municipio (from the photo's own GPS, point in
+  the Census outlines) and the year. Two photos have an empty GPS block: no place shown, not guessed. Municipio
+  level is far coarser than the generalisation used for sensitive species. Originals moved (project lead's choice)
+  from `site/img/fotos/` to `D:\basebiobori_data\raw\fotos\`, so they can never be deployed by mistake.
+- **Alt text** in both languages was written from what each photo shows, naming no species; the project lead
+  should correct it and may add species names (`species`, shown in italics) where they identified them.
+- **Order:** the list's own order, mixed by hand (opening with the frog); newest-first was tried and opened with
+  three near-identical mountain views.
+- **Rejected:** an auto-playing carousel (moves under the reader, an accessibility problem; WCAG 2.2.2); cropping
+  every photo to one shape (cuts the portraits); a lightbox (more code for little gain at this stage).
+
+## 2026-12-18 16:52 AST — Link check covers the Capas layers
+- Step 05 now also checks every link of `catalog/layers.yaml`: each layer's url, each access link and each cloud
+  file of its clip code (71 links), in the same file and with the same rules as the datasets; rows are named
+  `layer:<id>/…`, which step 03 ignores. A layer link is fixed by hand, not by script, like the rest of
+  `layers.yaml`.
+- First run (2026-12-18): 66 activo, 1 movido (Web Soil Survey → `/app/`, fixed), 4 no comprobable (Daymet's
+  three ORNL DOIs answer 403 to scripts, as ORNL does; pubs.usgs.gov timed out, though it served the geology files
+  the same day). None dead. The Capas page does not show link states yet; that can come later if links start to fail.

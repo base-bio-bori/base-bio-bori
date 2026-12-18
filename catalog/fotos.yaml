@@ -1,0 +1,111 @@
+# fotos.yaml — the photos of the homepage ribbon, kept by hand (decision 2026-12-18).
+# Read by scripts/14_build_photos.py, which makes the small public copies and site/data/fotos.json.
+# The originals (full size, with GPS) stay in D:\basebiobori_data\raw\fotos\ and are never published.
+#
+# Fields
+#   file        the original's file name in D:\basebiobori_data\raw\fotos\
+#   alt_es / alt_en   what the photo shows, for people who cannot see it (screen readers). Written from the
+#               photo itself; no species named unless the photographer named it
+#   species     optional: scientific name, only when the photographer identified it
+#   credit      the photographer, as they want to be credited
+#   licence     «all rights reserved» or a Creative Commons licence code (e.g. CC-BY-4.0)
+# Order: the ribbon shows the photos in the order listed here (mixed on purpose: not three mountain views in a row).
+# The municipio and the year are NOT typed here: step 14 reads them from the photo's own GPS and date, generalised
+# to the municipio. A photo with no GPS shows no place (kept missing, never guessed).
+
+photos:
+  - file: PXL_20260213_231226538.jpg
+    alt_es: Rana pequeña sobre una hoja, de noche.
+    alt_en: Small frog on a leaf at night.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20170302_094009.jpg
+    alt_es: Bosque de palmas de troncos altos y delgados.
+    alt_en: Forest of palms with tall, slender trunks.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20190627_161545.jpg
+    alt_es: Playa de agua turquesa bajo nubes de tormenta.
+    alt_en: Beach with turquoise water under storm clouds.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20251123_210558844.jpg
+    alt_es: Dos aves anaranjadas y negras posadas en un cable junto a una antena.
+    alt_en: Two orange-and-black birds perched on a wire beside an antenna.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260630_160807604.jpg
+    alt_es: Montañas cubiertas de bosque bajo las nubes.
+    alt_en: Forest-covered mountains under the clouds.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: MVIMG_20200306_133910.jpg
+    alt_es: Árbol de papaya cargado de frutos verdes.
+    alt_en: Papaya tree heavy with green fruit.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20170718_114804.jpg
+    alt_es: Duna de arena con plantas junto al mar, en blanco y negro.
+    alt_en: Sand dune with plants by the sea, in black and white.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260214_144824685 (1).jpeg
+    alt_es: Árbol de raíces tabulares en un bosque con palmas y helechos.
+    alt_en: Tree with buttress roots in a forest with palms and ferns.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: d52fe9c0-346d-43ef-95c2-48e6bf047b2f~1.jpg
+    alt_es: Laguna quieta que refleja árboles secos y el cielo.
+    alt_en: A still lagoon reflecting dead trees and the sky.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20250313_161527338-EFFECTS.jpg
+    alt_es: Playa con un muelle pintado de colores bajo un cielo azul.
+    alt_en: Beach with a brightly painted pier under a blue sky.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260630_135532757.jpg
+    alt_es: Copas de palmas en primer plano y montañas con nubes al fondo.
+    alt_en: Palm crowns in front, cloudy mountains behind.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20170302_094026.jpg
+    alt_es: Hojas de palma vistas desde abajo, a contraluz.
+    alt_en: Palm fronds seen from below, against the light.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20250314_122326350.jpg
+    alt_es: Costa de roca frente al mar abierto.
+    alt_en: Rocky shore facing the open sea.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260606_140806060~2.jpeg
+    alt_es: Entrada de un túnel rodeada de helechos.
+    alt_en: Tunnel entrance surrounded by ferns.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20181117_095833-EFFECTS.jpg
+    alt_es: Bahía y bosque costero con montañas al fondo, en blanco y negro.
+    alt_en: A bay and coastal forest with mountains behind, in black and white.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260615_183110867.jpg
+    alt_es: Torre metálica entre las copas de los árboles.
+    alt_en: Metal tower among the treetops.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: PXL_20260630_135351874.jpg
+    alt_es: Valle cubierto de bosque bajo nubes de lluvia.
+    alt_en: Forest-covered valley under rain clouds.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20220105_083901~2.jpg
+    alt_es: Palmas sobre una costa rocosa, con un arcoíris sobre el mar.
+    alt_en: Palms over a rocky shore, with a rainbow over the sea.
+    credit: Catherine Hulshof
+    licence: all rights reserved
+  - file: 20220114_172043_HDR.jpg
+    alt_es: Lomas cubiertas de bosque bajo nubes grandes.
+    alt_en: Forested hills under large clouds.
+    credit: Catherine Hulshof
+    licence: all rights reserved

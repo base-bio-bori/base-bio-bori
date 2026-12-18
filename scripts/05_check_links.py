@@ -2,6 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "tzdata==2026.6",      # Windows has no system time-zone database; needed for America/Puerto_Rico timestamps
+#   "pyyaml==6.0.4",       # catalog/layers.yaml (the island-wide layers of the Capas page)
 #   "truststore==0.10.5",  # use the operating system's certificate store, as a browser does: Python's own
 #                          # store rejected valid chains (BCO-DMO, "self-signed certificate in chain")
 # ]
@@ -13,6 +14,9 @@
 #           is recorded, never acted on: an entry whose link is dead is NOT removed
 #           (protection D: it stays in the catalog and is listed as a gap).
 # Inputs  : catalog/datasets.jsonl (entry_id, url, doi)
+#           catalog/layers.yaml: every link of each island-wide layer (since 2026-12-18): its url, each access
+#             link and each cloud file of its clip code. Rows have entry_id «layer:<id>/url», «layer:<id>/access/<n>»
+#             or «layer:<id>/file/<n>» (n from 1), so step 03, which matches «bbb-…» ids, ignores them.
 # Outputs : D:\basebiobori_data\link_checks\checks_<RUN_LABEL>.csv
 #             one row per entry: status, HTTP code, final URL, detail, time.
 #             This is HISTORY (a site's state on a given day cannot be re-observed later),
@@ -29,7 +33,10 @@
 # GBIF    : www.gbif.org answers 403 to automated requests, and we do not pose as a browser.
 #           GBIF entries are checked through GBIF's own API instead (api.gbif.org/v1/dataset/<key>):
 #           registered → activo; marked deleted → sin acceso; unknown key (404) → sin acceso.
-# Run     : uv run scripts/05_check_links.py           then rerun step 03
+# Run     : uv run scripts/05_check_links.py           then rerun step 03 (datasets); fix a layer link by hand in
+#           catalog/layers.yaml, then rerun step 11
+# RUN LOG 2026-12-18 16:52 AST: 71 layer links: activo 66, movido 1 (Web Soil Survey → /app/, fixed), no comprobable 4
+#           (Daymet's three ORNL DOIs answer 403 to scripts; pubs.usgs.gov timed out). None dead.
 # Resume  : rows already in this run's file are skipped (RESUME = True); progress every 50.
 # =============================================================================
 
@@ -56,6 +63,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CATALOG = PROJECT_ROOT / "catalog" / "datasets.jsonl"
+LAYERS = PROJECT_ROOT / "catalog" / "layers.yaml"
 OUT_DIR = Path(r"D:\basebiobori_data\link_checks")
 OUT_FILE = OUT_DIR / f"checks_{RUN_LABEL}.csv"
 
@@ -75,6 +83,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import truststore
+import yaml
 
 truststore.inject_into_ssl()   # every HTTPS request below uses the Windows / macOS / Linux system store
 
@@ -149,7 +158,7 @@ def check(e: dict) -> dict:
     row = dict(entry_id=e["entry_id"], url=url, link_status="", http_status="", final_url="", redirects="", detail="", checked="")
     # Only links that land on gbif.org: GBIF's own DOIs (10.15468) and gbif.org URLs. A GBIF dataset
     # whose DOI belongs to another publisher (PANGAEA, Zootaxa…) is checked at that DOI like any other.
-    if e["home_repository"] == "gbif" and (url.startswith("https://doi.org/10.15468/") or "gbif.org" in url):
+    if e.get("home_repository") == "gbif" and (url.startswith("https://doi.org/10.15468/") or "gbif.org" in url):
         return check_gbif(e, row)
     for attempt in range(TRANSIENT_RETRIES + 1):
         wait_turn(publisher(url))
@@ -200,6 +209,13 @@ def check(e: dict) -> dict:
 # %% 2. What to check
 # =============================================================================
 entries = [json.loads(l) for l in CATALOG.read_text(encoding="utf-8").splitlines() if l.strip()]
+n_datasets = len(entries)
+# The Capas layers: each link is checked on its own, because a layer is only usable if its files still answer.
+for L in yaml.safe_load(LAYERS.read_text(encoding="utf-8"))["layers"]:
+    entries.append({"entry_id": f"layer:{L['id']}/url", "url": L["url"]})
+    entries += [{"entry_id": f"layer:{L['id']}/access/{n}", "url": a["url"]} for n, a in enumerate(L.get("access", []), 1)]
+    entries += [{"entry_id": f"layer:{L['id']}/file/{n}", "url": u} for n, u in enumerate((L.get("code") or {}).get("urls", []), 1)]
+print(f"{now()} 📚 {n_datasets:,} catalog entries and {len(entries) - n_datasets:,} layer links", flush=True)
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 done = set()
 if RESUME and OUT_FILE.exists():
@@ -251,5 +267,10 @@ for r in rows:
 print(f"{now()} 📊 {len(rows):,} links: " + ", ".join(f"{k} {v:,}" for k, v in sorted(total.items())))
 for r in [r for r in rows if r["link_status"] in ("sin acceso", "movido")][:15]:
     print(f"{now()}    {r['link_status']:10s} {r['detail'][:60]:60s} {r['url']}")
+lay = [r for r in rows if r["entry_id"].startswith("layer:")]
+print(f"{now()} 🗺️  layer links: {len(lay):,}: " + ", ".join(f"{k} {v:,}" for k, v in sorted(
+    {s: sum(r["link_status"] == s for r in lay) for s in {r["link_status"] for r in lay}}.items())))
+for r in [r for r in lay if r["link_status"] != "activo"]:   # all of them: few, and each needs a look
+    print(f"{now()}    {r['link_status']:14s} {r['entry_id']:40s} {r['detail'][:60]}  {r['url']}")
 print(f"{now()} 💾 {OUT_FILE}. Next: rerun scripts/03_screen_datasets.py")
 print(f"{now()} ✅ done")
