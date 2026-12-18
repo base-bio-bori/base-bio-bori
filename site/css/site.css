@@ -33,9 +33,9 @@ header nav a { color: var(--soft); }
 header nav a.on, header nav a:hover { color: var(--ink); }
 header nav a.en { border-left: 1px solid var(--hair); padding-left: clamp(16px, 2.6vw, 40px); }
 header nav a, .toc a { display: inline-block; padding: 4px 0; }   /* ≥ 24 px tall, so a finger can hit them (WCAG 2.5.8) */
-@media (max-width: 480px) {   /* phones: the four links on one line («English» used to wrap alone) */
-  header nav { gap: 14px; font-size: 15px; }
-  header nav a.en { padding-left: 14px; }
+@media (max-width: 480px) {   /* phones: the five links on one line, down to 360 px wide («English» used to wrap alone; tested 2026-12-18) */
+  header nav { gap: 8px; font-size: 13px; }
+  header nav a.en { padding-left: 8px; }
   .search input { padding: 18px 16px; }   /* more room for the placeholder */
   .search button { padding: 0 18px; }
 }
@@ -148,6 +148,8 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .soon strong { font-weight: 500; font-size: 22px; }
 .soon p { grid-column: 1 / -1; font-size: 16px; color: var(--soft); line-height: 1.5; max-width: 40em; }
 .soon em { grid-row: 1; grid-column: 2; font-style: normal; font-size: 14px; color: var(--soft); border: 1px solid var(--hair); padding: 4px 10px; }
+.soon a.go { grid-row: 1; grid-column: 2; font-size: 15px; border: 1px solid var(--ink); padding: 6px 12px; white-space: nowrap; }   /* the layers teaser, now that «Capas» exists */
+.soon a.go:hover, .soon strong a:hover { color: var(--mark-ink); }
 
 /* ── Explorar ───────────────────────────────────────────────────────────── */
 .ex-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--ink); }
@@ -389,3 +391,29 @@ i.k.old { background: color-mix(in srgb, var(--mark) 55%, white); } i.k.new { ba
 .ytable .vtable { max-width: 320px; }
 /* A municipio with keyboard focus also changes fill: browsers draw outlines on SVG shapes unreliably */
 .ex-map .muni:focus-visible { fill: color-mix(in srgb, var(--mark) 30%, white); stroke: var(--ink); stroke-width: 1.6; }
+/* Capas (layers page, capas.js): theme chips, then one list per theme, in the Explorar list's style */
+.capa-themes { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.capa-grp { margin-top: clamp(40px, 5vw, 64px); }
+.capa-grp h2 { font: 400 clamp(24px, 2.4vw, 30px)/1.2 var(--sans); padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.capa-grp h2 span { color: var(--soft); font-weight: 300; font-size: .7em; font-variant-numeric: tabular-nums; }
+.capas ol { list-style: none; }
+.capas li { padding: 20px 0; border-bottom: 1px solid var(--hair); scroll-margin-top: 16px; }
+.capas li p { font-size: 14px; color: var(--soft); line-height: 1.55; margin-top: 4px; max-width: 64em; overflow-wrap: anywhere; }
+.capa-head strong { font-weight: 500; font-size: 17px; line-height: 1.35; }
+.capa-head a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.capas li p.capa-about { font-size: 16px; color: var(--ink); font-weight: 300; margin-top: 6px; }
+.tagg { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #F2F2F2; color: var(--soft); white-space: nowrap; vertical-align: 2px; }
+.capas a.doi, .capas .capa-acc a, .capa-foot a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }
+.capas a.doi:hover, .capas .capa-acc a:hover, .capa-foot a:hover { border-bottom-color: var(--mark); }
+.nolic { color: #B23A00; }
+.capas .capa-acc { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-size: 15px; }
+.capa-code { margin-top: 12px; }
+.capa-code > summary { cursor: pointer; font-size: 15px; display: inline-block; padding: 4px 0; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 3px; }
+.code-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 12px; font-size: 15px; }
+.code-ctl select { font: 400 15px var(--sans); padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); margin-left: 6px; }
+.code-ctl .units button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.code-copy { all: unset; cursor: pointer; padding: 10px 16px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; }
+.code-copy:focus-visible, .code-ctl .units button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.capas li p.code-size { margin-top: 10px; }
+.code { margin-top: 8px; padding: 14px 16px; background: #F5F5F3; font: 400 13px/1.6 ui-monospace, 'SFMono-Regular', Consolas, monospace; overflow-x: auto; max-width: 100%; }
+.capa-foot { margin-top: 32px; font-size: 14px; color: var(--soft); line-height: 1.6; max-width: 56em; }

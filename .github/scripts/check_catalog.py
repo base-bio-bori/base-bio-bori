@@ -1,14 +1,15 @@
-# %% 📋 Check catalog/datasets.jsonl against its data dictionary
+# %% 📋 Check catalog/datasets.jsonl and catalog/layers.yaml against their data dictionaries
 # =============================================================================
 # Purpose : stop a broken catalog from being merged. GitHub Actions runs this on every
 #           pull request that touches catalog/ (.github/workflows/check-catalog.yml).
 #           It checks every line against the data dictionary in catalog/README.md:
 #           the fields, their types, their allowed values, and where null is allowed.
-# Inputs  : catalog/datasets.jsonl
+#           Section 1b checks the hand-kept layers file the same way (fields in its header and catalog/README.md).
+# Inputs  : catalog/datasets.jsonl, catalog/layers.yaml
 # Outputs : none. Prints every problem found and exits 1 if there is any, 0 if none.
 #           Warnings (source metadata kept as published) are printed but don't fail.
-# Run     : python .github/scripts/check_catalog.py   (standard library only, Python 3.10+)
-#           On the laptop: uv run --no-project python .github/scripts/check_catalog.py
+# Run     : python .github/scripts/check_catalog.py   (Python 3.10+ and PyYAML, for layers.yaml)
+#           On the laptop: uv run --no-project --with pyyaml==6.0.4 python .github/scripts/check_catalog.py
 #
 # Why here and not in scripts/: scripts/ is the numbered pipeline that makes the data.
 # This only checks it, the same way a test does.
@@ -16,7 +17,10 @@
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
+
+import yaml
 
 # %% ⚙️ Settings
 # =============================================================================
@@ -35,6 +39,13 @@ NEON_SITES = {"GUAN", "LAJA", "GUIL", "CUPE"}
 HOME_REPOSITORY = re.compile(r"(dryad|zenodo|figshare|mendeley|usfs_rda|neotoma|pangaea|dataverse|gbif|obis|dataone \([A-Z_]+\)|datacite \(.+\))")
 ENTRY_ID = re.compile(r"bbb-[0-9a-f]{10}")
 SERIES_ID = re.compile(r"ser-[0-9a-f]{10}")
+# Layers (catalog/layers.yaml, decision 2026-12-18)
+LAYER_THEMES = {"clima", "relieve", "mar", "suelos", "geologia", "agua", "areas_protegidas", "cobertura", "bosques", "imagenes"}
+LAYER_ISLANDS = ["puerto_rico", "vieques", "culebra", "mona", "desecheo", "cayos"]
+LAYER_COVERAGE = {"si", "no", "?"}
+LAYER_REQUIRED = ["id", "theme", "title", "about_es", "about_en", "publisher", "url", "licence_where", "years",
+                  "resolution", "crs", "scope", "islands", "access", "checked"]
+LAYER_OPTIONAL = ["doi", "licence", "code", "note_es", "note_en"]
 MAX_PROBLEMS_SHOWN = 200   # a broken file can have thousands; the first few say what is wrong
 
 sys.stdout.reconfigure(encoding="utf-8")   # emoji and «» on a Windows console too
@@ -200,6 +211,50 @@ for line_no, line in enumerate(CATALOG.read_text(encoding="utf-8").splitlines(),
     elif not (isinstance(sid, str) and SERIES_ID.fullmatch(sid) and is_text(stitle) and is_count(ssize) and ssize >= 2):
         bad(line_no, eid, "series_id must be ser- + 10 hex, with series_title and series_size ≥ 2")
 
+# %% 1b. Check the layers file
+# =============================================================================
+LAYERS = ROOT / "catalog" / "layers.yaml"
+n_layers = 0
+if not LAYERS.exists():
+    problems.append(f"{LAYERS.name} not found")
+else:
+    seen_layer_ids = set()
+    for i, L in enumerate(yaml.safe_load(LAYERS.read_text(encoding="utf-8"))["layers"], start=1):
+        n_layers += 1
+        lid = L.get("id", f"layer {i}") if isinstance(L, dict) else f"layer {i}"
+        lbad = lambda msg: problems.append(f"layers.yaml ({lid}): {msg}")
+        if not isinstance(L, dict):
+            lbad("not a mapping"); continue
+        missing, extra = [f for f in LAYER_REQUIRED if f not in L], [f for f in L if f not in LAYER_REQUIRED + LAYER_OPTIONAL]
+        if missing: lbad(f"missing fields {missing}")
+        if extra: lbad(f"fields not in the data dictionary {extra}")
+        if lid in seen_layer_ids: lbad("id repeated")
+        seen_layer_ids.add(lid)
+        for f in ("title", "about_es", "about_en", "publisher", "licence_where", "years", "resolution", "crs"):
+            if f in L and not is_text(str(L[f])): lbad(f"{f} must be non-empty text")
+        # A missing licence is left out, never written as empty text or a placeholder (AGENTS.md rule 4)
+        if "licence" in L and not is_text(L["licence"]): lbad("licence must be text, or left out when none is stated")
+        if "doi" in L and not (isinstance(L["doi"], str) and re.fullmatch(r"10\.\S+", L["doi"]) and L["doi"] == L["doi"].lower()):
+            lbad("doi must be a lowercase DOI starting 10. (no https://doi.org/)")
+        if not str(L.get("url", "")).startswith("https://"): lbad("url must start https://")
+        if L.get("theme") not in LAYER_THEMES: lbad(f"theme not allowed: {L.get('theme')!r}")
+        if L.get("scope") not in {"puerto_rico", "global"}: lbad(f"scope not allowed: {L.get('scope')!r}")
+        isl = L.get("islands")
+        if not (isinstance(isl, dict) and list(isl) == LAYER_ISLANDS and all(v in LAYER_COVERAGE for v in isl.values())):
+            lbad(f"islands must list {LAYER_ISLANDS} in order, each si | no | ?")
+        acc = L.get("access")
+        if not (isinstance(acc, list) and acc and all(isinstance(a, dict) and set(a) == {"label", "url"} and is_text(a["label"])
+                                                     and str(a["url"]).startswith("https://") for a in acc)):
+            lbad("access must be a non-empty list of {label, url} with https:// urls")
+        if not isinstance(L.get("checked"), date): lbad("checked must be a date (YYYY-MM-DD)")
+        code = L.get("code")
+        if code is not None:
+            ok = (isinstance(code, dict) and set(code) - {"note_es", "note_en"} == {"urls", "mask", "res_deg", "dtype_bytes"}
+                  and isinstance(code["urls"], list) and code["urls"] and all(str(u).startswith("https://") for u in code["urls"])
+                  and isinstance(code["mask"], bool) and isinstance(code["res_deg"], (int, float)) and code["res_deg"] > 0
+                  and code["dtype_bytes"] in (1, 2, 4, 8))
+            if not ok: lbad("code must be {urls: [https://…], mask: true|false, res_deg > 0, dtype_bytes 1|2|4|8, note_es?, note_en?}")
+
 # %% 2. Report
 # =============================================================================
 for w in warnings:
@@ -211,5 +266,5 @@ if problems:
     if len(problems) > MAX_PROBLEMS_SHOWN:
         print(f"  … and {len(problems) - MAX_PROBLEMS_SHOWN:,} more")
     sys.exit(1)
-print(f"✅ {CATALOG.relative_to(ROOT).as_posix()}: {n:,} entries, all fields as in catalog/README.md"
+print(f"✅ {CATALOG.relative_to(ROOT).as_posix()}: {n:,} entries, and catalog/layers.yaml: {n_layers} layers, all fields as in catalog/README.md"
       + (f" ({len(warnings)} warnings)" if warnings else ""))

@@ -26,6 +26,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/explorar/"/>
   </url>
   <url>
+    <loc>https://basebiobori.org/capas/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/capas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/layers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/capas/"/>
+  </url>
+  <url>
+    <loc>https://basebiobori.org/en/layers/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/capas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/layers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://basebiobori.org/capas/"/>
+  </url>
+  <url>
     <loc>https://basebiobori.org/vacios/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://basebiobori.org/vacios/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://basebiobori.org/en/gaps/"/>

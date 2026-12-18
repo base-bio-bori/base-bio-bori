@@ -382,3 +382,13 @@ Append-only record of structural changes (created, archived, moved, renamed).
 
 ## 2026-12-18 13:49 AST — Layer verification record
 - New folder `logs/layers/` with `2026-12-18_layer_candidates.csv` (34 candidate island-wide layers, verified).
+
+## 2026-12-18 14:24 AST — Capas page and catalog/layers.yaml
+- New `catalog/layers.yaml` (25 island-wide layers, kept by hand).
+- `scripts/11_build_site_data.py`: section 7 writes the new `site/data/capas.json`; PyYAML added to its dependencies.
+- `.github/scripts/check_catalog.py`: also checks `catalog/layers.yaml` (section 1b); `.github/workflows/check-catalog.yml`
+  installs PyYAML 6.0.4 for it.
+- New pages `site/capas/index.html` and `site/en/layers/index.html`, new `site/js/capas.js`; styles in `site/css/site.css`.
+- «Capas» / «Layers» added to the menu of all 12 pages; phone menu tightened. Homepage «Capas de toda la isla» box
+  now links to the page. `site/sitemap.xml`: the two new pages.
+- READMEs: `README.md`, `catalog/README.md` (layers data dictionary), `site/data/README.md` (`capas.json`).

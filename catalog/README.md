@@ -8,6 +8,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 |---|---|---|
 | `datasets.jsonl` | One catalog entry per dataset (one JSON object per line) | `scripts/03_screen_datasets.py`; do not edit by hand |
 | `overrides.yaml` | Human rulings that win over the screening rules | people (from `logs/phase2/<date>_borderline.csv` and the audit sample) |
+| `layers.yaml` | The island-wide layers (climate, relief, sea, soils, geology, water, protected areas, land cover, forests, imagery): 25 checked by hand, 2026-12-18 | people (record: `logs/layers/2026-12-18_layer_candidates.csv`); checked by `.github/scripts/check_catalog.py` |
 
 ## `datasets.jsonl`: data dictionary
 | Field | Type | Meaning | Missing value |
@@ -50,6 +51,31 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 Every pull request that changes this file is checked against this dictionary by
 `.github/scripts/check_catalog.py` (GitHub Actions, «Check catalog»). Change the check's allowed values in the
 same pull request as the dictionary.
+
+## `layers.yaml`: data dictionary
+Layers are kept apart from `datasets.jsonl`: most dataset fields (GBIF counts, taxon groups, place_reason) mean
+nothing for a layer, and the layer fields mean nothing for a dataset (decision 2026-12-18). Two layers are also
+dataset entries (Forest Service RDS-2023-0004 and RDS-2023-0045); `site/data/capas.json` links them by DOI (`entry`).
+The file's header says the same in more detail.
+
+| Field | Type | Meaning | Missing |
+|---|---|---|---|
+| `id` | text | Short slug, never reused | never missing |
+| `theme` | text | `clima`, `relieve`, `mar`, `suelos`, `geologia`, `agua`, `areas_protegidas`, `cobertura`, `bosques`, `imagenes` | never missing |
+| `title` | text | The publisher's own title | never missing |
+| `about_es`, `about_en` | text | One plain sentence on what the layer shows | never missing |
+| `publisher` | text | Who makes it | never missing |
+| `doi` | text | Lowercase, without `https://doi.org/` | left out = no DOI |
+| `url` | text | Where to start: the DOI, or the landing page when there is none or it is broken | never missing |
+| `licence` | text | As the publisher states it. Same rule as step 04: only the home record counts, and a disclaimer is not a licence | left out = not stated (the site says «no indicada»; never guessed) |
+| `licence_where` | text | Where the licence, or its absence, was read | never missing |
+| `years`, `resolution`, `crs` | text | As the source states them (`crs` with the vertical datum for heights) | `no indicada` / `no indicado` = the source does not say |
+| `scope` | text | `puerto_rico` (made for Puerto Rico or the Caribbean) or `global` | never missing |
+| `islands` | object | `puerto_rico`, `vieques`, `culebra`, `mona`, `desecheo`, `cayos`: `si`, `no` or `?` (not confirmed: the source does not say). Layers need not cover Mona and Desecheo (decision 2026-12-18) | never missing; `?` is not `no` |
+| `access` | list | `{label, url}`: where and how to get it | never empty |
+| `code` | object | Only for rasters readable from the cloud: `urls` (tiles covering the archipelago), `mask` (`true` = cut to the area's outline; `false` = to its bounding box, for layers that include the sea), `res_deg` and `dtype_bytes` (read from the files; only for the size estimate), optional `note_es` / `note_en` | left out = no clip code |
+| `note_es`, `note_en` | text | A caveat shown with the layer | left out = none |
+| `checked` | date | When the record was checked | never missing |
 
 ## How entries are made (Phase 2)
 1. **Harvest:** `scripts/02_harvest_repositories.py` saves the raw search results of DataONE,

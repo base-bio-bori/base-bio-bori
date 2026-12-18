@@ -12,6 +12,7 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
 | `vacios.json` | The numbers behind Vacíos y metas: cells without records, last year per cell, records per year, numbers per group (see below) | one object | corners in EPSG:4326 |
 | `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,971 name files (median 2 KB, largest 211 KB), 128 detail files (≈ 26 KB), `lists.json`; 25.5 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
+| `capas.json` | The island-wide layers for the Capas page: a copy of `catalog/layers.yaml` (see below) | 25 layers | — (clip code works in each layer's own CRS) |
 | `lugares.json` | Named places for the search box: barrios, protected areas and named natural features (see below) | 2,040 places | EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)
@@ -184,6 +185,14 @@ Written by `scripts/11_build_site_data.py` (section 6) from `D:\basebiobori_data
 - `shape`: outline rings `[[lon, lat], …]` simplified to ≈ 50 m (outer rings only, for drawing), or
   `[lon, lat, radius_km]` for a GNIS feature.
 Sources are public domain. For display and search only; these are not legal boundaries.
+
+## `capas.json`
+Written by `scripts/11_build_site_data.py` (section 7) from `catalog/layers.yaml`, unchanged, as
+`{"built", "layers": [{…}, …]}`. The fields are those of `catalog/layers.yaml` (data dictionary in
+`catalog/README.md`), with `checked` as text (`YYYY-MM-DD`) and one field added: `entry`, the `entry_id` of the
+catalog dataset with the same DOI (`null` = the layer is not also a dataset entry). A field the YAML leaves out (a
+licence that is not stated, a DOI that does not exist) is left out here too; the page shows «no indicada», never a
+guess. Hand-checked against each publisher on 2026-12-18; the layers themselves stay at their sources.
 
 ## `vacios.json`
 Written by `scripts/11_build_site_data.py` (section 5) from the record grid (step 06, including its raw file of

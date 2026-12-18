@@ -3,6 +3,7 @@
 # dependencies = [
 #   "tzdata==2026.6",   # Windows has no system time-zone database; needed for America/Puerto_Rico timestamps
 #   "shapely==2.2.0",   # section 6: which grid cells each named place touches
+#   "pyyaml==6.0.4",    # section 7: catalog/layers.yaml
 # ]
 # ///
 # =============================================================================
@@ -17,6 +18,8 @@
 #              the slice it needs (see section 4).
 #           4. vacios.json: the numbers behind the Vacíos y metas page: cells without records (where),
 #              the last year recorded per cell (when) and records, species and names per group (what).
+#           5. lugares.json: named places for the search box.
+#           6. capas.json: the island-wide layers (catalog/layers.yaml) for the «Capas» page.
 #           GBIF entries get their taxon groups from their own records (step 07) instead of keywords.
 # Inputs  : catalog/datasets.jsonl (step 03)
 #           D:\basebiobori_data\derived\gbif_grid\grid_<date>.json (step 06; the newest is used)
@@ -24,12 +27,14 @@
 #           D:\basebiobori_data\derived\sensitive_lists\sensitive_<date>.json (step 08; the newest is used; required with the index)
 #           D:\basebiobori_data\raw\gbif_grid\<date>\cells.jsonl (step 06: every cell asked, with or without records)
 #           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 09; must come from the same grid)
+#           catalog/layers.yaml (kept by hand; section 7)
 # Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
 #           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
 #           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json, words.json, lists.json   (section 4)
 #           site/data/vacios.json    (section 5)
 #           site/data/lugares.json   (section 6) {"built", "sources", "fields", "places": [[name, kind, municipio, [w, s, e, n],
 #                                    [grid.json cell positions], outline rings | [lon, lat, radius_km]], …]}
+#           site/data/capas.json     (section 7) {"built", "layers": [{…layers.yaml fields, "entry": catalog entry_id | null}, …]}
 #           Rows are arrays in the order of "fields" (about half the size of objects).
 # Run     : uv run scripts/11_build_site_data.py    (after steps 03, 06, 07, 08, 09 and 10)
 # =============================================================================
@@ -85,6 +90,8 @@ GAZETTEER = Path(r"D:\basebiobori_data\derived\boundaries\gazetteer.geojson")   
 OUT_PLACES = PROJECT_ROOT / "site" / "data" / "lugares.json"
 PLACE_OUTLINE_DEG = 0.0005     # outlines simplified to ≈ 50 m for drawing on the map (the cells use the full shape)
 PLACE_DECIMALS = 4             # ≈ 10 m
+LAYERS = PROJECT_ROOT / "catalog" / "layers.yaml"
+OUT_LAYERS = PROJECT_ROOT / "site" / "data" / "capas.json"
 
 # %% 1. Build compact rows
 # =============================================================================
@@ -501,5 +508,26 @@ else:
     kinds = {}
     for r in places: kinds[r[1]] = kinds.get(r[1], 0) + 1
     print(f"{now()} 📍 lugares.json ({OUT_PLACES.stat().st_size / 1024:,.0f} KB): {len(places):,} places {kinds}; {no_cells:,} touch no cell with records")
+
+# %% 7. Island-wide layers → capas.json (decision 2026-12-18)
+# =============================================================================
+# The layers are kept by hand in catalog/layers.yaml (checked by .github/scripts/check_catalog.py); this copies
+# them for the page as they are. One thing is added: "entry", the catalog entry with the same DOI, if any, so the
+# page can say the layer is also a dataset on Explorar. Nothing is filled in: a field the file leaves out stays out
+# (a missing licence shows as «no indicada» on the page).
+import yaml
+
+layers = yaml.safe_load(LAYERS.read_text(encoding="utf-8"))["layers"]
+by_doi = {e["doi"]: e["entry_id"] for e in entries if e.get("doi")}
+for L in layers:
+    L["checked"] = str(L["checked"])   # YAML reads 2026-12-18 as a date
+    L["entry"] = by_doi.get(L.get("doi"))
+out = {"built": now(), "layers": layers}
+tmp = OUT_LAYERS.with_suffix(".tmp")
+tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+os.replace(tmp, OUT_LAYERS)
+print(f"{now()} 🗺️ capas.json ({OUT_LAYERS.stat().st_size / 1024:,.0f} KB): {len(layers)} layers, "
+      f"{sum(1 for L in layers if L.get('code'))} with clip code, {sum(1 for L in layers if L['entry'])} also catalog entries, "
+      f"{sum(1 for L in layers if not L.get('licence'))} with no licence stated")
 
 print(f"{now()} ✅ done")
