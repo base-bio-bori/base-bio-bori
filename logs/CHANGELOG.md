@@ -398,3 +398,15 @@ Append-only record of structural changes (created, archived, moved, renamed).
   lede, search, examples, facts; `.hero-map`: map and legend). IDs unchanged, so `site/js/inicio.js` is untouched.
 - `site/css/site.css`: homepage rules replaced (`.facts + .section` rules gone); phone search stacks its button.
 - `README.md`: homepage description.
+
+## 2026-12-18 14:46 AST — Homepage: lede and facts moved out of the search column
+- `site/index.html`, `site/en/index.html`: `.lede` moved into `.hero` under the headline; `.facts` is now its
+  own `<section>` after `.hero-row`.
+- `site/css/site.css`: homepage rules updated (lede and facts full width, no wrap on desktop; search aligned with
+  the map). `README.md`: homepage description.
+
+## 2026-12-18 14:50 AST — Homepage: search title; examples moved into the field
+- `site/index.html`, `site/en/index.html`: `<h2>` added over the search; `<p class="try">` removed; the input's
+  placeholder is now the examples.
+- `site/css/site.css`: `.try` rules removed (used only on the homepage); shared title style for both columns;
+  more space under the headline and above the row. `README.md`: homepage description.

@@ -31,19 +31,19 @@
 
 <section class="hero">
   <h1>Lo que sabemos sobre la biodiversidad de <b>Puerto Rico</b>,<br class="wide"> y <mark>lo&nbsp;que aún nos falta por conocer.</mark></h1>
+  <p class="lede">Te llevamos a los datos originales, listos para descargar y citar.</p>
 </section>
 
-<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. -->
+<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. The lede
+     (above) and the facts (below) each have a full line of their own. -->
 <div class="hero-row">
 <section class="hero-find">
-  <p class="lede">Te llevamos a los datos originales, listos para descargar y citar.</p>
+  <h2>Busca una especie, <span>un lugar o un tema</span></h2>
   <!-- Without JavaScript the form still works: explorar/ reads ?q= too. -->
   <form class="search" id="search" role="search" action="explorar/" method="get">
-    <input id="q" name="q" type="search" placeholder="Busca una especie, un lugar o un tema" aria-label="Buscar en el catálogo" autocomplete="off">
+    <input id="q" name="q" type="search" placeholder="Prueba con coquí, El Yunque o corales" aria-label="Buscar en el catálogo" autocomplete="off">
     <button type="submit">Buscar</button>
   </form>
-  <p class="try">Prueba con <a href="explorar/#q=coqu%C3%AD">coquí</a>, <a href="explorar/#q=El%20Yunque">El Yunque</a>, <a href="explorar/#q=Luquillo">Luquillo</a>, <a href="explorar/#taxa=corales">corales</a> o <a href="explorar/#flags=invasoras">especies invasoras</a>.</p>
-  <p class="facts"><b>4.3 millones</b> de registros, de la montaña al arrecife.</p>
 </section>
 
 <section class="hero-map">
@@ -55,6 +55,10 @@
   <div class="legend" id="legend"></div>
 </section>
 </div>
+
+<section class="facts">
+  <p><b>4.3 millones</b> de registros, de la montaña al arrecife.</p>
+</section>
 
 <section class="section">
   <h2>Por grupo de organismos</h2>

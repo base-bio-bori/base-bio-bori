@@ -29,19 +29,19 @@
 
 <section class="hero">
   <h1>What we know about <b>Puerto Rico</b>'s biodiversity,<br class="wide"> and <mark>what&nbsp;we have yet to learn.</mark></h1>
+  <p class="lede">We take you to the original data, ready to download and cite.</p>
 </section>
 
-<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. -->
+<!-- Desktop: search on the left, the map on the right (2026-12-18). Phones: one column, same order. The lede
+     (above) and the facts (below) each have a full line of their own. -->
 <div class="hero-row">
 <section class="hero-find">
-  <p class="lede">We take you to the original data, ready to download and cite.</p>
+  <h2>Search for a species, <span>a place or a topic</span></h2>
   <!-- Without JavaScript the form still works: explore/ reads ?q= too. -->
   <form class="search" id="search" role="search" action="explore/" method="get">
-    <input id="q" name="q" type="search" placeholder="Search for a species, a place or a topic" aria-label="Search the catalog" autocomplete="off">
+    <input id="q" name="q" type="search" placeholder="Try coquí, El Yunque or corals" aria-label="Search the catalog" autocomplete="off">
     <button type="submit">Search</button>
   </form>
-  <p class="try">Try <a href="explore/#q=coqu%C3%AD">coquí</a>, <a href="explore/#q=El%20Yunque">El Yunque</a>, <a href="explore/#q=Luquillo">Luquillo</a>, <a href="explore/#taxa=corales">corals</a> or <a href="explore/#flags=invasoras">invasive species</a>.</p>
-  <p class="facts"><b>4.3 million</b> records, from the mountains to the reef.</p>
 </section>
 
 <section class="hero-map">
@@ -53,6 +53,10 @@
   <div class="legend" id="legend"></div>
 </section>
 </div>
+
+<section class="facts">
+  <p><b>4.3 million</b> records, from the mountains to the reef.</p>
+</section>
 
 <section class="section">
   <h2>By group of organisms</h2>

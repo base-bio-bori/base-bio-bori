@@ -36,9 +36,9 @@ header nav a, .toc a { display: inline-block; padding: 4px 0; }   /* ≥ 24 px t
 @media (max-width: 480px) {   /* phones: the five links on one line, down to 360 px wide («English» used to wrap alone; tested 2026-12-18) */
   header nav { gap: 8px; font-size: 13px; }
   header nav a.en { padding-left: 8px; }
-  /* the search hint («Busca una especie, un lugar o un tema») shows in full: the button goes under the field */
+  /* the search hint («Prueba con coquí…») shows in full: the button goes under the field */
   .hero-find .search { flex-wrap: wrap; }
-  .hero-find .search input { flex-basis: 100%; padding: 16px 12px; font-size: clamp(14px, 4.5vw, 17px); }   /* fits down to 320 px (measured) */
+  .hero-find .search input { flex-basis: 100%; padding: 16px 12px; font-size: clamp(13px, 4.2vw, 17px); }   /* fits down to 320 px (measured) */
   .hero-find .search button { flex: 1; padding: 13px 18px; }
   .search input { padding: 18px 16px; }   /* more room for the placeholder */
   .search button { padding: 0 18px; }
@@ -101,9 +101,6 @@ h1 { font-weight: 300; font-size: clamp(44px, 7.6vw, 116px); line-height: 1.12; 
 h1 b { font-weight: 600; }
 .lede { margin-top: 40px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; font-weight: 300; max-width: 30em; }
 .hero .search { margin-top: 48px; max-width: 920px; }
-.try { margin-top: 18px; font-size: 17px; color: var(--soft); max-width: 920px; line-height: 1.7; }
-.try a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }
-.try a:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 12%, white); }
 .facts { margin-top: clamp(80px, 10vw, 150px); padding-top: 40px; border-top: 1px solid var(--ink);
          font-weight: 300; font-size: clamp(26px, 3vw, 42px); line-height: 1.35; letter-spacing: -.005em; max-width: 26em; }
 .facts b { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -112,29 +109,37 @@ h2 { font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.2; }
 h2 span { color: var(--soft); font-weight: 300; }
 .section { margin-top: clamp(80px, 10vw, 150px); }
 .section > p.sub { margin-top: 12px; font-size: 18px; color: var(--soft); font-weight: 300; max-width: 40em; line-height: 1.5; }
-/* Homepage, 2026-12-18: the headline across the page, large; below it one row with the search on the left and the
-   map on the right, so the map is in view on arrival (decision 2026-12-17 22:58) without shrinking the headline.
-   Phones and narrow windows: one column in the same order (headline, search, facts, map). */
+/* Homepage, 2026-12-18: the headline across the page, large, with the lede on one line under it; white space; one
+   row with the search on the left and the map on the right, so the map is in view on arrival (decision 2026-12-17
+   22:58); then «4.3 millones…» on a line of its own. The lede and the facts never wrap on a desktop (nowrap; they
+   fit from 900 px, measured). Phones and narrow windows: one column in the same order. */
 br.wide { display: none; }   /* no forced break: the larger headline wraps where it fits */
+.hero-row { margin-top: clamp(48px, 7vw, 80px); }
 .hero-map { margin-top: clamp(80px, 10vw, 150px); }
+/* the two column titles («Busca una especie…», «Dónde están los registros…») share one style */
+.hero-find h2, .hero-map h2 { font-size: clamp(20px, 5vw, 24px); }
+.hero-find .search { margin-top: 16px; }
 @media (min-width: 900px) {
+  /* the map title's size and gap, shared so the search box lines up with the top of the map */
+  :root { --hm-h2: clamp(19px, min(1.6vw, 2.8vh), 26px); --hm-gap: clamp(8px, 1.4vh, 16px); }
   .hero { padding-top: clamp(8px, 2.4vh, 48px); }
   .hero h1 { font-size: clamp(44px, min(5.6vw, 8.6vh), 84px); line-height: 1.04; max-width: 16.5em; }   /* large for impact:
      8.6vh keeps it and the search above the map in a narrower window; larger from 1180px, below */
-  .hero-row { margin-top: clamp(20px, 4vh, 56px); }
-  .hero-find .lede { margin-top: 0; font-size: clamp(17px, min(1.45vw, 2.5vh), 22px); max-width: none; }
-  .hero-find .search { margin-top: clamp(14px, 2.4vh, 28px); max-width: none; }
-  /* the placeholder («Busca una especie, un lugar o un tema») must show in full in the narrower column */
+  .hero .lede { margin-top: clamp(32px, 5.4vh, 64px);   /* clear of the headline's orange underline, with air */
+                 font-size: clamp(18px, min(1.7vw, 2.8vh), 26px); max-width: none; white-space: nowrap; }
+  .hero-row { margin-top: clamp(40px, 7.5vh, 96px); }   /* the white space between the words and the tools */
+  .hero-find .search { max-width: none; margin-top: var(--hm-gap); }
+  .hero-find h2 { font-size: var(--hm-h2); line-height: 1.2; }
+  /* the placeholder («Prueba con coquí, El Yunque o corales») must show in full in the narrower column */
   .hero-find .search input { padding: clamp(14px, 2vh, 22px) 18px; font-size: clamp(17px, 1.35vw, 18px); }   /* 18px max: fits at every width (measured) */
   .hero-find .search button { padding: 0 clamp(18px, 1.8vw, 30px); font-size: clamp(16px, 1.3vw, 19px); }
-  .hero-find .try { margin-top: 8px; font-size: 15px; line-height: 1.6; }
-  .hero-find .facts { margin-top: clamp(16px, 3.2vh, 40px); padding-top: clamp(12px, 2vh, 24px); font-size: clamp(20px, min(1.75vw, 3vh), 28px); max-width: none; }
   .hero-map { margin-top: clamp(24px, 3.5vh, 40px); }
-  .hero-map h2 { font-size: clamp(19px, min(1.6vw, 2.8vh), 26px); }
-  .hero-map a.preview { margin-top: clamp(8px, 1.4vh, 16px); }
+  .hero-map h2 { font-size: var(--hm-h2); line-height: 1.2; }
+  .hero-map a.preview { margin-top: var(--hm-gap); }
   .hero-map a.preview .go { font-size: 15px; padding: 10px 16px; }
   .hero-map .legend { margin-top: 8px; }
-  .hero-row + .section { margin-top: clamp(64px, 8vw, 120px); }
+  .facts { margin-top: clamp(28px, 5vh, 64px); padding-top: clamp(12px, 2vh, 24px); font-size: clamp(20px, min(2vw, 3.4vh), 32px); max-width: none; white-space: nowrap; }
+  .facts + .section { margin-top: clamp(64px, 8vw, 120px); }
 }
 /* Two columns only from 1180px: the map is about 4 times wider than tall, so in a narrower window its column would
    leave it under 130px high; there it goes below the search, full width. */
