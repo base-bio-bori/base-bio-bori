@@ -1,6 +1,6 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-05 18:01:20 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
+Generated 2026-12-17 22:41:22 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result
@@ -33,6 +33,7 @@ Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 | licence stated | 1,798 |
 | licence «no indicada» (NA, not guessed) | 35 |
 | extent known (bbox) | 1,015 |
+| … of which south and north swapped back | 3 |
 | extent unknown | 818 |
 | «menor» (≤ 10 Puerto Rico records in GBIF) | 659 |
 | possible duplicate by title | 69 |

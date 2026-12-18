@@ -312,3 +312,15 @@ Append-only record of structural changes (created, archived, moved, renamed).
   `ebird_taxonomy_es_PR.csv`, `ebird_taxonomy_en.csv`.
 - Derived: `D:\basebiobori_data\derived\common_names\gbif_match_cache_2026-12-17.json` (new). Site:
   `site/data/species/` rebuilt; About, Gaps and Explore texts name the new sources.
+
+## 2026-12-17 22:40 AST — `extent_status` gains `bbox_swapped`
+- `scripts/03_screen_datasets.py` swaps published s > n; screening report counts them. `catalog/datasets.jsonl`
+  (3 entries), `catalog/README.md`, `.github/scripts/check_catalog.py`, `logs/phase2/2026-12-05_screening_report.md`,
+  `site/data/catalog.json` rebuilt.
+
+## 2026-12-17 22:58 AST — Typo-tolerant and list species search; homepage and Vacíos map changes
+- New generated file `site/data/species/words.json` (step 11, `scripts/11_build_site_data.py`; `meta.json` gains `fuzzy_min_len`).
+- `site/js/explorar.js`: index search split into `indexWords` / `indexRows`; new typo correction and the species-list module.
+- `site/explorar/index.html`, `site/en/explore/index.html`: «Buscar varias especies a la vez» panel.
+- `site/css/site.css`: list panel styles; desktop hero scaling; `.g3`–`.g5` blue classes. `site/index.html`,
+  `site/en/index.html`: a desktop-only line break in the title. `site/js/vacios.js`: «Dónde» uses `.g3`–`.g5`.

@@ -34,6 +34,17 @@
     <button type="submit">Buscar</button>
   </form>
   <div class="sugg" id="sugg" hidden aria-live="polite"></div>
+  <!-- Several species at once (decision 2026-12-17 22:58): matched in the species index, line by line. -->
+  <details class="splist" id="splist">
+    <summary>Buscar varias especies a la vez</summary>
+    <div class="splist-in">
+      <label for="splist-text">Pega una lista de nombres científicos o comunes: uno por línea, o separados por comas o punto y coma (hasta 150). Sirve una columna copiada de una hoja de cálculo.</label>
+      <textarea id="splist-text" rows="5" spellcheck="false" placeholder="Eleutherodactylus coqui&#10;Iguana iguana&#10;guaraguao&#10;Pterois volitans"></textarea>
+      <div class="splist-acts"><button type="button" class="find" id="splist-go">Buscar estas especies</button>
+        <p class="fine">Verás qué especies tienen datos, cuántos registros, en qué conjuntos y dónde. La lista se busca en el índice de especies del sitio; no se envía a ningún lugar.</p></div>
+    </div>
+    <div id="splist-out" aria-live="polite"></div>
+  </details>
   <!-- Filters: three labelled groups side by side, all visible (decision 2026-12-06). -->
   <div class="filters">
     <div class="facet"><h2 id="f-taxa">Grupo de organismos</h2><div class="chips" id="chips-taxa" role="group" aria-labelledby="f-taxa"></div></div>

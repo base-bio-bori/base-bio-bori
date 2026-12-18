@@ -320,6 +320,12 @@ for j in pages("obis"):
             edi_key=None, neon_key=None, neon_site=None, gbif_key=r.get("gbif_uuid"), pr_records=None))
 
 df = pd.DataFrame(rows)
+# A few repositories publish south and north the wrong way round (s > n: worldwide GBIF datasets as s = 90, n = -90;
+# a USGS dataset as s = 18.80, n = 17.52). The intent is never in doubt, so s and n are swapped back and the entry's
+# extent_status says so («bbox_swapped»), keeping the change visible (DECISIONS 2026-12-17 22:40).
+swapped = df["s"].notna() & df["n"].notna() & (df["s"] > df["n"])
+df.loc[swapped, ["s", "n"]] = df.loc[swapped, ["n", "s"]].to_numpy()
+print(f"{now()} ↕️  {swapped.sum()} hits with south above north as published: s and n swapped back")
 print(f"{now()} 📥 {len(df):,} hits loaded: " + ", ".join(f"{k} {v:,}" for k, v in df["repo"].value_counts().items()))
 print(f"{now()} 🕳️  NA counts: DOI {df['doi'].isna().sum():,} | extent {df['w'].isna().sum():,} | licence {df['licence'].isna().sum():,}")
 
@@ -401,6 +407,7 @@ def place(r) -> tuple[str, str, str]:
 
 df[["place", "scope", "place_reason"]] = df.apply(lambda r: pd.Series(place(r)), axis=1)
 df["extent_status"] = df["w"].notna().map({True: "bbox", False: "unknown"})
+df.loc[swapped, "extent_status"] = "bbox_swapped"   # a bbox, with s and n swapped back from the published order
 print(f"{now()} 📍 place: " + ", ".join(f"{k} {v:,}" for k, v in df["place"].value_counts().items()))
 
 # %% 3. Topic: biodiversity → catalog; environmental → Phase 4 queue; other → out
@@ -761,7 +768,8 @@ Snapshot: `D:\\basebiobori_data\\raw\\phase2_repositories\\{RUN_LABEL}\\`.
 | no DOI (tier 2) | {(cat['permanence_tier'] == 2).sum():,} |
 | licence stated | {(cat['licence_status'] == 'stated').sum():,} |
 | licence «no indicada» (NA, not guessed) | {(cat['licence_status'] == 'no indicada').sum():,} |
-| extent known (bbox) | {(cat['extent_status'] == 'bbox').sum():,} |
+| extent known (bbox) | {cat['extent_status'].isin(['bbox', 'bbox_swapped']).sum():,} |
+| … of which south and north swapped back | {(cat['extent_status'] == 'bbox_swapped').sum():,} |
 | extent unknown | {(cat['extent_status'] == 'unknown').sum():,} |
 | «menor» (≤ {MENOR_MAX_PR_RECORDS} Puerto Rico records in GBIF) | {(cat['menor'] == True).sum():,} |
 | possible duplicate by title | {cat['possible_duplicate_title'].sum():,} |

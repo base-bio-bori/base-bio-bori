@@ -22,7 +22,9 @@ Promise.all(['data/pr_municipios.geojson', 'data/pr_costa.geojson', 'data/grid.j
   // ── Dónde ────────────────────────────────────────────────────────────────
   // Land only. The sea part of the zone is a search rectangle; its empty cells sit at its edge, far
   // offshore, and say nothing about biology. Land cells get classes by record count: darker = fewer.
-  const FEW = [{ below: 25, cls: 'c5' }, { below: 50, cls: 'c4' }, { below: 100, cls: 'c3' }];   // cells with ≥ 100 records are not drawn
+  // Its own blue ramp (g3–g5, darker = fewer), not the homepage's orange (darker = more), so the two maps can't be
+  // read the wrong way round (decision 2026-12-17 22:58).
+  const FEW = [{ below: 25, cls: 'g5' }, { below: 50, cls: 'g4' }, { below: 100, cls: 'g3' }];   // cells with ≥ 100 records are not drawn
   const A = BBB.drawBase($('map-donde'), JSON.parse(JSON.stringify(munisFC)), coast);
   // Municipios: each cell goes to the municipio holding its centre.
   const muniOf = (w, s) => { const x = w + d / 2, y = s + d / 2;

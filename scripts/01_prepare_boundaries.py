@@ -38,7 +38,7 @@ COORD_DECIMALS = 5             # 5 decimals ≈ 1 m at 18° N; enough for displa
 WORK_CRS = "EPSG:32161"        # NAD83 / Puerto Rico & Virgin Is. (metres); simplification needs a projected CRS
 WEB_CRS = "EPSG:4326"          # what MapLibre expects (GeoJSON spec)
 MIN_EXPECTED_MUNICIPIOS = 78
-ZONE_DISTANCE_NM = 9           # 9 nmi = 3 marine leagues, Puerto Rico's jurisdiction over its submerged lands (48 U.S.C. § 749; to verify). Chosen by the user over 12 nmi to limit overlap with the USVI
+ZONE_DISTANCE_NM = 9           # 9 nmi = 3 marine leagues, Puerto Rico's jurisdiction over its submerged lands (48 U.S.C. § 749, as amended by Pub. L. 96-205 in 1980: «three marine leagues» from the coastline of Puerto Rico and the adjacent islands; verified 2026-12-17). Chosen by the user over 12 nmi to limit overlap with the USVI
 NM_TO_M = 1852                 # international nautical mile
 USVI_STATEFP = "78"
 GBIF_WKT_TOLERANCE_M = 1000    # GBIF search polygon: grow then simplify by this much (errs outward, never inward)

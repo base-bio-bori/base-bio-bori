@@ -25,7 +25,7 @@
 #           D:\basebiobori_data\derived\gbif_years\years_<date>.json (step 09; must come from the same grid)
 # Outputs : site/data/catalog.json   {"built", "rules_version", "fields": […], "entries": [[…], …]}
 #           site/data/grid.json      {"built", "grid_deg", "groups", "cells": [[w, s, total, [groups], [[entry, n], …], other], …]}
-#           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json   (section 4)
+#           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json, words.json   (section 4)
 #           site/data/vacios.json    (section 5)
 #           Rows are arrays in the order of "fields" (about half the size of objects).
 # Run     : uv run scripts/11_build_site_data.py    (after steps 03, 06, 07, 08, 09 and 10)
@@ -47,6 +47,7 @@ NAME_PREFIX_LEN = 3            # name slices are keyed by the first 3 letters of
                                # 2 letters made slices of up to 410 KB («de», «co»), 3 keeps them small
 NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "or"]   # filler words: no slice of their own (they would hold
                                # most names); the site reads this list from meta.json and never picks a slice by them
+FUZZY_MIN_LEN = 4              # typo-tolerant search: only words this long go in species/words.json (shorter ones need an exact start)
 SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
 SENSITIVE_BLOCK_DEG = 0.1      # sensitive species (IUCN CR/EN/VU, or on any list of step 08): cells shown as 0.1° blocks (≈ 10 km),
                                # never ≈ 2 km (AGENTS.md rule 3)
@@ -302,6 +303,9 @@ else:
 #                             A search for «coquí» loads names/n_coq.json only.
 #   species/sp/<n>.json       per species (id % SP_BUCKETS = n): {"k": GBIF key, "d": [[catalog row, records], …],
 #                             "c": [grid cell index, …]} or, for sensitive species, "b": [[w, s], …] 0.1° blocks instead of "c"
+#   species/words.json        every name word of FUZZY_MIN_LEN+ letters with the records of its most-recorded species:
+#                             [[word, records], …]. The site loads it only when a search finds nothing, to offer
+#                             «¿Quisiste decir…?» (typo-tolerant search, DECISIONS 2026-12-17 22:58)
 import shutil
 
 if not SPX:
@@ -312,7 +316,7 @@ else:
     if tmpdir.exists():
         shutil.rmtree(tmpdir)
     (tmpdir / "names").mkdir(parents=True); (tmpdir / "sp").mkdir()
-    names, buckets, n_blocks = {}, {}, 0
+    names, buckets, n_blocks, vocab = {}, {}, 0, {}
     for i, (key, sp) in enumerate(sp_items):
         lists = sorted({t["list"] for t in SENS.get(key, {}).get("lists", [])})
         es, en = NAMES.get(key, {}).get("es", sp["es"]), NAMES.get(key, {}).get("en", sp["en"])
@@ -321,6 +325,8 @@ else:
                     for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
         for pre in prefixes:
             names.setdefault(pre, []).append(row)
+        for w in {w for nm in [sp["name"], *es, *en] for w in norm(nm).split() if len(w) >= FUZZY_MIN_LEN}:
+            vocab[w] = max(vocab.get(w, 0), sp["pr_records"] or 0)
         d = sorted(([gbif_to_row[k], n] for k, n in sp["datasets"].items() if k in gbif_to_row), key=lambda x: -x[1])
         det = {"k": int(key), "d": d}
         if sp["sensitive"] or lists:   # IUCN CR/EN/VU or on a list: which 0.1° blocks, never which ≈ 2 km cells
@@ -337,10 +343,12 @@ else:
     for b, obj in buckets.items():
         (tmpdir / "sp" / f"{b}.json").write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     meta = {"built": now(), "index_from": spx_files[-1].name, "species": len(sp_items), "name_prefix_len": NAME_PREFIX_LEN, "skip_words": NAME_SKIP_WORDS,
+            "fuzzy_min_len": FUZZY_MIN_LEN,
             "buckets": SP_BUCKETS, "grid_deg": SPX["grid_deg"], "sensitive_block_deg": SENSITIVE_BLOCK_DEG,
             "sensitive_from": sens_files[-1].name, "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn", "lists", "more"],
             "names_from": names_files[-1].name if names_files else None}
     (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    (tmpdir / "words.json").write_text(json.dumps(sorted(vocab.items()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # Swap the new folder in whole, so the site never sees a half-written index.
     old = OUT_SPECIES.with_name("species.old")
     if OUT_SPECIES.exists():

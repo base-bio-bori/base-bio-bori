@@ -23,7 +23,7 @@ from pathlib import Path
 # Allowed values, copied from catalog/README.md. When the README's dictionary changes,
 # change these in the same pull request (the check failing is how you'll know).
 SCOPES = {"puerto_rico", "regional", "global", "unknown"}
-EXTENT_STATUSES = {"bbox", "unknown"}
+EXTENT_STATUSES = {"bbox", "bbox_swapped", "unknown"}   # bbox_swapped: s and n swapped back by step 03
 TAXON_GROUPS = {"aves", "plantas", "corales", "peces", "anfibios y reptiles", "mamíferos",
                 "invertebrados", "hongos", "microorganismos"}
 DATA_TYPES = {"registros", "listas de especies", "muestreos y monitoreo", "rasgos", "genética", "movimiento"}
@@ -130,19 +130,19 @@ for line_no, line in enumerate(CATALOG.read_text(encoding="utf-8").splitlines(),
         bad(line_no, eid, f"extent_status not allowed: {g('extent_status')!r}")
     ext = g("extent")
     if ext is None:
-        if g("extent_status") == "bbox":
-            bad(line_no, eid, "extent_status is bbox but extent is null")
+        if g("extent_status") in ("bbox", "bbox_swapped"):
+            bad(line_no, eid, "extent_status says bbox but extent is null")
     elif not (isinstance(ext, dict) and set(ext) == {"w", "s", "e", "n"}
               and all(isinstance(ext[k], (int, float)) for k in ext)
               and -180 <= ext["w"] <= 180 and -180 <= ext["e"] <= 180
               and -90 <= ext["s"] <= 90 and -90 <= ext["n"] <= 90):
         bad(line_no, eid, f"extent must be {{w, s, e, n}} in degrees: {ext}")
-    elif g("extent_status") != "bbox":
+    elif g("extent_status") not in ("bbox", "bbox_swapped"):
         bad(line_no, eid, "extent is given but extent_status is not bbox")
     elif ext["s"] > ext["n"]:
-        # The home repository's own metadata has south above north. The catalog keeps what the
-        # source says (no silent recoding); whether step 03 should swap or null these is open.
-        warnings.append(f"line {line_no} ({eid}): extent has s > n as published: {ext}")
+        # Step 03 swaps a published s > n back and marks it bbox_swapped (DECISIONS 2026-12-17 22:40),
+        # so one here means the step was skipped or the file was edited by hand.
+        bad(line_no, eid, f"extent has s > n: {ext}")
     neon = g("neon_sites")
     if neon is not None and not (isinstance(neon, list) and neon and set(neon) <= NEON_SITES):
         bad(line_no, eid, f"neon_sites must be null or a list from {sorted(NEON_SITES)}: {neon}")
