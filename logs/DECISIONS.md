@@ -961,3 +961,35 @@ entry.
 - **SECURITY.md:** what to report (including a sensitive species' location shown too precisely), how (GitHub private
   vulnerability reporting), reply within 10 working days (the time chosen 2026-12-17 for the project's replies).
   Private vulnerability reporting was off; turned on at the project lead's request the same evening (GitHub API, confirmed `enabled: true`). Secret scanning and push protection (a push containing a known token type is blocked) turned on too, also at the project lead's request. Scanning for generic secrets (non-provider patterns: passwords, private keys without a known format) was requested too, but GitHub ignores it on this organisation's free plan: the API answers 200 and the setting stays `disabled`. It is part of GitHub's paid Secret Protection. Dependabot alerts and security updates turned on as well (project lead's request). They watch dependency manifests; today the repository has none that GitHub reads (scripts pin their packages inline, PEP 723), so expect few or no alerts, though the `actions/checkout` and `actions/setup-python` versions in the workflow are covered.
+
+## 2026-12-17 20:55 AST — Common names: Puerto Rican documents and iNaturalist (new step 10)
+- **Why:** GBIF gives a Spanish name for 5,000 of 23,239 species, few of them local. The project lead asked for
+  names in Spanish **and** English from real sources.
+- **Sources (project lead's choice):** DRNA's reptile (P-025, 2008), amphibian (P-021, 2007) and protected-plant
+  (P-018, 2007) sheets; Little & Woodbury, *Rare and Endemic Trees of Puerto Rico and the Virgin Islands* (USDA
+  Forest Service, 1980); iNaturalist's taxonomy export (2026-12-01, 81.6 MB, downloaded with the project lead's OK).
+  - The USDA file downloaded as «Common Trees» is in fact *Rare and Endemic Trees* (title page: November 1980).
+  - SEPRI's protected-species summary was also chosen, but its link is dead (404): not used.
+  - iNaturalist descriptions were considered and rejected: they are Wikipedia excerpts. Its structured name table
+    is used instead (language, and a country tag; 1,090 Spanish names tagged Puerto Rico).
+  - iNaturalist's licence: the export's `eml.xml` says taxonomic information is not creative work. Names are
+    credited anyway.
+- **Transcription:** the four documents' text layers are broken (no spaces or accents), so they were transcribed
+  from page images by a subagent, names exactly as printed. Spot-checked against the images: Little & Woodbury PDF
+  p.12 (top half, 17 entries) and the DRNA plant table p.2 (top half): all match, accents and misprints included.
+- **Matching:** documents by GBIF `species/match` with the kingdom; FUZZY matches (18, all spelling variants such as
+  «portoricencis») kept and listed for review; one fix by another official source («Buxus vali» → *Buxus vahlii*, as
+  Regulation 6766 prints it). iNaturalist by exact canonical name at species rank only (no fuzzy joins across
+  taxonomies). Left out: «macoucoua» and «wattapania» (neither Spanish nor English).
+- **How the site uses them:** names beside GBIF's, never replacing them. Each species' list is ordered: Puerto Rican
+  sources first (DRNA, Little & Woodbury, iNaturalist tagged PR), then GBIF, then iNaturalist's other names; the
+  first is the one shown, with its source («nombre: DRNA 2007»). Accent-only duplicates merged, accented spelling kept.
+- **Result:** 6,958 names GBIF lacked (3,095 Spanish, 3,863 English); 605 species get their first Spanish name
+  (5,000 → 5,605) and 218 their first English name. Name files 15.7 → 22.8 MB in all; a search still loads one slice.
+- **Search:** «pájaro carpintero» found nothing because GBIF *had* «Carpintero de Puerto Rico» but the search
+  required the word «pájaro». Species search now drops words that only name a kind of organism (pájaro, ave,
+  árbol, planta, pez; bird, tree, plant, fish) when another word is given.
+- **Not used yet:** Regulation 6766's common-name column mixes Spanish and English in one cell with no fixed order
+  («Erubia», «Vahl's Boxwood»); splitting it would be guessing.
+- Checked locally: «pájaro carpintero», «san pedrito», «guajón», «culebrón», «demonio de Puerto Rico», «roble
+  cimarrón», «woodpecker» (English page); choosing a species works; no console errors.

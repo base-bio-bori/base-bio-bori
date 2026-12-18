@@ -292,3 +292,14 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - New: `.github/scripts/check_catalog.py`, `.github/workflows/check-catalog.yml`, `site/_headers`, `SECURITY.md`.
 - Docs: README (security, checks), `catalog/README.md`, `site/data/README.md` (grid.json layout), About and Gaps pages
   in both languages.
+
+## 2026-12-17 20:55 AST — New step 10 (common names); steps renumbered
+- New: `scripts/10_build_common_names.py`.
+- Renamed (git mv): `scripts/10_build_site_data.py` → `scripts/11_build_site_data.py`;
+  `scripts/11_build_logo.py` → `scripts/12_build_logo.py`. References updated in scripts 07, 08, 09, 11, 12, README,
+  `site/data/README.md`, `D:\basebiobori_data\derived\README.md`, `site/index.html`, `site/vacios/index.html`,
+  `site/js/explorar.js`, `inicio.js`, `vacios.js`. Older log entries keep the old numbers.
+- Raw data: `D:\basebiobori_data\raw\common_names\2026-12-17\` (two DRNA PDFs, the USDA PDF, four transcriptions;
+  `little_woodbury_1969_transcribed.csv` renamed `little_woodbury_1980_transcribed.csv` to match the printed date) and
+  `raw\common_names\inaturalist_2026-12-01\` (the export, plus three extracted files).
+- Derived: `D:\basebiobori_data\derived\common_names\`. Site: `site/data/species/` rebuilt with a 10th field.

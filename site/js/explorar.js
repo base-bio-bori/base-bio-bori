@@ -2,7 +2,7 @@
 // explorar.js — the Explorar page of base-bio-bori
 // Purpose : Filter the catalog by place, text, taxon group, theme and data type; show the GBIF
 //           record grid; list the matching datasets in four groups; export them as a CSV.
-// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/10_build_site_data.py),
+// Inputs  : ../data/catalog.json, ../data/grid.json (scripts/11_build_site_data.py),
 //           ../data/pr_municipios.geojson, ../data/pr_costa.geojson (step 01). Map drawing: map.js.
 // Outputs : a CSV built in the browser (nothing is sent anywhere)
 // Language: the same script runs site/explorar/ (Spanish) and site/en/explore/ (English); t(es, en) picks
@@ -606,8 +606,8 @@ function applyPlaces(places) {
 
 // ── Species search: our species index first, GBIF live as the fallback ───────
 // Dataset metadata rarely names the species inside, so a name typed is also looked up as a species.
-// A. The species index (scripts/07 and 08 → data/species/): every species with GBIF records in Puerto
-//    Rico, with its Spanish and English common names, its datasets and its ≈ 2 km cells. A search loads
+// A. The species index (scripts/07, 08 and 10, written by 11 → data/species/): every species with GBIF records in Puerto
+//    Rico, with its Spanish and English common names (GBIF's, plus Puerto Rican sources and iNaturalist), its datasets and its ≈ 2 km cells. A search loads
 //    one slice, names/n_<first 3 letters of the first word>.json; choosing a species loads one detail file,
 //    sp/<id % buckets>.json. Nothing is sent anywhere. Sensitive species (IUCN CR/EN/VU, or on a list of step 08) come as 0.1° blocks.
 // B. If the index is missing or has no match (genera, families, names it lacks), GBIF is asked live:
@@ -621,7 +621,7 @@ const API = 'https://api.gbif.org/v1', BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099
 const RANKS = ['SPECIES', 'SUBSPECIES', 'GENUS', 'FAMILY', 'ORDER', 'CLASS'];
 const RANK_LABEL = t({ SPECIES: 'especie', SUBSPECIES: 'subespecie', GENUS: 'género', FAMILY: 'familia', ORDER: 'orden', CLASS: 'clase' },
                      { SPECIES: 'species', SUBSPECIES: 'subspecies', GENUS: 'genus', FAMILY: 'family', ORDER: 'order', CLASS: 'class' });
-const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 10
+const SP_BLOCK = 0.1;                                               // must match SENSITIVE_BLOCK_DEG in step 11
 const cache = new Map();
 let SPMETA;                                                         // undefined: not asked yet; null: no index
 const spMeta = () => SPMETA !== undefined ? Promise.resolve(SPMETA)
@@ -636,11 +636,16 @@ const words = t => norm(t).replace(/[^a-z0-9]+/g, ' ').trim();
 const LIST_LABEL = { 'ESA': 'ESA', 'FWS-SOC': t('FWS especie de interés', 'FWS species of concern'), 'DRNA-6766': t('DRNA Reglamento 6766', 'DRNA Regulation 6766'),
                      'PRSWAP-2025': t('DRNA prioridad de conservación (borrador 2025)', 'DRNA conservation priority (2025 draft)') };
 const statusText = c => [c.iucn ? `${t('UICN', 'IUCN')} ${c.iucn}` : '', ...(c.lists || []).map(l => LIST_LABEL[l] || l)].filter(Boolean).join(' · ');
+const SP_KIND_WORDS = new Set(['pajaro', 'pajaros', 'ave', 'aves', 'arbol', 'arboles', 'planta', 'plantas', 'pez', 'peces',
+                               'bird', 'birds', 'tree', 'trees', 'plant', 'plants', 'fish']);   // accents already removed by words()
 async function indexSuggest(text) {
   const meta = await spMeta();
   if (!meta) return null;
   let ws = words(text).split(' ').filter(w => w.length >= meta.name_prefix_len);
   if (ws.some(w => !STOP.has(w))) ws = ws.filter(w => !STOP.has(w));
+  // Words that only say what kind of organism («pájaro carpintero», «árbol de roble») are dropped when another word is
+  // given: names rarely include them, so requiring them finds nothing.
+  if (ws.some(w => !SP_KIND_WORDS.has(w))) ws = ws.filter(w => !SP_KIND_WORDS.has(w));
   if (!ws.length) return null;
   const key = ws.find(w => !(meta.skip_words || []).includes(w));   // filler words have no slice
   if (!key) return null;
@@ -656,7 +661,10 @@ async function indexSuggest(text) {
     if (best < 9) out.push([best, r]);
   }
   out.sort((a, b) => a[0] - b[0] || b[1][4] - a[1][4]);
-  return out.slice(0, 6).map(([, r]) => ({ id: r[0], name: r[1], es: r[2], en: r[3], n: r[4], group: r[5], rank: r[6], iucn: r[7], lists: r[8] || [] }));
+  // Names come in display order (step 11: Puerto Rican sources first, then GBIF's, then iNaturalist's).
+  // src: name → its source for names that aren't GBIF's alone (r[9]), to say where a shown name comes from.
+  return out.slice(0, 6).map(([, r]) => ({ id: r[0], name: r[1], es: r[2], en: r[3], src: new Map((r[9] || []).map(m => [m[1], m[2]])),
+                                         n: r[4], group: r[5], rank: r[6], iucn: r[7], lists: r[8] || [] }));
 }
 const gbif = path => {
   if (!cache.has(path)) cache.set(path, fetch(API + path)
@@ -676,8 +684,8 @@ async function suggestSpecies(text) {
     const fromIndex = await indexSuggest(q);
     if (seq !== suggestSeq) return;
     if (fromIndex && fromIndex.length) { showSuggestions(fromIndex, t('En Puerto Rico, según el índice de especies (registros de GBIF):', 'In Puerto Rico, according to the species index (GBIF records):'),
-      t('Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.',
-        'Common names from GBIF, in Spanish and English; local Puerto Rican names may be missing. Choose one to see the datasets that hold it and where it has records.')); return; }
+      t('Nombres comunes de GBIF, iNaturalist y fuentes de Puerto Rico (DRNA; Little y Woodbury 1980), en español e inglés; aún faltan muchos nombres locales. Elige uno para ver los conjuntos que lo tienen y dónde hay registros.',
+        'Common names from GBIF, iNaturalist and Puerto Rican sources (DRNA; Little & Woodbury 1980), in Spanish and English; many local names are still missing. Choose one to see the datasets that hold it and where it has records.')); return; }
     const enc = encodeURIComponent(q);
     const [sci, ver] = await Promise.all([
       gbif(`/species/suggest?q=${enc}&datasetKey=${BACKBONE}&limit=10`),
@@ -703,8 +711,8 @@ async function suggestSpecies(text) {
     if (seq !== suggestSeq) return;
     const found = list.filter(c => c.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
     showSuggestions(found, t('En Puerto Rico, según GBIF (consulta en vivo):', 'In Puerto Rico, according to GBIF (live lookup):'),
-      t('Nombres comunes de GBIF, en español e inglés; pueden faltar nombres locales de Puerto Rico. Elige uno para ver los conjuntos que lo tienen.',
-        'Common names from GBIF, in Spanish and English; local Puerto Rican names may be missing. Choose one to see the datasets that hold it.'));
+      t('Nombres comunes de GBIF, en español e inglés (nombres que no están en nuestro índice: sin fuentes de Puerto Rico). Elige uno para ver los conjuntos que lo tienen.',
+        'Common names from GBIF, in Spanish and English (names not in our index: no Puerto Rican sources). Choose one to see the datasets that hold it.'));
   } catch (err) {
     if (seq !== suggestSeq) return;
     box.innerHTML = `<p class="fine">${t('No pudimos consultar GBIF ahora para buscar especies; la búsqueda por texto sigue funcionando.', 'We could not reach GBIF to look up species just now; text search still works.')}</p>`;
@@ -720,8 +728,11 @@ function showSuggestions(found, head, fine) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sp';
     b.innerHTML = '<i></i><span></span><small></small>';
     b.children[0].textContent = c.name;
-    b.children[1].textContent = (BBB.EN ? [c.en[0], c.es[0]] : [c.es[0], c.en[0]]).filter(Boolean).join(' · ');   // the page's language first
-    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} ${t('registros', 'records')}`, statusText(c)].filter(Boolean).join(' · ');
+    const shown = (BBB.EN ? [c.en[0], c.es[0]] : [c.es[0], c.en[0]]).filter(Boolean);   // the page's language first
+    b.children[1].textContent = shown.join(' · ');
+    const from = [...new Set(shown.map(n => c.src && c.src.get(n)).filter(Boolean))];   // sources beyond GBIF, if the shown names come from them
+    b.children[2].textContent = [RANK_LABEL[c.rank] || (c.rank || '').toLowerCase(), `${fmt(c.n)} ${t('registros', 'records')}`, statusText(c),
+                                 from.length ? t('nombre: ', 'name: ') + from.join(', ') : ''].filter(Boolean).join(' · ');
     b.onclick = () => chooseSpecies(c);
     box.appendChild(b);
   }

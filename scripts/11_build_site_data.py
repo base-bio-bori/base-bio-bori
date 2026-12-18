@@ -5,7 +5,7 @@
 # ]
 # ///
 # =============================================================================
-# 10_build_site_data.py
+# 11_build_site_data.py
 # Purpose : Write the small files the website loads in the browser:
 #           1. catalog.json: one compact record per catalog entry, with only what the pages need
 #              to list, filter (text, taxon group, data type, place) and cite. The full catalog
@@ -28,7 +28,7 @@
 #           site/data/species/meta.json, names/n_<xxx>.json, sp/<n>.json   (section 4)
 #           site/data/vacios.json    (section 5)
 #           Rows are arrays in the order of "fields" (about half the size of objects).
-# Run     : uv run scripts/10_build_site_data.py    (after steps 03, 06, 07, 08 and 09)
+# Run     : uv run scripts/11_build_site_data.py    (after steps 03, 06, 07, 08, 09 and 10)
 # =============================================================================
 
 # %% ⚙️ Settings
@@ -68,6 +68,7 @@ OUT = PROJECT_ROOT / "site" / "data" / "catalog.json"
 OUT_GRID = PROJECT_ROOT / "site" / "data" / "grid.json"
 SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
 SENSITIVE_DIR = Path(r"D:\basebiobori_data\derived\sensitive_lists")
+NAMES_DIR = Path(r"D:\basebiobori_data\derived\common_names")
 OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
 RAW_GRID_DIR = Path(r"D:\basebiobori_data\raw\gbif_grid")
 YEARS_DIR = Path(r"D:\basebiobori_data\derived\gbif_years")
@@ -78,8 +79,15 @@ OUT_VACIOS = PROJECT_ROOT / "site" / "data" / "vacios.json"
 import json
 import os
 import re
+import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+
+def norm(t: str) -> str:   # the same normalisation as the site's search: no accents, lowercase, words only
+    t = unicodedata.normalize("NFD", t or "")
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn").lower()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in t).split())
 
 
 def now() -> str:
@@ -128,6 +136,45 @@ assert sens_files or not SPX, "species index found but no sensitive-species list
 SENS = json.loads(sens_files[-1].read_text(encoding="utf-8"))["species"] if sens_files else {}
 if sens_files:
     print(f"{now()} 🛡️ sensitive lists: {sens_files[-1].name} ({len(SENS):,} species)")
+# More common names (step 10): Puerto Rican documents and iNaturalist, each name with its source.
+# Each species' Spanish and English lists are written in the order the site shows them:
+#   1. names from a Puerto Rican source (DRNA, Little & Woodbury, iNaturalist names tagged PR), even if GBIF has them too,
+#   2. GBIF's names, 3. iNaturalist's other names.
+# Spellings that differ only in accents or capitals are one name; the spelling with accents is kept («Coquí Guajón», not
+# «Coqui Guajon»). MORE keeps the source of every name that isn't GBIF's alone.
+names_files = sorted(NAMES_DIR.glob("common_names_*[0-9].json"))
+NAMES, MORE = {}, {}   # GBIF key → {"es": [...], "en": [...]} in display order; GBIF key → [[lang, name, source], …]
+
+
+def accents(t: str) -> int:
+    return sum(ord(ch) > 127 for ch in t)
+
+
+if SPX and names_files:
+    _cn = json.loads(names_files[-1].read_text(encoding="utf-8"))["species"]
+    for _k, _v in _cn.items():
+        _sp = SPX["species"].get(_k)
+        if _sp is None:
+            continue
+        for _lang in ("es", "en"):
+            ordered = ([(n, s_) for n, s_ in _v[_lang] if s_ != "iNaturalist"] + [(n, None) for n in _sp[_lang]]
+                       + [(n, s_) for n, s_ in _v[_lang] if s_ == "iNaturalist"])
+            seen, out = {}, []
+            for n, s_ in ordered:
+                k_ = norm(n)
+                if k_ in seen:
+                    j = seen[k_]
+                    if accents(n) > accents(out[j][0]):   # same name, better spelling: keep the position, take the spelling
+                        out[j] = (n, out[j][1])
+                    continue
+                seen[k_] = len(out); out.append((n, s_))
+            NAMES.setdefault(_k, {})[_lang] = [n for n, _ in out]
+            MORE.setdefault(_k, []).extend([_lang, n, s_] for n, s_ in out if s_)
+    MORE = {k: v for k, v in MORE.items() if v}
+    n_new = sum(len(NAMES[k][l]) - len({norm(n) for n in SPX["species"][k][l]}) for k in NAMES for l in ("es", "en"))
+    print(f"{now()} 🗣️ more common names: {names_files[-1].name} ({n_new:,} names GBIF lacks; {len(MORE):,} species with a sourced name)")
+elif SPX:
+    print(f"{now()} ⚠️ no common-names file in {NAMES_DIR} (step 10): species get GBIF's names only")
 
 FIELDS = ["id", "title", "url", "repo", "scope", "box", "coverage", "gbif", "gbif_keys", "taxa", "taxa_from", "types", "flags",
           "years", "published", "pr_records", "menor", "licence", "authors", "keywords", "series", "link"]
@@ -248,20 +295,14 @@ else:
 #   species/meta.json         sizes and dates
 #   species/names/n_<xxx>.json  every species with a name word starting with «xxx» (scientific, Spanish or English;
 #                             the n_ prefix because «aux», «con», «nul», «prn» are reserved file names on Windows):
-#                             [id, scientific name, [Spanish names], [English names], PR records, group, rank, IUCN, [lists]]
+#                             [id, scientific name, [Spanish names], [English names], PR records, group, rank, IUCN, [lists], [more]]
+#                             names: GBIF's plus step 10's, in display order (Puerto Rican sources first);
+#                             more: [[lang, name, source], …] for every name that isn't GBIF's alone
 #                             lists: the step-08 lists naming the species (ESA, FWS-SOC, DRNA-6766, PRSWAP-2025)
 #                             A search for «coquí» loads names/n_coq.json only.
 #   species/sp/<n>.json       per species (id % SP_BUCKETS = n): {"k": GBIF key, "d": [[catalog row, records], …],
 #                             "c": [grid cell index, …]} or, for sensitive species, "b": [[w, s], …] 0.1° blocks instead of "c"
 import shutil
-import unicodedata
-
-
-def norm(t: str) -> str:   # the same normalisation as the site's search: no accents, lowercase, words only
-    t = unicodedata.normalize("NFD", t or "")
-    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn").lower()
-    return " ".join("".join(ch if ch.isalnum() else " " for ch in t).split())
-
 
 if not SPX:
     print(f"{now()} ⚠️ no species index: site/data/species not written")
@@ -274,8 +315,10 @@ else:
     names, buckets, n_blocks = {}, {}, 0
     for i, (key, sp) in enumerate(sp_items):
         lists = sorted({t["list"] for t in SENS.get(key, {}).get("lists", [])})
-        row = [i, sp["name"], sp["es"], sp["en"], sp["pr_records"], sp["group"], sp["rank"], sp["iucn"], lists]
-        prefixes = {w[:NAME_PREFIX_LEN] for nm in [sp["name"], *sp["es"], *sp["en"]] for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
+        es, en = NAMES.get(key, {}).get("es", sp["es"]), NAMES.get(key, {}).get("en", sp["en"])
+        row = [i, sp["name"], es, en, sp["pr_records"], sp["group"], sp["rank"], sp["iucn"], lists, MORE.get(key, [])]
+        prefixes = {w[:NAME_PREFIX_LEN] for nm in [sp["name"], *es, *en]
+                    for w in norm(nm).split() if len(w) >= NAME_PREFIX_LEN and w not in NAME_SKIP_WORDS}
         for pre in prefixes:
             names.setdefault(pre, []).append(row)
         d = sorted(([gbif_to_row[k], n] for k, n in sp["datasets"].items() if k in gbif_to_row), key=lambda x: -x[1])
@@ -295,7 +338,8 @@ else:
         (tmpdir / "sp" / f"{b}.json").write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     meta = {"built": now(), "index_from": spx_files[-1].name, "species": len(sp_items), "name_prefix_len": NAME_PREFIX_LEN, "skip_words": NAME_SKIP_WORDS,
             "buckets": SP_BUCKETS, "grid_deg": SPX["grid_deg"], "sensitive_block_deg": SENSITIVE_BLOCK_DEG,
-            "sensitive_from": sens_files[-1].name, "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn", "lists"]}
+            "sensitive_from": sens_files[-1].name, "fields_names": ["id", "name", "es", "en", "pr_records", "group", "rank", "iucn", "lists", "more"],
+            "names_from": names_files[-1].name if names_files else None}
     (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     # Swap the new folder in whole, so the site never sees a half-written index.
     old = OUT_SPECIES.with_name("species.old")
@@ -341,11 +385,11 @@ else:
     taxa_i = FIELDS.index("taxa")
     groups_out = []
     for grp in g["groups"]:
-        sp = [x for x in SPX["species"].values() if x["group"] == grp]
+        sp = [x | {"more_es": bool(NAMES.get(k, {}).get("es"))} for k, x in SPX["species"].items() if x["group"] == grp]
         groups_out.append({"group": grp,
                            "records": sum(c["groups"][gi[grp]] for c in g["cells"]),
                            "species": len(sp),
-                           "species_es": sum(bool(x["es"]) for x in sp),
+                           "species_es": sum(bool(x["es"]) or x["more_es"] for x in sp),   # GBIF's or step 10's
                            "species_iucn": sum(x["iucn"] not in (None, "NE") for x in sp),
                            "threatened": sum(bool(x["sensitive"]) for x in sp),
                            "datasets": sum(grp in r[taxa_i] for r in rows)})
