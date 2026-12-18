@@ -198,6 +198,11 @@ def licence_label(v) -> str | None:
     m = re.search(r"licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", t) or re.search(r"cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)", t)
     if m:
         return f"CC-{m.group(1).upper()}-{m.group(2)}"
+    # OBIS/IPT wording: «licensed under a Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License».
+    # The words decide, not the code in brackets (one dataset prints «Non Commercial (CC-BY)»).
+    m = re.search(r"creative commons attribution(?P<nc>[ -]non[ -]?commercial)?[^0-9]{0,40}?(?P<v>\d\.\d)", t)
+    if m:
+        return f"CC-BY{'-NC' if m['nc'] else ''}-{m['v']}"
     return as_text(v)[:120]
 
 
@@ -551,7 +556,10 @@ for o in ov:
     if not hit.any():
         print(f"{now()} ⚠️  override matched nothing: {o}")
         continue
-    act = o["action"]   # include | exclude | phase4
+    act = o["action"]   # include | exclude | phase4 | same_as | keep
+    if act in ("same_as", "keep"):   # about duplicates: applied in section 5, decision left to the rules
+        df.loc[hit, "override"] = f"{act}: {o.get('note', '')} ({o.get('decided_by', '?')}, {o.get('date', '?')})"
+        continue
     df.loc[hit, "place"] = "in" if act in ("include", "phase4") else "out"
     df.loc[hit, "topic"] = {"include": "biodiversity", "phase4": "phase4", "exclude": "out"}[act]
     if act == "include":
@@ -600,6 +608,24 @@ for i, r in enumerate(df.itertuples()):
             parent[find(i)] = find(owner[k])
         else:
             owner[k] = i
+# Human rulings «same_as» (overrides.yaml): a person judged two entries with the same title to be one dataset.
+_ref = (df["repo"] + " " + df["doi"].fillna("").where(df["doi"].fillna("") != "", df["source_id"])).tolist()
+_by_ref = {}
+for i, x in enumerate(_ref):
+    _by_ref.setdefault(x, []).append(i)
+n_same = 0
+for o in ov:
+    if o.get("action") != "same_as":
+        continue
+    me = df.index[(df["repo"] == o["repo"]) & (df["source_id"] == str(o["source_id"]))]
+    for target in o.get("same_as", []):
+        for j in _by_ref.get(target, []):
+            for i in me:
+                if find(i) != find(j):
+                    parent[find(i)] = find(j); n_same += 1
+        if target not in _by_ref:
+            print(f"{now()} ⚠️  same_as target not found: {target} (for {o['repo']} {o['source_id']})")
+print(f"{now()} ✍️  same_as rulings: {n_same} merges")
 df["group"] = [find(i) for i in range(len(df))]
 df["home_rank"] = df["repo"].map({r: k for k, r in enumerate(HOME_PRIORITY)})
 print(f"{now()} 🔗 {len(df):,} hits → {df['group'].nunique():,} distinct datasets "
@@ -608,12 +634,19 @@ print(f"{now()} 🔗 {len(df):,} hits → {df['group'].nunique():,} distinct dat
 # A group is decided by its best decision: if any copy is included, the dataset is included.
 rank = {"included": 0, "phase4": 1, "borderline": 2, "excluded": 3}
 df["group_decision"] = df.groupby("group")["decision"].transform(lambda s: min(s, key=rank.get))
+# ...unless a person ruled on one of its copies (overrides.yaml): the ruling is about the dataset, so it decides every copy.
+_ruled = df[df["override"].str.match(r"^(include|exclude|phase4):")].groupby("group")["decision"].first()
+df.loc[df["group"].isin(_ruled.index), "group_decision"] = df["group"].map(_ruled)
+print(f"{now()} ✍️  {len(_ruled):,} datasets decided by a ruling on one of their copies")
 
 # Possible duplicates the keys can't prove: same normalised title in different groups → borderline, not merged.
 df["title_norm"] = df["title"].str.lower().str.replace(r"[^a-z0-9áéíóúñü ]", " ", regex=True).str.split().str.join(" ")
 inc_titles = df[df["group_decision"] == "included"].drop_duplicates("group")
 dup_titles = inc_titles[inc_titles["title_norm"].str.len() > 25].groupby("title_norm")["group"].nunique()
 dup_titles = set(dup_titles[dup_titles > 1].index)
+# Titles a person already ruled on («keep» or «same_as», overrides.yaml) leave the queue.
+_ruled = set(df.loc[df["override"].str.startswith(("keep", "same_as")), "title_norm"])
+dup_titles -= _ruled
 print(f"{now()} 👯 possible duplicates by identical title (not merged, sent to borderline): {len(dup_titles):,} titles")
 
 # %% 6. Build catalog entries for included datasets

@@ -1188,3 +1188,28 @@ Asked: make sure the common environmental and biodiversity repositories are incl
   different 7, unsure 37. **Not applied:** they go into `catalog/overrides.yaml` only after the project lead
   confirms them. Step 03's borderline CSV now carries `publisher`, `same_title_as` and `context` (abstract excerpt).
   Open: «same dataset» rulings need a merge action in overrides (step 03 has include / exclude / phase4 only).
+
+## 2026-12-18 11:29 AST — Borderline rulings applied (647); rulings decide every copy; step 04 licence fix; OBIS licence wording
+- **Rulings (project lead):** reviewed Claude's drafts in `logs/phase2/2026-12-18_borderline_draft_rulings.csv`,
+  changing the 37 «unsure» rows to include or exclude and confirming the rest. Written to `catalog/overrides.yaml`:
+  include 251, exclude 269, phase4 57, same_as 53, keep 17. For the 11 includes turned from «unsure», the scope was
+  chosen by Claude from the title (marked «[scope chosen by Claude]» in the note).
+- **New override actions:** `same_as` (merge with the listed entries; the best home is kept, the others become access
+  routes) and `keep` (a separate dataset despite an identical title; off the queue). An `exclude` on an
+  identical-title copy drops that copy, as ruled.
+- **A ruling decides the dataset, not one copy:** a ruling on one copy now sets the decision of its whole group.
+  Before, an excluded copy left the dataset undecided when another copy was still borderline.
+- **Result:** 1,936 → 2,150 entries (251 added; 37 gone: 29 merged into other entries as access routes, 8 excluded
+  copies); no entry_id of a kept entry changed. Queue: 647 → 11 (new identical-title pairs between newly included
+  entries and existing ones; to rule next).
+- **Rejected:** taking an entry's DOI from another copy when its home has none. It would give 133 LTER entries the DOI
+  of one EDI revision, possibly an old one. Entries keep their home's DOI.
+- **Step 04 bug fixed:** its licence table is rebuilt whole each run but only covered entries still «no indicada»,
+  so a rerun dropped licences found earlier (306 lost in the first run today, restored). It now also rereads
+  (from disk) every home whose licence it found before.
+- **Licence wording:** OBIS/IPT sentences («Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License») are
+  now read as CC codes, by the words, not the bracketed code (one dataset prints «Non Commercial (CC-BY)»). About 100
+  entries go from free text to codes; where copies disagree both licences show (e.g. Metagenomics Cabo Rojo
+  Salterns: CC-BY-4.0 and CC-BY-NC-4.0).
+- **Link check of the 251 new entries:** catalog now activo 2,006, no comprobable 122, sin acceso 22.
+- Known: 1 entry lost its copy-derived licence (Seedling census and natural enemy survey, Forest Service RDA).

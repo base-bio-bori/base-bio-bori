@@ -1,47 +1,47 @@
 # Phase 2 screening report: 2026-12-05
 
-Generated 2026-12-18 09:50:32 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
+Generated 2026-12-18 11:28:00 AST by `scripts/03_screen_datasets.py` (rules `phase2-rules-5`).
 Snapshot: `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\`.
 
 ## Result
-- **16,356 search hits → 11,681 distinct datasets** (duplicates joined on DOI, GBIF↔OBIS links, EDI package ids, NEON product codes).
-- **1,936 catalog entries** (biodiversity, reaching Puerto Rico): unknown 693, global 517, puerto_rico 495, regional 231.
-- **Phase 4 queue:** 3,896 environmental datasets reaching Puerto Rico.
-- **Borderline queue:** 647 datasets for human rulings (`logs/phase2/2026-12-05_borderline.csv` → `catalog/overrides.yaml`).
-- **Excluded:** 5,280 datasets.
+- **16,356 search hits → 11,652 distinct datasets** (duplicates joined on DOI, GBIF↔OBIS links, EDI package ids, NEON product codes).
+- **2,150 catalog entries** (biodiversity, reaching Puerto Rico): unknown 693, puerto_rico 649, global 524, regional 284.
+- **Phase 4 queue:** 3,953 environmental datasets reaching Puerto Rico.
+- **Borderline queue:** 11 datasets for human rulings (`logs/phase2/2026-12-05_borderline.csv` → `catalog/overrides.yaml`).
+- **Excluded:** 5,549 datasets.
 - **Audit sample:** 60 records in `logs/phase2/2026-12-05_audit_sample.csv` (seed 20261205).
 
 ## Hits by repository and decision (before joining duplicates)
 | repository | borderline | excluded | included | phase4 |
 |---|---|---|---|---|
-| datacite | 386 | 415 | 149 | 489 |
-| dataone | 604 | 2,559 | 656 | 4,775 |
-| dataverse | 37 | 2,296 | 1 | 70 |
-| dryad | 59 | 39 | 33 | 19 |
-| figshare | 43 | 203 | 18 | 15 |
+| datacite | 183 | 503 | 251 | 502 |
+| dataone | 413 | 2,631 | 745 | 4,805 |
+| dataverse | 8 | 2,324 | 1 | 71 |
+| dryad | 57 | 39 | 35 | 19 |
+| figshare | 0 | 224 | 40 | 15 |
 | gbif | 0 | 0 | 1,302 | 0 |
-| mendeley | 12 | 22 | 3 | 11 |
-| neotoma | 6 | 0 | 12 | 0 |
+| mendeley | 0 | 26 | 9 | 13 |
+| neotoma | 0 | 0 | 12 | 6 |
 | obis | 0 | 11 | 127 | 0 |
-| pangaea | 71 | 200 | 20 | 1,138 |
-| usfs_rda | 5 | 2 | 8 | 12 |
-| zenodo | 108 | 270 | 79 | 71 |
+| pangaea | 68 | 203 | 19 | 1,139 |
+| usfs_rda | 0 | 2 | 9 | 16 |
+| zenodo | 45 | 311 | 101 | 71 |
 
 ## Catalog entries
 | | count |
 |---|---|
-| home repository | gbif 1,292, dataone 375, datacite 62, obis 58, zenodo 54, dryad 33, pangaea 20, figshare 18, neotoma 12, usfs_rda 8, mendeley 3, dataverse 1 |
+| home repository | gbif 1,287, dataone 447, datacite 163, zenodo 76, obis 53, figshare 39, dryad 35, pangaea 19, neotoma 12, mendeley 9, usfs_rda 9, dataverse 1 |
 | also in GBIF | 1,300 |
 | also in OBIS | 127 |
-| with DOI (permanence tier 1) | 1,564 |
-| no DOI (tier 2) | 372 |
-| licence stated | 1,857 |
-| licence «no indicada» (NA, not guessed) | 79 |
-| extent known (bbox) | 1,041 |
+| with DOI (permanence tier 1) | 1,776 |
+| no DOI (tier 2) | 374 |
+| licence stated | 1,977 |
+| licence «no indicada» (NA, not guessed) | 173 |
+| extent known (bbox) | 1,047 |
 | … of which south and north swapped back | 3 |
-| extent unknown | 895 |
+| extent unknown | 1,103 |
 | «menor» (≤ 10 Puerto Rico records in GBIF) | 659 |
-| possible duplicate by title | 75 |
+| possible duplicate by title | 10 |
 
 ## Most common reasons
 **Place**

@@ -363,3 +363,8 @@ Append-only record of structural changes (created, archived, moved, renamed).
   new derived folder `D:\basebiobori_data\derived\invasive_lists\`.
 - New `logs/phase2/2026-12-18_borderline_draft_rulings.csv`. Step 03's borderline CSV gained three columns.
 - `site/data/species/lists.json` gains `INVASORAS`; Explorar (both languages) gains the button; About pages gain a section.
+
+## 2026-12-18 11:29 AST — Rulings applied
+- `catalog/overrides.yaml`: 647 rulings; two new actions (`same_as`, `keep`) documented in its header.
+- `logs/phase2/2026-12-18_borderline_draft_rulings.csv`: the project lead's reviewed version.
+- Catalog and `site/data/` rebuilt (steps 04, 05, 03, 11).
