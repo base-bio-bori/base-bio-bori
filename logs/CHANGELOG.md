@@ -379,3 +379,6 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/03_screen_datasets.py`: Data MIRRI series. `scripts/11_build_site_data.py`: `alt` field.
 - `site/js/explorar.js`, `site/css/site.css`: «ábrelo en …» after a dead link.
 - New `logs/design/2026-12-18_layers_brainstorm.md`. READMEs updated. Catalog and `site/data/` rebuilt.
+
+## 2026-12-18 13:49 AST — Layer verification record
+- New folder `logs/layers/` with `2026-12-18_layer_candidates.csv` (34 candidate island-wide layers, verified).
