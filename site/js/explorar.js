@@ -27,7 +27,7 @@ const TYPES = ['registros', 'listas de especies', 'muestreos y monitoreo', 'rasg
 const { t, tag } = BBB;
 const FLAG_LABEL = t({ invasoras: 'especies invasoras', amenazadas: 'especies amenazadas', endémicas: 'especies endémicas' },
                      { invasoras: 'invasive species', amenazadas: 'threatened species', endémicas: 'endemic species' });
-const REPO_LABEL = { gbif: 'GBIF', obis: 'OBIS', zenodo: 'Zenodo', dryad: 'Dryad', pangaea: 'PANGAEA', dataverse: 'Harvard Dataverse', dataone: 'DataONE' };
+const REPO_LABEL = { gbif: 'GBIF', obis: 'OBIS', zenodo: 'Zenodo', figshare: 'figshare', mendeley: 'Mendeley Data', usfs_rda: t('Archivo de datos del Servicio Forestal (USDA)', 'USDA Forest Service Research Data Archive'), neotoma: 'Neotoma', dryad: 'Dryad', pangaea: 'PANGAEA', dataverse: 'Harvard Dataverse', dataone: 'DataONE' };
 const GROUPS = t({ reg: 'Registros en este lugar', est: 'Estudios en este lugar', isla: 'Cubren toda la isla', sin: 'Sin ubicación precisa' },
                  { reg: 'Records in this place', est: 'Studies in this place', isla: 'Cover the whole island', sin: 'No precise location' });
 
@@ -35,7 +35,9 @@ const $ = id => document.getElementById(id);
 const { px, el, fmt, EXT, W, H, K } = BBB;
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const repoName = r => { const [k, ...rest] = r.split(' '); return (REPO_LABEL[k] || k) + (rest.length ? ' ' + rest.join(' ') : ''); };
+const repoName = r => { const [k, ...rest] = r.split(' ');
+  if (k === 'datacite') return rest.join(' ').replace(/^\(|\)$/g, '');   // «datacite (U.S. Geological Survey)»: the publisher is the repository
+  return (REPO_LABEL[k] || k) + (rest.length ? ' ' + rest.join(' ') : ''); };
 const hemi = (v, pos, neg, d = 4) => `${Math.abs(v).toFixed(d)}° ${v >= 0 ? pos : neg}`;
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -160,6 +162,7 @@ function boxNearPoint(b) {     // nearest spot of a box to the point, within the
 function selectedCells() {
   if (!placeActive()) return null;
   if (mode === 'muni') { const s = new Set(); for (const v of selected.values()) for (const i of cellsOfMuni(v.muni)) s.add(i); return s; }
+  if (mode === 'area' && area.cells) return area.cells;   // a named place: the cells its own shape touches (step 11)
   const s = new Set();
   GRID.cells.forEach((c, i) => { const b = cellBox(c); if (mode === 'area' ? boxesMeet(b, area) : boxNearPoint(b)) s.add(i); });
   return s;
@@ -363,7 +366,8 @@ function renderActive() {
   const box = $('active'); box.innerHTML = '';
   const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text + ' ×'; b.setAttribute('aria-label', t('Quitar ', 'Remove ') + text); b.onclick = fn; box.appendChild(b); };
   if (filt.sp) add(`${t('Especie', 'Species')}: ${filt.sp.label}`, () => { filt.sp = null; resetPages(); render(); });
-  if (filt.list && filt.list.sp.length) add(t(`Lista: ${filt.list.sp.length} especies (${filt.list.all ? 'todas' : 'alguna'})`, `List: ${filt.list.sp.length} species (${filt.list.all ? 'all' : 'any'})`),
+  if (filt.list && filt.list.sp.length) add((listRows.source ? (LIST_LABEL[listRows.source] || listRows.source) + ': ' : t('Lista: ', 'List: '))
+                                         + t(`${filt.list.sp.length} especies (${filt.list.all ? 'todas' : 'alguna'})`, `${filt.list.sp.length} species (${filt.list.all ? 'all' : 'any'})`),
                                          () => { listRows = []; filt.list = null; resetPages(); render(); });
   if (filt.q.length) add(t(`«${$('q').value.trim()}»`, `“${$('q').value.trim()}”`), () => { $('q').value = ''; filt.q = []; resetPages(); render(); });
   for (const key of ['taxa', 'flags', 'types']) for (const v of filt[key]) add(key === 'flags' ? FLAG_LABEL[v] : tag(v), () => { filt[key].delete(v); resetPages(); render(); });
@@ -393,6 +397,12 @@ function renderPlace() {
       desc = corner ? t('Ahora haz clic en la esquina opuesta.', 'Now click the opposite corner.')
         : t('Arrastra un rectángulo sobre el mapa, en tierra o en el mar, o haz clic en dos esquinas opuestas. Sirve para una isla sola, como Mona, o un tramo de costa.',
             'Drag a rectangle on the map, on land or at sea, or click two opposite corners. Useful for a single island, such as Mona, or a stretch of coast.'); }
+    else if (area.name) {   // a place chosen from the search suggestions
+      title = area.name;
+      desc = [PLACE_KIND[area.kind] + (area.muni && area.kind !== 'protected' ? `, ${area.muni}` : ''), '. ',
+              area.r ? t(`Un círculo de ${area.r} km alrededor del punto del nombre en GNIS. `, `A ${area.r} km circle around the name's point in GNIS. `) : '',
+              t('Los registros se cuentan por celdas de ≈ 2 km que tocan el lugar.', 'Records are counted by the ≈ 2 km cells that touch the place.')].join('');
+    }
     else {
       const mid = (area.s + area.n) / 2 * Math.PI / 180;   // approximate size, for orientation only
       title = t('Área dibujada', 'Drawn area');
@@ -589,6 +599,7 @@ function setQuery(text) {
   // As typed when possible (GBIF ranks «coquí» and «coqui» differently). A query that is only a place name is
   // still offered as a species too: «manatí» is a municipio and the manatee.
   suggestSpecies(places.length && rest ? rest : text);
+  suggestPlaces(text).catch(err => console.error(err));
 }
 
 // ── Place names in the search box ─────────────────────────────────────────────
@@ -631,6 +642,58 @@ function applyPlaces(places) {
     el('rect', { x: ax, y: ay, width: bx - ax, height: by - ay, class: 'dragbox' }, G.drag);
   }
   placeFromText = places.map(p => typeof p === 'string' ? p : p.name).join(', ');
+}
+
+$('sugg').insertAdjacentHTML('beforebegin', '<p id="placesugg" class="placesugg" hidden></p>');
+// ── Named places: barrios, protected areas, bays, cays… (data/lugares.json, step 11 section 6) ─────────────
+// Offered as suggestions under the search box, never chosen on their own: many names repeat («Playa» is a barrio in
+// five municipios) and «Guánica» is a municipio, a barrio and a forest. Choosing one selects the grid cells its shape
+// touches, like a municipio, and outlines it on the map. Sources: Census TIGER/Line, USGS PAD-US 4.1, USGS GNIS.
+const PLACE_KIND = t({ barrio: 'Barrio', protected: 'Área protegida', island: 'Isla o cayo', bay: 'Bahía', beach: 'Playa', swamp: 'Ciénaga',
+                       lake: 'Laguna o lago', cape: 'Punta o cabo', reef: 'Arrecife o bajo', summit: 'Cerro o pico' },
+                     { barrio: 'Barrio', protected: 'Protected area', island: 'Island or cay', bay: 'Bay', beach: 'Beach', swamp: 'Swamp',
+                       lake: 'Lagoon or lake', cape: 'Point or cape', reef: 'Reef or shoal', summit: 'Hill or peak' });
+const PLACE_ORDER = ['protected', 'island', 'bay', 'barrio', 'swamp', 'lake', 'beach', 'reef', 'cape', 'summit'];   // what people most often mean
+let PLACES = null;
+const placesFile = () => PLACES || (PLACES = BBB.getJSON('data/lugares.json').then(d => d.places.map(r => ({ r, h: ' ' + words(r[0]) + ' ' }))).catch(() => []));
+async function suggestPlaces(text) {
+  const box = $('placesugg');
+  const tw = words(text).split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+  if (!tw.length || words(text).length < 4) { box.hidden = true; return; }
+  const all = await placesFile();
+  if (words($('q').value) !== words(text)) return;                  // typed on meanwhile
+  const q = tw.join(' ');
+  const found = all.filter(p => tw.every(w => p.h.includes(' ' + w)))
+    .map(p => [p.h.trim() === q ? 0 : tw.every(w => p.h.includes(' ' + w + ' ')) ? 1 : 2, PLACE_ORDER.indexOf(p.r[1]), p])   // whole words before word starts: «mona» → Mona, then Monacillo
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].r[0].localeCompare(b[2].r[0])).slice(0, 5).map(x => x[2].r);
+  box.replaceChildren();
+  if (!found.length) { box.hidden = true; return; }
+  box.append(t('Lugares: ', 'Places: '));
+  found.forEach((r, i) => {
+    if (i) box.append(' · ');
+    const b = document.createElement('button'); b.type = 'button';
+    markWords(b, r[0], tw);
+    const k = document.createElement('small'); k.textContent = ` ${PLACE_KIND[r[1]].toLowerCase()}${r[2] && r[1] !== 'protected' ? ', ' + r[2] : ''}`;
+    b.append(k); b.onclick = () => choosePlace(r);
+    box.append(b);
+  });
+  box.hidden = false;
+}
+function choosePlace(r) {
+  const [name, kind, muni, [w, s, e, n], cells, shape] = r;
+  clearSel(); clearShapes(); placeFromText = ''; lastPlaces = '';
+  mode = 'area';
+  area = { w, s, e, n, cells: new Set(cells), name, kind, muni, r: typeof shape[0] === 'number' ? shape[2] : null };
+  if (area.r) {                                                     // a GNIS point: its circle
+    const [cx, cy] = px(shape[0], shape[1]), [ex] = px(shape[0] + area.r / (111.32 * Math.cos(shape[1] * Math.PI / 180)), shape[1]);
+    el('circle', { cx, cy, r: Math.max(ex - cx, 3), class: 'dragbox' }, G.drag);
+  } else el('path', { d: shape.map(ring => 'M' + ring.map(c => px(c[0], c[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join(''), class: 'dragbox' }, G.drag);
+  // The words that named the place leave the text search (they would rarely be in a dataset's text).
+  const q = $('q').value, rest = words(q).split(' ').filter(x => !(' ' + words(name) + ' ').includes(' ' + x)).join(' ');
+  $('q').value = rest; filt.q = parseQuery(rest);
+  $('placesugg').hidden = true; $('sugg').hidden = true;
+  resetPages(); render();
+  $('ptitle').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // ── Species search: our species index first, GBIF live as the fallback ───────
@@ -800,6 +863,10 @@ async function suggestSpecies(text) {
     if (fromIndex && fromIndex.length) { showSuggestions(fromIndex, INDEX_HEAD(), INDEX_FINE(), await indexWords(q)); return; }
     // Family, order and superfamily names (-idae, -aceae, -formes…) aren't in the index (species only): GBIF, not a guess.
     const higher = words(q).split(' ').some(w => /(idae|inae|aceae|oideae|ales|formes|oidea)$/.test(w));
+    // A place name typed exactly («Collores», «Bahía de Jobos») is no misspelt species: the place suggestions answer it.
+    const isPlace = (await placesFile()).some(p => p.h.trim() === words(q));
+    if (seq !== suggestSeq) return;
+    if (isPlace) { box.hidden = true; return; }
     if (fromIndex && !higher) {                                     // the index exists but has no such name: try close spellings
       const close = (await fuzzyRows(await indexWords(q))).slice(0, 6);
       if (seq !== suggestSeq) return;
@@ -948,7 +1015,7 @@ async function chooseSpecies(c) {
 //   · no such name → the closest spellings («¿Quisiste decir…?»); the person chooses, never silently
 //   · nothing close → «sin coincidencia»; a button may then ask GBIF (sending those lines) for synonyms and old names
 // Authors and years after a scientific name are dropped («Anolis cristatellus Duméril & Bibron, 1837»).
-const LIST_MAX = 150;              // lines per list: each species loads one detail file (≈ 26 KB, shared by ~180 species)
+const LIST_MAX = 1000;             // lines per list; all 128 species detail files together are ≈ 3.3 MB, so even a long list stays light
 filt.list = null;                  // { sp: [species], all, held: Map(row → { n, recs, by: Map(id → records | 'texto') }), cells, blocks }
 let listRows = [], listCells = null;   // the panel's table; the place's cells at the last render
 function splitList(text) {         // lines, or ; and , (but not the comma before a year: «Bibron, 1837»); a column pasted from a sheet
@@ -975,7 +1042,12 @@ async function matchLine(line) {
     if (sci.length === 1) { const c = candOf(sci[0][1]); return { line, status: 'ok', cands: [c], pick: c }; }
     const exact = rows.filter(([b]) => b === 0), starts = rows.filter(([b]) => b <= 1);
     if (exact.length === 1 && starts.length === 1) { const c = candOf(exact[0][1]); return { line, status: 'ok', cands: [c], pick: c }; }
-    if (rows.length && tw === ws) return { line, status: 'several', cands: rows.slice(0, 8).map(([, r]) => candOf(r)), more: rows.length };
+    if (rows.length && tw === ws) {
+      // A genus alone («Anolis»): besides its most recorded species, offer all of them as one choice.
+      const gen = ws.length === 1 ? rows.filter(([, r]) => words(r[1]).startsWith(ws[0] + ' ')).map(([, r]) => candOf(r)) : [];
+      const genus = gen.length > 1 ? { id: 'g:' + ws[0], name: cap(ws[0]), all: gen, n: gen.reduce((a, c) => a + (c.n || 0), 0) } : null;
+      return { line, status: 'several', cands: rows.slice(0, 8).map(([, r]) => candOf(r)), more: rows.length, genus };
+    }
   }
   const close = await fuzzyRows(ws);
   if (close.length) return { line, status: 'close', cands: close.slice(0, 5).map(([, , r]) => candOf(r)) };
@@ -986,12 +1058,15 @@ async function runList(text, all = false) {
   $('splist-out').textContent = t(`Buscando ${fmt(Math.min(lines.length, LIST_MAX))} nombres…`, `Looking up ${fmt(Math.min(lines.length, LIST_MAX))} names…`);
   if (!(await spMeta())) { $('splist-out').textContent = t('El índice de especies no está disponible ahora.', 'The species index is not available just now.'); return; }
   listRows = [];
-  for (const line of lines.slice(0, LIST_MAX)) listRows.push(await matchLine(line));
+  for (const [i, line] of lines.slice(0, LIST_MAX).entries()) {
+    listRows.push(await matchLine(line));
+    if (i % 50 === 49) $('splist-out').textContent = t(`Buscando… ${fmt(i + 1)} de ${fmt(Math.min(lines.length, LIST_MAX))}`, `Looking up… ${fmt(i + 1)} of ${fmt(Math.min(lines.length, LIST_MAX))}`);
+  }
   listRows.cut = Math.max(0, lines.length - LIST_MAX);
   await applyList(all);
 }
 async function applyList(all = !!(filt.list && filt.list.all)) {
-  const picked = [...new Map(listRows.filter(r => r.pick).map(r => [r.pick.id, r.pick])).values()];
+  const picked = [...new Map(listRows.filter(r => r.pick).flatMap(r => r.pick.all || [r.pick]).map(c => [c.id, c])).values()];   // a genus counts as its species
   if (!picked.length) { filt.list = listRows.length ? { all, sp: [], held: new Map(), cells: new Set(), blocks: [] } : null; resetPages(); render(); return; }
   const sp = await Promise.all(picked.map(async c => {
     const det = ((await spFile(`data/species/sp/${c.id % SPMETA.buckets}.json`)) || {})[c.id] || {};
@@ -1012,13 +1087,44 @@ async function applyList(all = !!(filt.list && filt.list.all)) {
   for (const s of sp) { s.nsets = 0; for (const h of held.values()) if (h.by.has(s.id)) s.nsets++; }
   const cells = new Set(), blocks = new Map();                      // sensitive species: 0.1° blocks only (AGENTS.md rule 3)
   for (const s of sp) { if (s.cells) for (const i of s.cells) cells.add(i); if (s.blocks) for (const b of s.blocks) blocks.set(b.join(), b); }
-  filt.list = { sp, all, held, cells, blocks: [...blocks.values()] };
+  const groups = listRows.filter(r => r.pick).map(r => (r.pick.all || [r.pick]).map(c => c.id));   // «with all» = every line (a genus: any of its species)
+  filt.list = { sp, all, held, cells, blocks: [...blocks.values()], groups };
   filt.sp = null; $('sugg').hidden = true;
   resetPages(); render();
 }
-const listOk = e => { const h = filt.list.held.get(e.row); return !!h && (!filt.list.all || h.n === filt.list.sp.length); };
-const LIST_STATUS = t({ ok: 'encontrada', gbif: 'nombre aceptado en GBIF', several: 'varias posibles: elige', close: '¿quisiste decir…? elige', none: 'sin coincidencia', chosen: 'elegida' },
-                      { ok: 'found', gbif: 'accepted name in GBIF', several: 'several possible: choose', close: 'did you mean…? choose', none: 'no match', chosen: 'chosen' });
+const listOk = e => { const h = filt.list.held.get(e.row); return !!h && (!filt.list.all || filt.list.groups.every(g => g.some(id => h.by.has(id)))); };
+const LIST_STATUS = t({ ok: 'encontrada', gbif: 'nombre aceptado en GBIF', several: 'varias posibles: elige', close: '¿quisiste decir…? elige', none: 'sin coincidencia', chosen: 'elegida', absent: 'sin registros en GBIF en PR' },
+                      { ok: 'found', gbif: 'accepted name in GBIF', several: 'several possible: choose', close: 'did you mean…? choose', none: 'no match', chosen: 'chosen', absent: 'no GBIF records in PR' });
+// Ready-made lists (data/species/lists.json, step 11 from step 08): the species on each list, without matching.
+let READY;
+async function loadReady(code, all = false) {
+  $('splist').open = true;
+  $('splist-out').textContent = t('Cargando la lista…', 'Loading the list…');
+  READY = READY || await BBB.getJSON('data/species/lists.json');
+  if (!(await spMeta())) return;
+  const L = READY.lists[code];
+  listRows = [...L.ids.map(i => { const c = candOf(READY.rows[i]); return { line: c.name, status: 'ok', cands: [c], pick: c }; }),
+              ...L.absent.map(n => ({ line: n, status: 'absent', cands: [] }))];   // on the list, no GBIF records in PR: shown, not dropped
+  listRows.source = code;
+  $('splist-text').value = '';
+  await applyList(all);
+}
+for (const b of document.querySelectorAll('[data-list]')) b.onclick = () => loadReady(b.dataset.list).catch(err => console.error(err));
+// A file (CSV, TSV or text) is read here in the browser, never sent: the column named like a species name, else the first.
+$('splist-file').onchange = async () => {
+  const f = $('splist-file').files[0]; if (!f) return;
+  const lines = (await f.text()).split(/\r?\n/).filter(l => l.trim());
+  const sep = [',', '\t', ';'].find(d => (lines[0] || '').includes(d));
+  let names = lines;
+  if (sep) {
+    const cells = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+    const head = cells(lines[0]).map(norm);
+    const col = head.findIndex(h => /^(scientific ?_?name|nombre ?_?cientifico|species|especie|taxon|name|nombre)$/.test(h));
+    names = (col >= 0 ? lines.slice(1) : lines).map(l => cells(l)[Math.max(col, 0)]).filter(Boolean);
+  }
+  $('splist-text').value = names.join('\n'); $('splist-file').value = '';
+  runList($('splist-text').value, !!(filt.list && filt.list.all));
+};
 const candText = c => `${c.name}${(BBB.EN ? c.en[0] || c.es[0] : c.es[0] || c.en[0]) ? ' (' + (BBB.EN ? c.en[0] || c.es[0] : c.es[0] || c.en[0]) + ')' : ''} · ${fmt(c.n)} ${t('registros', 'records')}`;
 function renderListPanel() {
   const out = $('splist-out');
@@ -1028,8 +1134,8 @@ function renderListPanel() {
   const L = filt.list || { sp: [] }, byId = new Map((L.sp || []).map(s => [s.id, s]));
   const k = st => listRows.filter(r => r.status === st && !r.pick).length;
   const sum = document.createElement('p'); sum.className = 'listsum';
-  sum.textContent = t(`${fmt(listRows.length)} nombres: ${fmt(L.sp.length)} especies en el índice` + (k('several') ? `, ${k('several')} con varias posibles` : '') + (k('close') ? `, ${k('close')} ${k('close') === 1 ? 'parecida' : 'parecidas'}` : '') + (k('none') ? `, ${k('none')} sin coincidencia` : '') + '.',
-                      `${fmt(listRows.length)} names: ${fmt(L.sp.length)} species in the index` + (k('several') ? `, ${k('several')} with several possible` : '') + (k('close') ? `, ${k('close')} similar` : '') + (k('none') ? `, ${k('none')} with no match` : '') + '.')
+  sum.textContent = t(`${fmt(listRows.length)} nombres: ${fmt(L.sp.length)} especies en el índice` + (k('several') ? `, ${k('several')} con varias posibles` : '') + (k('close') ? `, ${k('close')} ${k('close') === 1 ? 'parecida' : 'parecidas'}` : '') + (k('none') ? `, ${k('none')} sin coincidencia` : '') + (k('absent') ? `, ${k('absent')} sin registros en GBIF en Puerto Rico` : '') + '.',
+                      `${fmt(listRows.length)} names: ${fmt(L.sp.length)} species in the index` + (k('several') ? `, ${k('several')} with several possible` : '') + (k('close') ? `, ${k('close')} similar` : '') + (k('none') ? `, ${k('none')} with no match` : '') + (k('absent') ? `, ${k('absent')} with no GBIF records in Puerto Rico` : '') + '.')
     + (listRows.cut ? t(` Solo se buscan los primeros ${LIST_MAX}; faltan ${fmt(listRows.cut)}.`, ` Only the first ${LIST_MAX} are looked up; ${fmt(listRows.cut)} left out.`) : '');
   out.appendChild(sum);
   // The table: one row per line as written, so lines that match nothing stay visible.
@@ -1042,26 +1148,33 @@ function renderListPanel() {
   tab.innerHTML = '<thead><tr>' + heads.map((h, i) => `<th scope="col"${i === 2 || i === 3 ? ' class="num"' : ''}></th>`).join('') + '</tr></thead><tbody></tbody>';
   heads.forEach((h, i) => { tab.tHead.rows[0].cells[i].textContent = h; });
   for (const [li, r] of listRows.entries()) {
-    const tr = tab.tBodies[0].insertRow(), s = r.pick ? byId.get(r.pick.id) : null;
-    tr.className = !r.pick && r.status !== 'none' ? 'need' : '';
+    const tr = tab.tBodies[0].insertRow(), s = r.pick && !r.pick.all ? byId.get(r.pick.id) : null;
+    const gs = r.pick && r.pick.all ? r.pick.all.map(c => byId.get(c.id)).filter(Boolean) : null;   // a whole genus
+    tr.className = !r.pick && r.status === 'several' || r.status === 'close' && !r.pick ? 'need' : '';
     tr.insertCell().textContent = r.line;
     const c2 = tr.insertCell();
     if (r.status === 'ok' || r.status === 'gbif') { const i = document.createElement('i'); i.textContent = r.pick.name; c2.append(i, (BBB.EN ? r.pick.en[0] || r.pick.es[0] : r.pick.es[0] || r.pick.en[0]) ? ' · ' + (BBB.EN ? r.pick.en[0] || r.pick.es[0] : r.pick.es[0] || r.pick.en[0]) : ''); }
     else if (r.cands.length) {
       const sel = document.createElement('select'); sel.dataset.li = li; sel.setAttribute('aria-label', t('Elige la especie para «', 'Choose the species for “') + r.line + t('»', '”'));
       sel.add(new Option(t('— elige —', '— choose —'), ''));
+      if (r.genus) sel.add(new Option(t(`Todas las especies de ${r.genus.name} (${fmt(r.genus.all.length)})`, `All species of ${r.genus.name} (${fmt(r.genus.all.length)})`), 'g', false, r.pick === r.genus));
       r.cands.forEach((c, i) => sel.add(new Option(candText(c), String(i), false, !!r.pick && r.pick.id === c.id)));
       if (r.more > r.cands.length) sel.add(new Option(t(`(y ${fmt(r.more - r.cands.length)} más: escribe el nombre completo)`, `(and ${fmt(r.more - r.cands.length)} more: write the full name)`), '', false, false));
-      sel.onchange = () => { r.pick = sel.value === '' ? null : r.cands[Number(sel.value)]; applyList(); };
+      sel.onchange = () => { r.pick = sel.value === '' ? null : sel.value === 'g' ? r.genus : r.cands[Number(sel.value)]; applyList(); };
       c2.appendChild(sel);
-    } else c2.textContent = r.note || t('Ningún nombre así en el índice: puede no tener registros en Puerto Rico en GBIF, o usar otro nombre.', 'No such name in the index: it may have no GBIF records in Puerto Rico, or go by another name.');
+    } else c2.textContent = r.note || (r.status === 'absent' ? t('En la lista; GBIF no tiene registros suyos en Puerto Rico.', 'On the list; GBIF has no records of it in Puerto Rico.') : '') || t('Ningún nombre así en el índice: puede no tener registros en Puerto Rico en GBIF, o usar otro nombre.', 'No such name in the index: it may have no GBIF records in Puerto Rico, or go by another name.');
     if (r.note && r.cands.length) { const n = document.createElement('div'); n.className = 'st'; n.textContent = r.note; c2.appendChild(n); }
-    const c3 = tr.insertCell(); c3.className = 'num'; c3.dataset.label = heads[2]; c3.textContent = s ? fmt(s.n) : '';
-    const c4 = tr.insertCell(); c4.className = 'num'; c4.dataset.label = heads[3]; c4.textContent = s ? fmt(s.nsets) : '';
-    if (place) Object.assign(tr.insertCell(), { className: 'here' }).textContent = !s ? '' : s.blocks ? t('sensible: no se cruza', 'sensitive: not matched')
-      : [...listCells].some(i => s.cells && s.cells.has(i)) ? t('sí, con registros', 'yes, with records') : t('sin registros aquí', 'no records here');
+    let gsets = 0;
+    if (gs) { const ids = new Set(gs.map(x => x.id)); for (const h of L.held.values()) if ([...h.by.keys()].some(id => ids.has(id))) gsets++; }
+    const c3 = tr.insertCell(); c3.className = 'num'; c3.dataset.label = heads[2]; c3.textContent = s ? fmt(s.n) : gs ? fmt(gs.reduce((a, x) => a + (x.n || 0), 0)) : '';
+    const c4 = tr.insertCell(); c4.className = 'num'; c4.dataset.label = heads[3]; c4.textContent = s ? fmt(s.nsets) : gs ? fmt(gsets) : '';
+    const inPlace = x => !!x.cells && [...listCells].some(i => x.cells.has(i));
+    if (place) Object.assign(tr.insertCell(), { className: 'here' }).textContent = gs
+      ? t(`${fmt(gs.filter(inPlace).length)} de ${fmt(gs.length)} especies con registros`, `${fmt(gs.filter(inPlace).length)} of ${fmt(gs.length)} species with records`)
+      : !s ? '' : s.blocks ? t('sensible: no se cruza', 'sensitive: not matched') : inPlace(s) ? t('sí, con registros', 'yes, with records') : t('sin registros aquí', 'no records here');
     const c6 = tr.insertCell(); c6.className = 'st';
-    c6.textContent = [r.pick && r.status !== 'ok' && r.status !== 'gbif' ? LIST_STATUS.chosen : LIST_STATUS[r.status], s ? statusText(s) : ''].filter(Boolean).join(' · ');
+    c6.textContent = [r.pick && r.status !== 'ok' && r.status !== 'gbif' ? LIST_STATUS.chosen : LIST_STATUS[r.status], s ? statusText(s) : '',
+                      gs ? t(`género: ${fmt(gs.length)} especies`, `genus: ${fmt(gs.length)} species`) : ''].filter(Boolean).join(' · ');
   }
   box.appendChild(tab); out.appendChild(box);
   // Actions under the table.
@@ -1115,10 +1228,11 @@ function downloadListCSV() {
   const head = t(['escrito', 'estado', 'nombre_cientifico', 'nombre_comun_es', 'nombre_comun_en', 'gbif_taxonkey', 'registros_pr_gbif', 'conjuntos_en_catalogo', 'uicn', 'listas', 'sensible', 'nota'],
                  ['as_written', 'status', 'scientific_name', 'common_name_es', 'common_name_en', 'gbif_taxonkey', 'gbif_records_pr', 'catalog_datasets', 'iucn', 'lists', 'sensitive', 'note']);
   const lines = [head.join(',')];
-  for (const r of listRows) {
-    const s = r.pick ? byId.get(r.pick.id) : null;
+  for (const r of listRows) for (const c of r.pick ? r.pick.all || [r.pick] : [null]) {   // a genus: one line per species
+    const s = c ? byId.get(c.id) : null;
     const v = f => s ? f(s) : '';                                    // empty = no species matched (not zero)
-    lines.push([r.line, r.pick && r.status !== 'ok' && r.status !== 'gbif' ? LIST_STATUS.chosen : LIST_STATUS[r.status], v(s => s.name), v(s => s.es[0]), v(s => s.en[0]),
+    const st = r.pick && r.pick.all ? t('género', 'genus') : r.pick && r.status !== 'ok' && r.status !== 'gbif' ? LIST_STATUS.chosen : LIST_STATUS[r.status];
+    lines.push([r.line, st, v(s => s.name), v(s => s.es[0]), v(s => s.en[0]),
                 v(s => s.key), v(s => s.n), v(s => s.nsets), v(s => s.iucn), v(s => s.lists.join('; ')), v(s => s.blocks ? t('sí', 'yes') : 'no'), r.note].map(csvCell).join(','));
   }
   lines.push('', ...t([`# base-bio-bori, índice de especies ${SPMETA.built} (registros de GBIF en Puerto Rico). https://github.com/base-bio-bori/base-bio-bori`,
@@ -1146,7 +1260,8 @@ function writeState() {
   if ($('q').value.trim()) p.set('q', $('q').value.trim());
   for (const k of ['taxa', 'flags', 'types']) if (filt[k].size) p.set(k, [...filt[k]].join(','));
   if (filt.sp) { p.set('sp', filt.sp.key); p.set('spn', filt.sp.name); }
-  if (filt.list && filt.list.sp.length) { p.set('lista', filt.list.sp.map(s => s.name).join('|')); if (filt.list.all) p.set('todas', '1'); }   // the species chosen, by scientific name
+  if (filt.list && filt.list.sp.length) {   // a ready-made list by its code («@ESA»), else the species chosen, by scientific name
+    p.set('lista', listRows.source ? '@' + listRows.source : filt.list.sp.map(s => s.name).join('|')); if (filt.list.all) p.set('todas', '1'); }
   const h = p.toString();
   history.replaceState(null, '', location.pathname + (h ? '#' + h : ''));
 }
@@ -1163,7 +1278,8 @@ function readState() {
         .then(([sp, vn, occ]) => chooseSpecies({ key: Number(key), name: sp.canonicalName, rank: sp.rank, n: occ.count, es: pick(vn.results, 'spa'), en: pick(vn.results, 'eng') }));
     }).catch(err => console.error(err));
   }
-  if (p.get('lista')) {   // a shared list: the scientific names, matched again
+  if ((p.get('lista') || '').startsWith('@')) loadReady(p.get('lista').slice(1), p.get('todas') === '1').catch(err => console.error(err));
+  else if (p.get('lista')) {   // a shared list: the scientific names, matched again
     $('splist').open = true; $('splist-text').value = p.get('lista').split('|').join('\n');
     runList($('splist-text').value, p.get('todas') === '1').catch(err => console.error(err));
   }
@@ -1201,7 +1317,7 @@ $('download').onclick = () => {
     ].map(csvCell).join(','));
   }
   const q = $('q').value.trim(), chosen = [...(filt.sp ? [t('especie ', 'species ') + filt.sp.name + ' (GBIF taxonKey ' + filt.sp.key + ')'] : []),
-    ...(LS ? [t(`lista de ${LS.length} especies (${filt.list.all ? 'todas' : 'alguna'})`, `list of ${LS.length} species (${filt.list.all ? 'all' : 'any'})`)] : []), ...['taxa', 'flags', 'types'].flatMap(k => [...filt[k]].map(tag))];
+    ...(LS ? [(listRows.source ? (LIST_LABEL[listRows.source] || listRows.source) + ': ' : '') + t(`lista de ${LS.length} especies (${filt.list.all ? 'todas' : 'alguna'})`, `list of ${LS.length} species (${filt.list.all ? 'all' : 'any'})`)] : []), ...['taxa', 'flags', 'types'].flatMap(k => [...filt[k]].map(tag))];
   const asked = GRID.gbif_asked_between[0].slice(0, 10), search = [q && t('«' + q + '»', '“' + q + '”'), ...chosen, $('ptitle').textContent].filter(Boolean).join(' · ');
   lines.push('', ...t([`# base-bio-bori, catálogo versión ${CAT.built} (reglas ${CAT.rules}). https://github.com/base-bio-bori/base-bio-bori`,
              `# Búsqueda: ${search}`,

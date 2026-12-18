@@ -1094,3 +1094,70 @@ Done without the project lead's input, as asked («use your best judgement»), o
 - **Vacíos «Dónde» map in blue**, darker = fewer records (#8DBFE6 / #3F7FC0 / #173F78; L* 75 / 52 / 27), so it can't
   be read against the homepage's orange (darker = more). Blue rather than teal: the map's sea is pale larimar
   teal, and coastal cells in a similar hue would melt into it.
+
+## 2026-12-17 23:30 AST — Ready-made lists, place search, Islote Monito, figshare and Mendeley Data; index stays in git
+Asked: do revisit items 1–6 without input, keeping the pages plain.
+- **Ready-made lists in the «several species» panel:** ESA, DRNA Regulation 6766 and the Wildlife Action Plan
+  (2025 draft), as a quiet «O carga una lista:» line. FWS species of concern left out of the buttons (a federal
+  watch list, not a protection; fewer choices keep the panel plain). Names on a list with no GBIF records in Puerto Rico
+  are listed as such («sin registros en GBIF en Puerto Rico»), never dropped. Shared as `#lista=@ESA`.
+- **Invasive species:** not added. Searched for an official list: GRIIS has no Puerto Rico checklist in GBIF;
+  US-RIIS covers the contiguous states, Alaska and Hawaii, not Puerto Rico; the closest is a plants-only alien flora
+  paper. Assembling an unofficial list from several papers is a scientific choice for the project lead, so it is
+  left open in revisit.
+- **List follow-ups:** a CSV/TSV/text file is read in the browser (never sent): the column named scientific name /
+  nombre científico / species / especie / taxon / name / nombre, else the first. Up to 1,000 lines (all 128 detail
+  files together are ≈ 3.3 MB, so a long list stays light). A genus alone on a line can stand for all its species
+  in the index («Todas las especies de Anolis (19)»); with «all», a genus line is met by any of its species; the CSV
+  writes one line per species.
+- **Index in git (item 5):** kept in git. Moving it to R2 needs an account change; building it at deploy needs the
+  data inputs, which live outside the repo. Churn came from ids being ranks (one new species renumbered everything):
+  ids are now GBIF keys, so later rebuilds rewrite only the files that changed. This build rewrites all of them once.
+- **Islote Monito:** the Census 1:500k file leaves it out. Taken from TIGER/Line 2024 (barrio «Isla de Mona e Islote
+  Monito» minus Mayagüez water areas): 0.139 km², against published figures near 0.15 km². The zone grows by ≈ 170 km²
+  of sea north-west of Mona; rescreening changed no decision.
+- **Gazetteer:** barrios (TIGER/Line), protected areas (PAD-US 4.1; GNIS has no forest or reserve class for Puerto Rico)
+  and GNIS natural features (islands and cays, bays, beaches, swamps, lagoons, points, reefs, hills). Offered as
+  suggestions under the search box («Lugares: …»), never chosen on their own, because names repeat (five barrios
+  called Collores) and overlap (Guánica is a municipio, a barrio and a forest). Choosing one selects the grid cells
+  its shape touches, as a municipio does, and outlines it. GNIS gives a point, not an outline, so a feature is a small
+  circle (0.5 km; 1 km swamps and summits; 1.5 km bays): stated on the page. Rejected: auto-selecting gazetteer names
+  (wrong place too often); streams (the GNIS point is the mouth) and populated places (the barrios cover them).
+  A typed name that is exactly a place no longer triggers «¿Quisiste decir…?» species guesses.
+- **Phase 2 second pass:** figshare and Mendeley Data through the DataCite API (one public API, no key; both register
+  every dataset there). OSF checked the same way: 42 items mention Puerto Rico, none a dataset (pre-registrations,
+  preprints, social-science projects), so it is not harvested. Mendeley Data's own search API refused anonymous
+  requests. Added to the 2026-12-05 snapshot (its own manifest dates), so screening reads one snapshot. 714 DOIs fold
+  to 332 works (each version has its own DOI); screening includes 21 (18 figshare, 3 Mendeley Data), 56 go to the
+  borderline queue. Institutional figshare portals (each its own DataCite client) are not included yet.
+
+## 2026-12-18 00:11 AST — Repositories: all of DataCite, the Forest Service archive and Neotoma
+Asked: make sure the common environmental and biodiversity repositories are included (Dryad, EDI, Borealis, Harvard's…).
+- **Checked first.** A census of DataCite (17,781 dataset DOIs mention Puerto Rico; 12,586 are GBIF's) against the
+  2026-12-05 snapshot, matching by DOI, EDI package id and title. Already covered: EDI and LTER (612 of 616, through
+  DataONE), Dryad (direct and DataONE), Harvard Dataverse (direct), PANGAEA, Zenodo, HydroShare, Texas Data Repository,
+  BCO-DMO, NCEI and NEON (DataONE). Borealis: 7 of 9 already there (through DataONE); the other 2 are not ecology.
+  Gaps: USGS data releases (179 not reached), Smithsonian NMNH (23), EPA (31), KNB (bird surveys), BOLD (4), Climate
+  Adaptation Science Centers, NGEE-Tropics, and the USDA Forest Service Research Data Archive, which registers DOIs with
+  Crossref and so never shows in DataCite (18 of its 27 Puerto Rico datasets missing). Neotoma names sites, not the
+  island, so a text search can't find it (15 sites by area).
+- **Decided:** step 02 asks DataCite for every client except GBIF's (in the GBIF lists), those searched directly
+  (Zenodo, Harvard Dataverse, PANGAEA: DataCite lists every version and file) and these, out of scope or copies:
+  ICPSR (social science, and DataLumos, rescue copies of federal datasets under new DOIs, which would list each dataset
+  twice), BindingDB, the Protein Data Bank and CNGB (human genomes). Plus Crossref for the Forest Service archive and
+  Neotoma by area. Replaces the figshare + Mendeley-only DataCite query of 23:30 (its pages kept in `_superseded/`).
+- **Versions:** DataCite «IsVersionOf» links fold versions; within one repository, records with the same title and
+  creators are taken as unlinked versions (477 folded; Ag Data Commons, NGEE-Tropics and USGS «Deprecated» releases do
+  this). Across repositories titles still merge nothing.
+- **Homes:** other DataCite repositories («datacite (<publisher>)», as DataONE nodes are shown) come last in
+  HOME_PRIORITY, so no existing entry changes home or entry_id. The Forest Service archive and Neotoma rank with the
+  original publishers: one entry («Seedling census…») moved its home from ESS-DIVE to the Forest Service archive (same
+  DOI, same entry_id). When the home's metadata has no licence, another copy's (step 04) is used: «copy metadata (step 04)».
+- **Screening term:** «pollen» added to the biodiversity terms (a modern pollen sample records a place's plants). It
+  changed only Neotoma's 12 pollen samples and one tDAR palynology study; Neotoma's speleothems stay out (paleoclimate).
+- **Not added:** OSF (no datasets), Movebank (no public study list without an account), NCBI/GenBank (sequence
+  records, a different kind of data; GBIF and BOLD cover the barcode datasets), iDigBio and VertNet (their records
+  reach GBIF), IUCN Red List assessments in Crossref (assessments, not datasets; the species index already carries IUCN).
+- **Result:** 1,854 → 1,936 entries (82 added: 62 through DataCite, 12 Neotoma, 7 Forest Service, 1 tDAR); none removed,
+  no entry_id changed; 187 entries gained access routes.
+

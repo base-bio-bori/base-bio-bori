@@ -211,6 +211,11 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .err { font-size: 14px !important; color: #B23A00 !important; } .err:empty { display: none; }
 
 /* species suggestions under the search box */
+.placesugg { font-size: 14px; color: var(--soft); margin: -6px 0 10px; line-height: 1.8; }
+.placesugg button { all: unset; cursor: pointer; color: var(--ink); border-bottom: 1px solid #BDBDBD; }
+.placesugg button:hover { border-bottom-color: var(--ink); }
+.placesugg button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.placesugg small { color: #6B6B6B; font-size: 12.5px; }
 .sugg { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-top: -6px; }
 .sugg p { font-size: 14px; color: var(--soft); margin-right: 4px; }
 .sugg p.fine { flex-basis: 100%; font-size: 12.5px; color: #6B6B6B; }
@@ -229,6 +234,11 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .splist label { font-size: 14px; color: var(--soft); line-height: 1.5; }
 .splist textarea { font: 400 16px/1.5 var(--sans); color: var(--ink); border: 1px solid var(--ink); padding: 12px 14px; resize: vertical; background: #fff; }
 .splist textarea:focus { outline: 2px solid var(--mark); outline-offset: 0; }
+.splist .ready { font-size: 14px; color: var(--soft); line-height: 1.8; }
+.splist .ready button, .splist .ready .file { all: unset; cursor: pointer; color: var(--ink); border-bottom: 1px solid #BDBDBD; }
+.splist .ready button:hover, .splist .ready .file:hover { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--mark) 12%, white); }
+.splist .ready button:focus-visible, .splist .ready .file:focus-within { outline: 2px solid var(--mark); outline-offset: 2px; }
+.splist .ready input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }   /* the label is the visible control; the input stays focusable */
 .splist-acts { display: flex; gap: 10px 20px; align-items: center; flex-wrap: wrap; }
 .splist-acts .find { padding: 12px 20px; }
 .splist-acts .fine { flex: 1 1 280px; font-size: 13px; color: #6B6B6B; line-height: 1.5; }

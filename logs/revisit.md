@@ -10,7 +10,7 @@ the outcome and strike it here.
 - **Grid by dataset and group together.** Counts in the place are per dataset (all groups); the
   grid colours follow the chosen group. Per-dataset-per-group counts would need a larger file.
 - **Years filter on the grid.** Not built; GBIF facets by year per cell would double the requests.
-- **Entries with no known extent and the place filter.** (Mostly solved 18:33: GBIF datasets are now placed by the record grid; the rest are in a collapsed «Sin ubicación precisa» group.) Decided 2026-12-05: when a place is
+- ~~**Entries with no known extent and the place filter.**~~ Solved 2026-12-17: GBIF datasets are placed by the record grid; the rest are in a collapsed «Sin ubicación precisa» group. History: decided 2026-12-05: when a place is
   picked on the map, the 818 entries with no known extent (mostly world collections) are
   hidden from the list, but **included in the raw-data download** when they match the other
   criteria (text, taxon group, data type). Revisit how to show them honestly once the site is
@@ -27,17 +27,22 @@ the outcome and strike it here.
   Decided 2026-12-17 to tell them; the project lead sent the note (`logs/2026-12-17_obis-seamap_note.md`) the same day. Awaiting reply.
 
 ## Data and geography
-- **Isla Monito** is missing from the Census land layer (it lies inside the 9 nmi zone, so
-  screening is unaffected). Find a source that includes it.
+- ~~**Isla Monito**~~ Done 2026-12-17 (DECISIONS 23:30): added from TIGER/Line 2024 barrios minus water.
 - ~~**48 U.S.C. § 749** as the citation for the 9 nmi zone~~: verified 2026-12-17 (DECISIONS 22:30): «three marine
   leagues» from Puerto Rico «and the adjacent islands», added by Pub. L. 96-205 (1980). The law says leagues, not miles.
-- **Phase 2 second pass:** figshare, OSF, Mendeley Data.
+- ~~**Phase 2 second pass:** figshare, OSF, Mendeley Data.~~ Done 2026-12-17/18 (DECISIONS 2026-12-18 00:11), widened to every
+  repository in DataCite plus the Forest Service archive (Crossref) and Neotoma: 1,854 → 1,936 entries. Still open:
+  the borderline queue (`logs/phase2/2026-12-05_borderline.csv`) for human rulings (it now holds the Forest Service
+  canopy-trimming experiment and others the rules can't place); link checks (step 05) for the 103 entries added since
+  2026-12-05; Neotoma's licence (its API gives none per dataset; Neotoma states a data use policy, to be read and cited
+  before filling the field); DataLumos rescue copies of federal datasets as access routes (they have their own DOIs,
+  so only a title or identifier match could link them); Movebank (needs an account to list studies).
 
 ## Tooling
 - ~~**CI check** on pull requests~~: built 2026-12-17 (DECISIONS 20:29).
 - ~~**Three catalog extents with south above north**~~ (swapped and flagged 2026-12-17, DECISIONS 22:40) (bbb-29b2357f97, bbb-c42cb509de, bbb-ca03a92ba6), as their
-  home repositories published them. The check warns. Decide whether step 03 swaps them, sets them to null, or
-  keeps them.
+  home repositories published them. Step 03 now swaps them back and marks `extent_status` «bbox_swapped»; the
+  check accepts that status.
   Checked 2026-12-17 (DECISIONS 22:30): all three are plainly swapped. Two are worldwide GBIF datasets published as
   s = 90, n = -90; the USGS Hurricane María one as s = 18.80, n = 17.52. Recommendation: step 03 swaps s and n when
   s > n and flags the entry (`extent_note`), so the true extent is used and the change is visible.
@@ -74,14 +79,19 @@ the outcome and strike it here.
   - **Sensitive lists to watch:** DRNA's final Wildlife Action Plan (replaces the 2025 draft), a revised Regulation 6766,
     and PRSWAP «Bispirina brunnea» (unmatched: ask DRNA which species it is). Rerun step 08 when one changes.
   - **Records identified only to genus or family** aren't in the index (live GBIF covers those names).
-  - **Index size in git:** 15.4 MB per rebuild. Consider publishing `site/data/species/` with the deploy instead.
-- **Gazetteer:** barrios, forests and reserves, bays, cays and other place names beyond municipios.
+  - ~~**Index size in git**~~ Decided 2026-12-17 (DECISIONS 23:30): kept in git; species ids are now GBIF keys, so a
+    rebuild rewrites only the files whose species changed.
+- ~~**Gazetteer**~~ Done 2026-12-17 (DECISIONS 23:30): 901 barrios, 164 protected areas, 975 GNIS natural features as
+  suggestions under the search box. Still open: GNIS points are circles, not outlines (a bay or a reef has no shape
+  in GNIS); Spanish/English variants of the same name (GNIS has some of each); place choice is not kept in the address.
 - **The 233 non-GBIF datasets with wide or unknown extents:** read their files for species and
   coordinates where the licence allows, or help their publishers into GBIF.
 - ~~**Privacidad page:** say that species searches send the words typed to api.gbif.org.~~ Done in the privacy rewrite (DECISIONS 2026-12-06 13:01).
-- ~~**Search several species from a list**~~ Done 2026-12-17 (DECISIONS 22:58). Follow-ups: ready-made lists to load
-  (ESA, DRNA Regulation 6766, the Wildlife Action Plan's species, an invasive-species list such as GRIIS Puerto Rico);
-  uploading a CSV file; lists longer than 150; genera as a line (all species of the genus). Original request: paste or upload a species list (scientific
+- ~~**Search several species from a list**~~ Done 2026-12-17 (DECISIONS 22:58). Follow-ups done 23:30: ready-made lists
+  (ESA, DRNA Regulation 6766, Wildlife Action Plan 2025 draft), file upload, up to 1,000 lines, a genus as a line.
+  Still open: **an invasive-species list.** No official one covers Puerto Rico: GRIIS has no Puerto Rico checklist in
+  GBIF, and US-RIIS covers the contiguous states, Alaska and Hawaii only. Add one when an official source exists
+  (or when the project decides to assemble one from published sources, with each name's source cited). Original request: paste or upload a species list (scientific
   or common names) and get the datasets holding any or all of them, with the per-species counts, and the
   map of where each was recorded. Needs: matching each line to the index (and reporting the lines that
   match nothing or several taxa), an any/all switch, and a CSV with one column per species.

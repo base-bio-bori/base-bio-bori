@@ -324,3 +324,33 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `site/explorar/index.html`, `site/en/explore/index.html`: «Buscar varias especies a la vez» panel.
 - `site/css/site.css`: list panel styles; desktop hero scaling; `.g3`–`.g5` blue classes. `site/index.html`,
   `site/en/index.html`: a desktop-only line break in the title. `site/js/vacios.js`: «Dónde» uses `.g3`–`.g5`.
+
+## 2026-12-17 23:30 AST — Lists, places, Monito, figshare and Mendeley Data
+- `scripts/01_prepare_boundaries.py`: Islote Monito added to Mayagüez (section 1b); new section 7 writes
+  `D:\basebiobori_data\derived\boundaries\gazetteer.geojson`. Outputs rewritten: `site/data/pr_municipios.geojson`,
+  `site/data/pr_costa.geojson`, `screening_zones.gpkg`, `pr_zone_gbif.wkt`.
+- `scripts/02_harvest_repositories.py`: new repository `datacite` (figshare, Mendeley Data) and a `--run-label` option.
+  `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\datacite\` added.
+- `scripts/03_screen_datasets.py`: reads `datacite` as `figshare` and `mendeley` rows. `catalog/datasets.jsonl`:
+  1,833 → 1,854 entries (21 added, none changed).
+- `scripts/11_build_site_data.py`: species ids are GBIF keys (every `site/data/species/` file rewritten once); new
+  `site/data/species/lists.json` and `site/data/lugares.json` (section 6).
+- `site/js/explorar.js`, `site/css/site.css`, `site/explorar/index.html`, `site/en/explore/index.html`: ready-made
+  lists, file upload, 1,000-line lists, genus lines, place suggestions. `site/acerca/`, `site/en/about/`: figshare and
+  Mendeley Data named among the repositories searched.
+- `.github/scripts/check_catalog.py`: accepts `figshare` and `mendeley` as home repositories.
+- Raw downloads (outside the repo): `raw/census_tiger_2024/`, `raw/padus_4_1/`, `raw/gnis_2026-11-02/`.
+- `site/data/README.md`, `catalog/README.md`, `README.md`, `D:\basebiobori_data\README.md`,
+  `D:\basebiobori_data\derived\README.md`, `D:\basebiobori_data\raw\phase2_repositories\README.md`, `logs/revisit.md`.
+
+## 2026-12-18 00:11 AST — More repositories in Phase 2
+- `scripts/02_harvest_repositories.py`: `datacite` now covers every DataCite client but those listed in
+  `DATACITE_SKIP`; new repositories `usfs_rda` (Crossref) and `neotoma`. Earlier `datacite` pages of 2026-12-17 moved
+  to `D:\basebiobori_data\raw\phase2_repositories\2026-12-05\_superseded\` (not deleted).
+- `scripts/03_screen_datasets.py`: generic DataCite reader (versions, extents, EDI keys, `datacite (<publisher>)` homes),
+  Forest Service and Neotoma readers, «pollen» biodiversity term, licence from another copy. `catalog/datasets.jsonl`:
+  1,854 → 1,936 entries.
+- `.github/scripts/check_catalog.py`, `site/js/explorar.js`: new home repository names. `site/acerca/`, `site/en/about/`,
+  `README.md`, `catalog/README.md`, `site/data/README.md`, `D:\basebiobori_data\README.md`,
+  `D:\basebiobori_data\raw\phase2_repositories\README.md`, `logs/revisit.md` updated. `site/data/` rebuilt (step 11).
+

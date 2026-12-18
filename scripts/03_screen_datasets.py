@@ -71,7 +71,8 @@ USVI_TERMS = ["virgin islands", "islas vírgenes", "st. croix", "st croix", "sai
 # "population" is deliberately absent: LTER EcoTrends socio-economic series ("human population",
 # "population employment") matched it in the first trial run.
 BIO_TERMS = ["species", "taxa", "taxon", "biodivers", "abundance", "occurrence", "vegetation", "plant", "flora",
-             "fauna", "seedling", "tree", "fish", "coral", "reef", "benthic", "benthos", "seagrass", "mangrove", "alga", "macroalga",
+             "fauna", "seedling", "tree", "pollen",   # pollen (2026-12-17): a pollen sample records the plants of a place (Neotoma)
+             "fish", "coral", "reef", "benthic", "benthos", "seagrass", "mangrove", "alga", "macroalga",
              "phytoplankton", "zooplankton", "plankton", "bird", "avian", "insect", "arthropod", "invertebrat", "mollus", "crustace",
              "shrimp", "crab", "snail", "spider", "butterfl", "lepidoptera", "beetle", "coleoptera", "amphibian", "frog", "coqui",
              "coquí", "eleutherodactylus", "reptil", "lizard", "anolis", "snake", "turtle", "mammal", "bats", "rodent", "manatee",
@@ -106,7 +107,9 @@ SOCIAL_SUBJECTS = {"Social Sciences", "Arts and Humanities", "Law", "Business an
 
 # Which copy is the dataset's "home" when the same dataset sits in several repositories:
 # the original publisher repository first, aggregators last.
-HOME_PRIORITY = ["pangaea", "dryad", "zenodo", "dataverse", "dataone", "gbif", "obis"]
+# The Forest Service archive and Neotoma are the original publishers of theirs. Other DataCite repositories («datacite»)
+# come last, so a dataset already in the catalog keeps its home and its entry_id (2026-12-17).
+HOME_PRIORITY = ["pangaea", "dryad", "zenodo", "figshare", "mendeley", "usfs_rda", "neotoma", "dataverse", "dataone", "gbif", "obis", "datacite"]
 
 # %% 📁 Paths (anchored to the project root)
 # =============================================================================
@@ -271,6 +274,100 @@ for j in pages("pangaea"):
             begin=as_text(r.get("minDateTime"))[:10], end=as_text(r.get("maxDateTime"))[:10],
             w=num(r.get("westBoundLongitude")), s=num(r.get("southBoundLatitude")), e=num(r.get("eastBoundLongitude")), n=num(r.get("northBoundLatitude")),
             licence=licence_label(tag("license")), edi_key=None, neon_key=None, neon_site=None, gbif_key=None, pr_records=None))
+
+# DataCite (decisions 2026-12-17): every repository that registers dataset DOIs there, except GBIF's and those searched
+# directly. figshare and Mendeley Data keep their own names; any other repository is «datacite» with its publisher as the
+# member node, as DataONE rows carry theirs. Versions: many repositories give each version its own DOI beside the DOI of
+# the whole work (DataCite «IsVersionOf»; figshare «….v2», Mendeley «….2»). One row per work: the version-free DOI's
+# record when DataCite has it, else the newest version. EDI records carry their package id, so they meet their DataONE
+# copies by EDI key (section 5); titles alone never merge anything.
+DATACITE_REPO = {"figshare.ars": "figshare", "bl.mendeley": "mendeley"}
+works = {}
+for j in pages("datacite"):
+    for x in j["data"]:
+        a, doi = x["attributes"], x["id"].lower()
+        parent_ = next((r["relatedIdentifier"].lower() for r in a.get("relatedIdentifiers") or []
+                        if r.get("relationType") == "IsVersionOf" and r.get("relatedIdentifierType") == "DOI" and r.get("relatedIdentifier")), None)
+        base = parent_ or (re.sub(r"\.v\d+$", "", doi) if doi.startswith("10.6084/") else re.sub(r"^(10\.17632/[a-z0-9]+)\.\d+$", r"\1", doi))
+        ver = 0 if doi == base else (a.get("published") or a.get("created") or "")   # 0 = the work's own record, else newest wins
+        if base not in works or ver == 0 or (works[base][0] != 0 and str(ver) > str(works[base][0])):
+            works[base] = (ver, x)
+# Some repositories (Ag Data Commons, NGEE-Tropics, USGS «Deprecated» releases) mint a new DOI per version without
+# linking it. Inside ONE repository, records with the same title and the same creators are taken as versions of one
+# work: the newest is kept. Across repositories titles still merge nothing (section 5).
+same = {}
+for base, (ver, x) in works.items():
+    a = x["attributes"]
+    k = (x["relationships"]["client"]["data"]["id"],
+         re.sub(r"\W+", " ", re.sub(r"\((ver\. [^)]*|deprecated[^)]*)\)", "", as_text([t.get("title") for t in a.get("titles", [])][:1]), flags=re.I).lower()).strip(),
+         as_text(sorted(c.get("name") or "" for c in a.get("creators", []))))
+    if k not in same or str(a.get("published") or a.get("created") or "") > str(same[k][1]):
+        same[k] = (base, a.get("published") or a.get("created") or "")
+n_works = len(works)
+works = {b: works[b] for b, _ in same.values()}
+print(f"{now()} 📚 DataCite: {n_works - len(works):,} unlinked versions folded by repository + title + creators")
+num_ = lambda v: num(v) if v not in (None, "") else None
+for base, (ver, x) in sorted(works.items()):
+    a = x["attributes"]
+    client = x["relationships"]["client"]["data"]["id"]
+    rights = a.get("rightsList") or []
+    lic = next((r.get("rightsIdentifier") for r in rights if r.get("rightsIdentifier")), None) or \
+          next((r.get("rightsUri") for r in rights if "creativecommons" in (r.get("rightsUri") or "")), None)
+    # Extent: the box around every DataCite geoLocation box and point (numbers may come as text); none = NA.
+    xs, ys = [], []
+    for g in a.get("geoLocations") or []:
+        b, pt = g.get("geoLocationBox") or {}, g.get("geoLocationPoint") or {}
+        if all(num_(b.get(k)) is not None for k in ("westBoundLongitude", "eastBoundLongitude", "southBoundLatitude", "northBoundLatitude")):
+            xs += [num_(b["westBoundLongitude"]), num_(b["eastBoundLongitude"])]; ys += [num_(b["southBoundLatitude"]), num_(b["northBoundLatitude"])]
+        if num_(pt.get("pointLongitude")) is not None and num_(pt.get("pointLatitude")) is not None:
+            xs.append(num_(pt["pointLongitude"])); ys.append(num_(pt["pointLatitude"]))
+    pub = a.get("publisher")
+    pub = pub.get("name") if isinstance(pub, dict) else pub
+    edi = re.search(r"packageid=([a-z0-9-]+)\.(\d+)\.\d+", a.get("url") or "") if client == "edi.edi" else None
+    rows.append(dict(
+        repo=DATACITE_REPO.get(client, "datacite"), source_id=base, member_node=as_text(pub),
+        doi=base, url=a.get("url") or f"https://doi.org/{base}",
+        title=re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", as_text([t.get("title") for t in a.get("titles", [])][:1]))).strip(),   # titles may carry <b>, <i>
+        abstract=re.sub(r"<[^>]+>", " ", as_text([d.get("description") for d in a.get("descriptions", []) if d.get("descriptionType") == "Abstract"])),
+        keywords=as_text([k.get("subject") for k in a.get("subjects", [])]), authors=as_text([c.get("name") for c in a.get("creators", [])]),
+        subjects="", published=as_text(a.get("published") or a.get("publicationYear"))[:10], begin="", end="",
+        w=min(xs) if xs else None, s=min(ys) if ys else None, e=max(xs) if xs else None, n=max(ys) if ys else None,
+        licence=licence_label(lic), edi_key=f"{edi.group(1)}.{edi.group(2)}" if edi else None,
+        neon_key=None, neon_site=None, gbif_key=None, pr_records=None))
+print(f"{now()} 📚 DataCite: {sum(len(j['data']) for j in pages('datacite')):,} DOIs → {len(works):,} works (versions folded)")
+
+# USDA Forest Service Research Data Archive, through Crossref (its DOIs are Crossref's). No extents in Crossref.
+for j in pages("usfs_rda"):
+    for x in j["message"]["items"]:
+        issued = ((x.get("issued") or {}).get("date-parts") or [[None]])[0]
+        rows.append(dict(
+            repo="usfs_rda", source_id=x["DOI"].lower(), member_node="", doi=norm_doi(x["DOI"]),
+            url=((x.get("resource") or {}).get("primary") or {}).get("URL") or x.get("URL"),
+            title=as_text((x.get("title") or [""])[:1]), abstract=re.sub(r"<[^>]+>", " ", as_text(x.get("abstract"))),
+            keywords=as_text(x.get("subject")), authors=as_text([f"{a.get('given', '')} {a.get('family', '')}".strip() or a.get("name") for a in x.get("author", [])]),
+            subjects="", published="-".join(f"{v:02d}" for v in issued if v) if issued and issued[0] else as_text((x.get("created") or {}).get("date-time"))[:10],
+            begin="", end="", w=None, s=None, e=None, n=None,
+            licence=licence_label(as_text([l.get("URL") for l in x.get("license", [])][:1])),
+            edi_key=None, neon_key=None, neon_site=None, gbif_key=None, pr_records=None))
+
+# Neotoma: one row per dataset. Neotoma datasets have no title of their own; the row's title is built from the
+# record's site name, dataset type and dataset id, the way Neotoma Explorer names them. The site's point is the extent.
+for j in pages("neotoma"):
+    for x in j["data"]:
+        st = x["site"]
+        pt = json.loads(st["geography"]) if st.get("geography") else {}
+        lon, lat = (pt.get("coordinates") or [None, None])[:2] if pt.get("type") == "Point" else (None, None)
+        for ds in st.get("datasets", []):
+            dois = ds.get("doi") or []
+            rows.append(dict(
+                repo="neotoma", source_id=str(ds["datasetid"]), member_node=as_text(ds.get("database")),
+                doi=norm_doi(dois[0]) if dois else None, url=f"https://data.neotomadb.org/{ds['datasetid']}",
+                title=f"{st.get('sitename')}: {ds.get('datasettype')} (Neotoma dataset {ds['datasetid']})",
+                abstract=as_text([st.get("sitedescription"), st.get("collectionunit"), ds.get("database")]),   # placed by its point, not by text
+                keywords=as_text(ds.get("datasettype")), authors=as_text([c.get("contactname") for c in ds.get("datasetpi") or []]),
+                subjects="", published="", begin="", end="",
+                w=lon, s=lat, e=lon, n=lat, licence=None,   # Neotoma's API gives no licence per dataset: NA, never guessed
+                edi_key=None, neon_key=None, neon_site=None, gbif_key=None, pr_records=None))
 
 # GBIF reference list: facet pages give dataset keys + Puerto Rico record counts; registry records give the rest.
 gbif_counts = {c["name"]: c["count"] for j in pages("gbif") for c in (j["facets"][0]["counts"] if j.get("facets") else [])}
@@ -603,7 +700,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     inc = grp[grp["decision"] == "included"]
     home = inc.iloc[0] if len(inc) else grp.iloc[0]
     neon_sites = sorted(grp["neon_site"].dropna().unique())
-    routes = [dict(repository=r.repo + (f" ({r.member_node})" if r.repo == "dataone" and r.member_node else ""),
+    routes = [dict(repository=r.repo + (f" ({r.member_node})" if r.repo in ("dataone", "datacite") and r.member_node else ""),
                    id=r.source_id, url=r.url) for r in grp.drop_duplicates(["repo", "source_id"]).itertuples()]
     if has(home.neon_key):   # collapse NEON monthly packages: keep one route per site, not hundreds
         routes = [dict(repository="NEON", id=home.neon_key, url=f"https://data.neonscience.org/data-products/{home.neon_key}")]
@@ -611,6 +708,8 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
     licence_source = "search results" if licences else None
     if not licences and home.source_id in lic04:   # search results had none: use the home record's own metadata
         licences, licence_source = [lic04[home.source_id]], "home metadata (step 04)"
+    elif not licences and (other := sorted(x for x in grp["source_id"] if x in lic04)):   # else another copy's metadata (same dataset)
+        licences, licence_source = [lic04[other[0]]], "copy metadata (step 04)"
     entry_key = home.doi if has(home.doi) else \
         f"{home.repo}:{home.neon_key if has(home.neon_key) else home.edi_key if has(home.edi_key) else home.source_id}"
     entries.append({
@@ -618,7 +717,7 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         "title": re.sub(r"\s+\b(LAJA|GUAN|GUIL|CUPE)\b.*$", "", home.title) if has(home.neon_key) else home.title,
         "doi": home.doi if has(home.doi) else None,
         "url": f"https://doi.org/{home.doi}" if has(home.doi) else home.url,
-        "home_repository": home.repo if home.repo != "dataone" else f"dataone ({home.member_node})",
+        "home_repository": f"{home.repo} ({home.member_node})" if home.repo in ("dataone", "datacite") else home.repo,
         "home_id": home.source_id,
         "access_routes": routes,
         "scope": home.scope,
