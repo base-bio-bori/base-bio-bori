@@ -193,7 +193,7 @@ def licence_label(v) -> str | None:
     t = as_text(v).lower()
     if not t:
         return None
-    if "publicdomain/zero" in t or "cc0" in t or "waived all rights" in t:
+    if "publicdomain/zero" in t or "cc0" in t or "cc-zero" in t or "waived all rights" in t:   # «cc-zero»: Zenodo's id
         return "CC0-1.0"
     m = re.search(r"licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", t) or re.search(r"cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)", t)
     if m:

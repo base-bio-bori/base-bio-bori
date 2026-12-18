@@ -4264,4 +4264,89 @@ overrides:
     note: Clinical bioequivalence study; Puerto Rico only a tablet factory
     decided_by: project lead (confirmed Claude's drafts)
     date: '2026-12-18'
-
+  # 2026-12-18: 11 rulings from logs/phase2/2026-12-18_same_title_draft_rulings.csv
+  - repo: dataone
+    source_id: sha256:3357bf3e5da2040cc0ab578265b869226fa5916fcc5d1807fdced9c9a8c1f21b
+    action: same_as
+    same_as:
+    - dataone sha256:f08b9d5dfe4c32fcd3059704e17b4243dedd6c1d683261d824bf192c0413fa4c
+    note: Two DataONE copies of BCO-DMO dataset 3720 (one with its DOI 10.1575/1912/bco-dmo.3720.1, one without); same extent and abstract
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:f08b9d5dfe4c32fcd3059704e17b4243dedd6c1d683261d824bf192c0413fa4c
+    action: same_as
+    same_as:
+    - dataone 10.1575/1912/bco-dmo.3720.1
+    note: Two DataONE copies of BCO-DMO dataset 3720 (one with its DOI 10.1575/1912/bco-dmo.3720.1, one without); same extent and abstract
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.14288/1.0397771
+    action: same_as
+    same_as:
+    - dataone 10.5683/sp2/km7mvg
+    note: Same «Data from:» paper in Dryad (10.5061/dryad.fq18t, also listed on Zenodo), UBC Abacus (10.14288) and Borealis (10.5683); same abstract. Dryad as home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:55adafe93719df37a92dcd8ed2e9f65bab20f8ed39e677fa87300bf8343e5afc
+    action: same_as
+    same_as:
+    - datacite 10.14288/1.0397771
+    note: Same «Data from:» paper in Dryad (10.5061/dryad.fq18t, also listed on Zenodo), UBC Abacus (10.14288) and Borealis (10.5683); same abstract. Dryad as home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: zenodo
+    source_id: '4934017'
+    action: same_as
+    same_as:
+    - dataone 10.5683/sp2/km7mvg
+    - datacite 10.14288/1.0397771
+    note: Same «Data from:» paper in Dryad (10.5061/dryad.fq18t, also listed on Zenodo), UBC Abacus (10.14288) and Borealis (10.5683); same abstract. Dryad as home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: datacite
+    source_id: 10.14288/1.0397700
+    action: same_as
+    same_as:
+    - dataone 10.5683/sp2/gkxlun
+    note: Same «Data from:» paper deposited at UBC (Abacus, 10.14288) and Borealis (10.5683, via DataONE); same abstract
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:15b5e7581c1450939d202a6b74633a86ff2e7e8226f87858bc2df6256e2d7fb0
+    action: same_as
+    same_as:
+    - datacite 10.14288/1.0397700
+    note: Same «Data from:» paper deposited at UBC (Abacus, 10.14288) and Borealis (10.5683, via DataONE); same abstract
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: a72be3578fe653ab326b9bcd78f07ca1
+    action: keep
+    note: Two PANGAEA DOIs (249358, 250026) for the same drill hole; PANGAEA gives each submitted table its own DOI, so likely different sample series or authors. Low confidence
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: e3bd0fff18af96e7a07d75e15e0d143c
+    action: keep
+    note: Two PANGAEA DOIs (249358, 250026) for the same drill hole; PANGAEA gives each submitted table its own DOI, so likely different sample series or authors. Low confidence
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: dataone
+    source_id: sha256:2694155a6a0e4cde1267e6fb4388f4d22190f91b3f0553aba429968972b24d32
+    action: same_as
+    same_as:
+    - figshare 10.6084/m9.figshare.21757118
+    note: Dryad dataset (10.5061/dryad.573n5tbbr) and the journal's figshare supplement (Taylor & Francis) of the same paper; same sites and abstract. Dryad as home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'
+  - repo: figshare
+    source_id: 10.6084/m9.figshare.21757118
+    action: same_as
+    same_as:
+    - dataone 10.5061/dryad.573n5tbbr
+    note: Dryad dataset (10.5061/dryad.573n5tbbr) and the journal's figshare supplement (Taylor & Francis) of the same paper; same sites and abstract. Dryad as home
+    decided_by: project lead (confirmed Claude's drafts)
+    date: '2026-12-18'

@@ -368,3 +368,7 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `catalog/overrides.yaml`: 647 rulings; two new actions (`same_as`, `keep`) documented in its header.
 - `logs/phase2/2026-12-18_borderline_draft_rulings.csv`: the project lead's reviewed version.
 - Catalog and `site/data/` rebuilt (steps 04, 05, 03, 11).
+
+## 2026-12-18 11:48 AST — Same-title rulings
+- `catalog/overrides.yaml`: 11 more rulings (658 in all). New `logs/phase2/2026-12-18_same_title_draft_rulings.csv`.
+- Catalog and `site/data/` rebuilt (steps 03, 11).
