@@ -1233,3 +1233,42 @@ Asked: make sure the common environmental and biodiversity repositories are incl
 - Removed as redundant: «Haz clic en el mapa…» (the «Explorar el mapa» button), the GBIF-only note under the map (the
   legend says «Registros en GBIF»), the counting note under the groups, and «Las ubicaciones de especies sensibles se
   generalizan» from the footer of every page (the Acerca page explains it; the footer links to it).
+
+## 2026-12-18 12:24 AST — Data cleanup: licences from more home records, unsure links rechecked, dead links point to a copy
+- **Licences (step 04 widened):** entries with no licence whose home is DataCite or the Forest Service archive are now
+  read too: DataCite's own record (rightsList, which gains licences over time), the EML in DataONE for KNB and EDI
+  DOIs, the Forest Service FGDC metadata, and for EPA the data.gov page DataCite points to. «no indicada» 171 → 149.
+  - Forest Service (8, incl. the seedling census that lost its licence today): «These data were collected using
+    funding from the U.S. Government and can be used without additional permissions or fees.» Kept verbatim.
+  - EPA (13): each record names https://pasteur.epa.gov/license/sciencehub-license.html, which says EPA data are «by
+    default in the public domain» (17 U.S.C. § 105). Labelled «U.S. public domain (EPA Data License)».
+  - IEDA (1, CC-BY-SA-4.0 now in DataCite), KNB (2, intellectualRights).
+  - **Not done, on purpose:** no licence inferred from a U.S. federal publisher. Some datasets at NCEI or USGS are by
+    non-federal authors, and their records carry disclaimers only. They stay «no indicada».
+  - **Fixed:** FGDC use constraints were read whole and always counted, so «None. Users are advised…» and an
+    acknowledgement request (USGS) were shown as licences. Now only a sentence with rights wording counts (2 back to
+    «no indicada»).
+  - Left: Data MIRRI 89 (the host its DOIs point to, 147.156.5.176:8080, does not answer), NCEI 31, USGS 8,
+    BOLD 3, OBIS 3, others 15.
+- **Links:** step 05 can recheck the «no comprobable» links of the day (`RECHECK_UNSURE`). 9 USGS/CASC links that
+  failed with HTTP 500 now work (no comprobable 122 → 113). Left: Data MIRRI 89 (timeouts), BCO-DMO 14 (bot check;
+  the site works in a browser), 403 6, NC State Museum 4 (connection refused).
+- **Dead links (22):** the site now offers a copy of the same dataset held by an aggregator, «ábrelo en GBIF» (20)
+  or DataONE (1). Not another page of the same publisher: the CASC entry's ScienceBase item is gone too, so it has
+  none. The OBIS-SEAMAP DOIs (21) stay as they are; the publisher was told on 2026-12-17.
+- **Data MIRRI:** the 89 culture-collection strains (titles like «MIRRI0040965») are grouped as a series, «Data
+  MIRRI: culture-collection strains», so a list shows what they are. Titles unchanged (as published).
+- **Island-wide layers:** design brainstorm in `logs/design/2026-12-18_layers_brainstorm.md`; no decision yet.
+
+## 2026-12-18 13:32 AST — Island-wide layers: first design choices
+From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by the project lead:
+- **Own page,** «Capas de toda la isla», reached from the homepage section and one line on Explorar. Not a result
+  group in Explorar: layers are the same for every place picked.
+- **A curated set of about 25–40,** the best one or two per theme, each checked by hand for coverage of every island
+  (Puerto Rico, Vieques, Culebra, Mona, Desecheo, cays), DOI and licence. Common global products included, marked.
+- **Getting your area:** copyable R and Python code that reads a cloud-served layer remotely and clips it to the
+  archipelago, a municipio or the Explorar selection; other layers get steps to download from the source.
+- **A small static picture of each layer** over the archipelago, made once by us where the licence allows (chosen
+  over none; recommended was none at first). It is a preview image, not the data: the site still hosts no layer.
+- Still proposed, not yet confirmed: layers as entries of the same catalog with a few layer fields (G1); the theme
+  chips in the brainstorm; no live map from source map services (a third-party request from the visitor's browser).

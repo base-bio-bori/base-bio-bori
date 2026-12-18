@@ -806,6 +806,8 @@ cat = pd.DataFrame(entries)
 #   - a paper's parts:  "Supplementary material 2 from: <citation>", "TABLE 1 in <title>", "APPENDIX 3 in <title>"
 #   - EcoTrends series: "<site> site, station <station>, study of <study> of <taxon> in units of <units> on a <t> timescale"
 #     grouped by site + study + units (Inside/Outside of a count circle are one survey) + timescale.
+#   - Data MIRRI strains: "MIRRI0040965", one culture-collection strain per DOI (2026-12-18). The bare number says
+#     nothing in a list; the series names what they are.
 PART_RE = re.compile(r"^(?:supplementary (?:material|data|file|table)s?|table|appendix|figure|fig\.)\s*\d*\s*(?:from|in|for)\s*:?\s*(.+)$", re.I)
 ECO_RE = re.compile(r"^(.+?) site, station .+?, study of (.+?) of .+? in units of (.+?) on an? (\w+) timescale$", re.I)
 
@@ -818,6 +820,8 @@ def series_of(title: str) -> tuple[str | None, str | None]:
         units = re.sub(r"(Inside|Outside)Of", "", m.group(3))
         return f"ecotrends:{m.group(1)}|{m.group(2)}|{units}|{m.group(4)}".lower(), \
                f"EcoTrends, {m.group(1)}: {m.group(2)} ({units}, {m.group(4)})"
+    if re.fullmatch(r"MIRRI\d+", title.strip()):
+        return "mirri:strains", "Data MIRRI: culture-collection strains"
     return None, None
 
 

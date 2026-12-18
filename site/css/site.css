@@ -297,6 +297,7 @@ a.preview:hover .coast { stroke: var(--mark-ink); }
 .grp li .n small { display: block; font-size: 12px; color: var(--soft); line-height: 1.3; }
 .grp li p { grid-column: 1 / -1; font-size: 13.5px; color: var(--soft); line-height: 1.5; }
 .grp li .dead { color: #B23A00; }
+.grp li p > a { color: var(--ink); border-bottom: 1px solid #BDBDBD; }   /* «ábrelo en GBIF» after a dead link */
 .grp .empty { padding: 16px 0; color: var(--soft); font-size: 15px; border-bottom: 1px solid var(--hair); display: block; }
 .more { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; padding: 4px 0; font-size: 16px; font-weight: 300; color: var(--soft); font-style: italic; }
 .more:hover { color: var(--mark-ink); }
