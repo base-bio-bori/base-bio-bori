@@ -1,0 +1,22 @@
+// Cloudflare Worker for basebiobori.org: a static site, no server code.
+// Cloudflare's Git integration deploys main with `npx wrangler deploy` and builds every other branch
+// with `npx wrangler preview`. Until 2026-12-17 there was no config here: `deploy` generated one on
+// each run (same settings as below, but with that day's compatibility date), and `preview` failed for
+// lack of a `previews` block. See logs/DECISIONS.md 2026-12-17.
+{
+  "name": "basebio-bori",
+  // Fixed runtime date, so a deploy behaves the same whatever day it runs. Raise it on purpose.
+  "compatibility_date": "2026-12-16",
+  // Worker logs (request address, status, time), kept by Cloudflare for up to 7 days, as the privacy
+  // section of Acerca de / About says. Same as the generated config.
+  "observability": {
+    "enabled": true
+  },
+  // Everything the site serves is in site/.
+  "assets": {
+    "directory": "site"
+  },
+  // Each non-main branch gets a preview copy at its own URL (reachable by anyone with the link).
+  // Empty: previews take the settings above.
+  "previews": {}
+}
