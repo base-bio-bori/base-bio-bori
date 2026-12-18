@@ -4,6 +4,8 @@
 //           islands it covers, and links to its source. Layers that can be read from the cloud also get R and
 //           Python code that clips them to the archipelago or one municipio.
 // Inputs  : ../data/capas.json (scripts/11_build_site_data.py, from catalog/layers.yaml, kept by hand)
+//           ../data/capas_imagenes.json and ../img/capas/<id>.webp (scripts/13_build_layer_previews.py): a small
+//           picture of each layer that has one, with what it shows and its legend. Optional: without it, no pictures.
 //           ../data/pr_municipios.geojson (step 01), loaded only when a code panel is first opened, for the names
 //           and extents of the municipios
 // Language: runs site/capas/ (Spanish) and site/en/layers/ (English); t(es, en) picks the text.
@@ -174,13 +176,39 @@ function openCode(det, L) {
   }).catch(err => { body.textContent = t('No se pudieron cargar los municipios.', 'Could not load the municipios.'); console.error(err); });
 }
 
+// ── The picture: one variable of the layer over the archipelago, its legend in words and colours ─────────────
+// The legend is HTML, not part of the picture, so it reads in either language and at any size.
+function legendHTML(g) {
+  const lab = (es, enS) => esc(t(es, enS));
+  if (g.kind === 'ramp') return `<p class="lg"><span class="lg-n">${esc(g.lo)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${g.stops.join(',')})"></span><span class="lg-n">${esc(g.hi)}</span> <span class="lg-u">${lab(g.unit_es, g.unit_en)}</span></p>`;
+  if (g.kind === 'diverging') return `<p class="lg"><span class="lg-n">${esc(g.lo)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${[...g.sea].reverse().join(',')})"></span><span class="lg-n">${esc(g.mid)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${g.land.join(',')})"></span><span class="lg-n">${esc(g.hi)}</span> <span class="lg-u">${lab(g.unit_es, g.unit_en)}</span></p>`;
+  return `<p class="lg lg-cl">${g.items.map(i => `<span><i class="${g.kind === 'lines' ? 'ln' : ''}" style="background:${esc(i.c)}"></i>${lab(i.es, i.en)}</span>`).join('')}</p>`;
+}
+function pictureHTML(L, P) {
+  if (!P) return '';
+  const notes = [
+    P.grouped ? t('Colores: las clases de la capa, agrupadas por nosotros; la leyenda completa está en la fuente.',
+                  "Colours: the layer's classes, grouped by us; the full legend is at the source.") : '',
+    P.units ? t(`${P.units} unidades en la capa; aquí, por edad.`, `${P.units} units in the layer; here, by age.`) : '',
+    P['pic_note_' + t('es', 'en')] || '',
+    P.no_licence ? t('La fuente no indica licencia.', 'The source states no licence.') : '',
+    P['credit_' + t('es', 'en')] || '',
+  ].filter(Boolean);
+  return `<figure class="capa-pic">
+    <img src="${ROOT}${esc(P.img)}" width="${P.w}" height="${P.h}" loading="lazy" decoding="async"
+         alt="${esc(t(P.what_es, P.what_en))}: ${esc(L.title)}">
+    <figcaption><strong>${esc(t(P.what_es, P.what_en))}</strong>${legendHTML(P.legend)}${notes.length ? `<small>${notes.map(esc).join(' ')}</small>` : ''}</figcaption>
+  </figure>`;
+}
+
 // ── The list ───────────────────────────────────────────────────────────────────
-function layerHTML(L) {
+function layerHTML(L, P) {
   const lang = t('es', 'en');
   const link = L.doi ? `<a class="doi" href="https://doi.org/${esc(L.doi)}">doi:${esc(L.doi)}</a>` : '';
   const facts = [en(L.resolution), en(L.years), en(L.crs)].map(esc).join(' · ');
   const lic = L.licence ? esc(L.licence) : `<span class="nolic">${t('no indicada', 'not stated')}</span>`;
-  return `<li id="${esc(L.id)}">
+  return `<li id="${esc(L.id)}"${P ? ' class="has-pic"' : ''}>
+    <div class="capa-text">
     <div class="capa-head"><a href="${esc(L.url)}"><strong>${esc(L.title)}</strong></a>${
       L.scope === 'global' ? ` <span class="tagg">${t('mundial', 'global')}</span>` : ''}</div>
     <p class="capa-about">${esc(L['about_' + lang])}</p>
@@ -190,10 +218,13 @@ function layerHTML(L) {
     ${L['note_' + lang] ? `<p>${esc(L['note_' + lang])}</p>` : ''}
     <p class="capa-acc">${L.access.map(a => `<a href="${esc(a.url)}">${esc(en(a.label))}</a>`).join('')}</p>
     ${L.code ? `<details class="capa-code"><summary>${t('Código para recortarla (R o Python)', 'Code to clip it (R or Python)')}</summary><div class="code-body"><p class="loading">${t('Cargando…', 'Loading…')}</p></div></details>` : ''}
+    </div>
+    ${pictureHTML(L, P)}
   </li>`;
 }
 
-getJSON('data/capas.json').then(D => {
+// The pictures are optional: if their file is missing, the list still shows, without them
+Promise.all([getJSON('data/capas.json'), getJSON('data/capas_imagenes.json').catch(() => ({ layers: {} }))]).then(([D, PICS]) => {
   const byTheme = THEMES.map(([k, es, enName]) => ({ k, name: t(es, enName), layers: D.layers.filter(L => L.theme === k) }))
                         .filter(g => g.layers.length);
   // Theme chips: one row that filters the list; «Todas» shows every theme
@@ -201,7 +232,7 @@ getJSON('data/capas.json').then(D => {
   $('themes').innerHTML = `<button type="button" class="chip" aria-pressed="true" data-k="">${t('Todas', 'All')} <small>${D.layers.length}</small></button>`
     + byTheme.map(g => `<button type="button" class="chip" aria-pressed="false" data-k="${g.k}">${esc(g.name)} <small>${g.layers.length}</small></button>`).join('');
   $('list').innerHTML = byTheme.map(g => `<section class="capa-grp" data-k="${g.k}"><h2>${esc(g.name)} <span>${g.layers.length}</span></h2><ol>${
-    g.layers.map(layerHTML).join('')}</ol></section>`).join('')
+    g.layers.map(L => layerHTML(L, PICS.layers[L.id])).join('')}</ol></section>`).join('')
     + `<p class="capa-foot">${t(
       `${D.layers.length} capas revisadas a mano en su fuente (${esc(D.layers[0].checked)}). «Sin confirmar» quiere decir que la fuente no lo dice; no que falte. Para proponer una capa, abre un issue en <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a>.`,
       `${D.layers.length} layers checked by hand at their source (${esc(D.layers[0].checked)}). «Not confirmed» means the source does not say; not that it is missing. To suggest a layer, open an issue on <a href="https://github.com/base-bio-bori/base-bio-bori/issues">GitHub</a>.`)}</p>`;

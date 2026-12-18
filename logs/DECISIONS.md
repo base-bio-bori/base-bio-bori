@@ -1377,3 +1377,59 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
 - Measured, both languages: the two titles on one line, level, at every width from 1180 px; the hint fits from
   320 to 2560 px; the map fully in view on arrival on desktops. The extra white space puts «4.3 millones…» just
   below the fold on some laptop windows (e.g. 1366×768); it is in view at 1440×900 and 1920×1080.
+
+## 2026-12-18 15:44 AST — Layer pictures on Capas: 16 of 25 drawn
+- **Downloads approved by the project lead** (2026-12-18): groups A (remote reads), B (92 MB of small files) and C
+  (the two Helmer archives, 1.46 GB); 1.37 GB in `D:\basebiobori_data\raw\layers\`. Layers with no stated licence
+  get a picture too, with «La fuente no indica licencia» under it (project lead's choice).
+- **What a picture is:** one variable of the layer, 960 × 254 px (shown at about half), on the site map's extent and
+  stretch (lon/lat, x × cos 18.2°), so the islands sit in the same place in every picture. Land the layer does not
+  cover stays light grey, so gaps show (C-CAP and PRISM leave Mona and Desecheo grey). The legend is HTML under the
+  picture, in both languages; the picture has no text, except PRISM's notice, which its terms require on the image
+  itself («Copyright ©<year>, PRISM Group, Oregon State University, https://prism.oregonstate.edu, map created
+  <date>»), with the data access date in the caption.
+- **Colours:** magnitudes in one hue, light → dark (teal for most; earth tones for height, blues for depth, red for
+  tree-cover loss). Ramp ends are the 2nd and 98th percentiles (99.5th for height), shown as «≤» / «≥», so a few
+  extreme cells don't flatten the picture. Land cover (C-CAP, WorldCover, Helmer formations) is grouped into the same
+  few families (urban, crops and pasture, shrubland, forest, wetland and mangrove, bare, water), said under each
+  picture; the forest formations keep three forest groups by climate (dry, moist, cloud), the point of that map.
+  Class names come from each publisher (STAC records for C-CAP and WorldCover; the class list in RDS-2023-0022).
+- **What each shows:** PRISM annual rainfall; CHELSA mean annual temperature (file scale 0.1, offset −273.15);
+  3DEP 1/3″ elevation; CUDEM depth and elevation; WorldCover 2021 and C-CAP 2010 land cover; Helmer forest
+  formations, forest age (2001) and aboveground biomass (t/ha); Hansen tree-cover loss 2001–2025 as the share of
+  each picture cell lost (Hansen's term «tree cover loss», which includes storm damage, not «deforestation»);
+  NCCOS seafloor habitats; karst rocks and geologic units by age; WBD HU8 and HU12 watersheds; NHD streams and
+  water bodies; PAD-US 4.1 by GAP status (the fee polygons already downloaded on 2026-12-17).
+- **Found while drawing:** the PRISM rainfall grid is stored as mm × 100 (its metadata: «mm*100»), so a first
+  legend read 787–2,787 as 78,725–278,689 mm; corrected. The PRISM grid ends at 67.32° W (its own header), so it
+  covers neither Mona nor Desecheo: `layers.yaml` changed from «?» to «no» for both. The geology Mona sheet has
+  provinces, no map units, so Mona stays grey there. Five NCCOS polygons have unclosed rings; closed by shapely,
+  none dropped. GDAL's .e00 polygon reader took over 10 minutes per sheet; polygons are built from arcs and labels
+  instead (seconds).
+- **No picture yet (9):** Daymet, USGS WRF, GEBCO, SSURGO, USFS tree canopy cover (routes found, need approval to
+  download); PR GAP (only on Earth Engine, needs an account); 3DEP 1 m (would look like the 1/3″ picture); Landsat
+  and Sentinel-2 (a cloud-free composite is a project of its own). The geology picture lacks Vieques and Culebra:
+  their sheet (`vieques.e00`, 0.16 MB) was not in the approved list.
+- **Rejected:** colours from each file's own colour table (C-CAP's is garish and differs from NOAA's usual one;
+  families read the same across maps); legends baked into the pictures (not bilingual, unreadable at half size).
+
+## 2026-12-18 16:18 AST — Layer pictures: second batch, 20 of 25 drawn
+- **Downloads approved by the project lead** (2026-12-18, «Yes, download them»): `vieques.e00` (0.16 MB), USFS tree
+  canopy cover 2025 (9.1 MB), a GEBCO_2026 clip by OPeNDAP (0.68 MB as text), and 17 chunks of the USGS WRF Zarr store
+  (28.3 MB). SSURGO is drawn from gNATSGO (July 2020, CC0), read remotely: nothing stored.
+- **GEBCO:** depth and elevation on the same two ramps as CUDEM (blues below 0 m, earth tones above), interpolated
+  (bilinear) because its 15″ cells are coarser than the picture.
+- **USGS WRF:** mean annual rainfall of the historical run, 1985–2005 (months 0–251, checked against the store's own
+  time axis), WRF driven by CESM (one of the two driving models in the store; CNRM not drawn). Its grid is curved, so
+  each picture pixel takes the nearest model cell (≈ 2 km); no interpolation, so the blocks show the model's real
+  resolution. No month is missing. The model grid covers the sea and Desecheo, so Desecheo has colour here although
+  `layers.yaml` says WRF does not cover it as an island; left as is (the picture shows the grid, the entry describes
+  the island).
+- **SSURGO:** soil organic carbon to 1 m (gNATSGO `soc0_100`, g C/m² ÷ 1000 → kg C/m²), the one gNATSGO variable
+  most readers will recognise; the caption says it is gNATSGO 2020, not the live SSURGO. Mona is only 8 % covered and
+  Desecheo not at all; they show grey.
+- **Tree canopy cover:** % cover 2025, 0–100 on one teal ramp; values above 100 (the file's codes) left out.
+- **Geology:** the Vieques sheet (it also covers Culebra) has only provinces (PROV), no map units, like Mona. A note
+  under the picture now says so in both languages; those islands stay grey.
+- **Still no picture (5):** Daymet (needs an Earthdata Login account, the project lead's to create), PR GAP (Earth
+  Engine only), 3DEP 1 m (same look as 1/3″), Landsat and Sentinel-2 (a composite is a project of its own).

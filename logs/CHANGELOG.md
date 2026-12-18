@@ -410,3 +410,21 @@ Append-only record of structural changes (created, archived, moved, renamed).
   placeholder is now the examples.
 - `site/css/site.css`: `.try` rules removed (used only on the homepage); shared title style for both columns;
   more space under the headline and above the row. `README.md`: homepage description.
+
+## 2026-12-18 15:44 AST — Layer pictures for Capas (new step 13)
+- New `scripts/13_build_layer_previews.py`: downloads layer files to `D:\basebiobori_data\raw\layers\`, builds
+  `D:\basebiobori_data\derived\layers\usgs_geology_ofr98-38_pal.gpkg`, writes `site/img/capas/<id>.webp` (16) and
+  `site/data/capas_imagenes.json`. No renumbering: it comes after step 12 and feeds only the Capas page.
+- `site/js/capas.js`, `site/css/site.css`: each layer with a picture shows it beside its text (under it on phones),
+  with its legend. Without `capas_imagenes.json` the page still works, with no pictures.
+- `catalog/layers.yaml`: PRISM covers neither Mona nor Desecheo («no»); `site/data/capas.json` rebuilt (step 11).
+- READMEs: project (step 13, Capas, `img/capas/`), `D:\basebiobori_data\README.md` (`raw/layers/`),
+  `D:\basebiobori_data\derived\README.md` (the geology GeoPackage).
+
+## 2026-12-18 16:18 AST — Layer pictures: 4 more (GEBCO, WRF, SSURGO via gNATSGO, USFS tree canopy)
+- `scripts/13_build_layer_previews.py`: second batch of downloads (vieques.e00, USFS TCC zip, a GEBCO OPeNDAP clip,
+  17 WRF Zarr chunks) to `D:\basebiobori_data\raw\layers\`; four new drawings; geology now reads five sheets
+  (`D:\basebiobori_data\derived\layers\usgs_geology_ofr98-38_pal.gpkg` rebuilt, 8,301 polygons); new pinned deps
+  numcodecs 0.17.1 and scipy 1.18.1.
+- `site/js/capas.js`: a picture can carry its own note (`pic_note_es` / `pic_note_en` in `capas_imagenes.json`).
+- `site/img/capas/`: 20 pictures. READMEs updated (project, `D:\basebiobori_data\README.md`, `derived\README.md`).
