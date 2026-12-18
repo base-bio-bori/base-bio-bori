@@ -1161,3 +1161,30 @@ Asked: make sure the common environmental and biodiversity repositories are incl
 - **Result:** 1,854 → 1,936 entries (82 added: 62 through DataCite, 12 Neotoma, 7 Forest Service, 1 tDAR); none removed,
   no entry_id changed; 187 entries gained access routes.
 
+
+## 2026-12-18 10:23 AST — Invasive-species list assembled from two sources; Neotoma licence; borderline rulings drafted
+- **Invasive species (user asked to build the list):** no official list covers Puerto Rico, so one is assembled. A
+  species is on it when either source names it invasive in Puerto Rico; each species keeps its sources.
+  - Animals: DRNA Regulation 6765 (2004), Appendix 2A «animales invasores (dañinos)», plus Administrative Orders
+    2024-05 (Boa constrictor, Malayopython reticulatus, Xenochrophis vittatus, Python regius, Thamnophis sirtalis
+    added) and 2024-06 (Iguana iguana declared invasive). Hand transcription; «cocodrilos y caimanes» read as
+    Crocodylidae and Alligatoridae; conditions kept (cats only in reserves, refuges and state forests).
+  - Plants: Rojas-Sandoval & Acevedo-Rodríguez (2015), Biol. Invasions 17:149–163, Table S2, rows coded PR or PRVI
+    (175 of 176; Erythrina variegata is printed «VI» and left out).
+  - Rejected as evidence of invasion: Appendix 2B (an import ban; many plants not in PR), federal injurious-wildlife
+    and noxious-weed lists (not about PR), the freshwater-fish review (no per-species status in PR), Zimmerman et al.
+    2021 (El Yunque only; could be added later as a third source).
+  - Built in step 08 (renamed `08_build_species_lists.py`) as list B, written to its own file. It never feeds the
+    sensitive list: an invasive species is mapped like any other. Result: 196 GBIF species, 194 with PR records.
+  - Offered on Explorar as a ready-made list «especies invasoras» (code `INVASORAS`); sources on the About pages.
+  - Known gap: invertebrates, fish and marine species are barely covered. Said on the About pages.
+- **Neotoma licence:** CC BY 4.0 for every Neotoma dataset, from its Data Use and Embargo Policy v.2025 (approved
+  2025-03-27; https://www.neotomadb.org/data/data-use-and-embargo-policy, read 2026-12-18). Step 03 records it as
+  `repository policy (…)`. 12 entries.
+- **Link check (step 05, 2026-12-18), all 1,936 entries:** activo 1,871, no comprobable 43, sin acceso 22 (12 GBIF,
+  9 OBIS-SEAMAP through DataONE, 1 CASC DataCite DOI). Recorded only; no entry removed (protection D).
+- **Borderline queue:** rulings drafted by Claude for all 647 rows from title, publisher and abstract excerpt, in
+  `logs/phase2/2026-12-18_borderline_draft_rulings.csv`: include 240, exclude 253, phase4 57, same dataset 53,
+  different 7, unsure 37. **Not applied:** they go into `catalog/overrides.yaml` only after the project lead
+  confirms them. Step 03's borderline CSV now carries `publisher`, `same_title_as` and `context` (abstract excerpt).
+  Open: «same dataset» rulings need a merge action in overrides (step 03 has include / exclude / phase4 only).

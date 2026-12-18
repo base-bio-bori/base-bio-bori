@@ -726,7 +726,8 @@ const words = t => norm(t).replace(/[^a-z0-9]+/g, ' ').trim();
 // Index rows: [id, scientific name, [Spanish], [English], PR records, group, rank, IUCN, [lists]]. Every word typed must
 // start a word of one name. Exact names first, then names that start with what was typed, then by records.
 const LIST_LABEL = { 'ESA': 'ESA', 'FWS-SOC': t('FWS especie de interés', 'FWS species of concern'), 'DRNA-6766': t('DRNA Reglamento 6766', 'DRNA Regulation 6766'),
-                     'PRSWAP-2025': t('DRNA prioridad de conservación (borrador 2025)', 'DRNA conservation priority (2025 draft)') };
+                     'PRSWAP-2025': t('DRNA prioridad de conservación (borrador 2025)', 'DRNA conservation priority (2025 draft)'),
+                     'INVASORAS': t('especies invasoras', 'invasive species') };
 const statusText = c => [c.iucn ? `${t('UICN', 'IUCN')} ${c.iucn}` : '', ...(c.lists || []).map(l => LIST_LABEL[l] || l)].filter(Boolean).join(' · ');
 const SP_KIND_WORDS = new Set(['pajaro', 'pajaros', 'ave', 'aves', 'arbol', 'arboles', 'planta', 'plantas', 'pez', 'peces',
                                'bird', 'birds', 'tree', 'trees', 'plant', 'plants', 'fish']);   // accents already removed by words()

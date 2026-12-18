@@ -50,6 +50,7 @@ NAME_PREFIX_LEN = 3            # name slices are keyed by the first 3 letters of
                                # 2 letters made slices of up to 410 KB («de», «co»), 3 keeps them small
 NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "or"]   # filler words: no slice of their own (they would hold
                                # most names); the site reads this list from meta.json and never picks a slice by them
+INVASIVE_LIST = "INVASORAS"    # code of the invasive-species ready-made list (step 08, list B; DECISIONS 2026-12-18)
 READY_LISTS = ["ESA", "DRNA-6766", "PRSWAP-2025"]   # step-08 lists offered as ready-made lists on Explorar (FWS species of concern
                                # left out: not a protection status, and fewer buttons keep the panel plain)
 FUZZY_MIN_LEN = 4              # typo-tolerant search: only words this long go in species/words.json (shorter ones need an exact start)
@@ -74,6 +75,7 @@ OUT = PROJECT_ROOT / "site" / "data" / "catalog.json"
 OUT_GRID = PROJECT_ROOT / "site" / "data" / "grid.json"
 SPECIES_DIR = Path(r"D:\basebiobori_data\derived\gbif_species")
 SENSITIVE_DIR = Path(r"D:\basebiobori_data\derived\sensitive_lists")
+INVASIVE_DIR = Path(r"D:\basebiobori_data\derived\invasive_lists")
 NAMES_DIR = Path(r"D:\basebiobori_data\derived\common_names")
 OUT_SPECIES = PROJECT_ROOT / "site" / "data" / "species"
 RAW_GRID_DIR = Path(r"D:\basebiobori_data\raw\gbif_grid")
@@ -146,6 +148,10 @@ assert sens_files or not SPX, "species index found but no sensitive-species list
 SENS = json.loads(sens_files[-1].read_text(encoding="utf-8"))["species"] if sens_files else {}
 if sens_files:
     print(f"{now()} 🛡️ sensitive lists: {sens_files[-1].name} ({len(SENS):,} species)")
+# Invasive species in Puerto Rico (step 08, list B): only a ready-made list. It never touches sensitivity.
+inv_files = sorted(INVASIVE_DIR.glob("invasive_*[0-9].json"))
+INV = json.loads(inv_files[-1].read_text(encoding="utf-8")) if inv_files else None
+print(f"{now()} 🌵 invasive list: {inv_files[-1].name + f' ({len(INV["species"]):,} species)' if INV else 'none yet (run step 08)'}")
 # More common names (step 10): Puerto Rican documents and iNaturalist, each name with its source.
 # Each species' Spanish and English lists are written in the order the site shows them:
 #   1. names from a Puerto Rican source (DRNA, Little & Woodbury, iNaturalist names tagged PR), even if GBIF has them too,
@@ -365,7 +371,7 @@ else:
     (tmpdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     # Ready-made lists for the list search (Explorar): the conservation lists of step 08, each species as its name row.
     # Species on a list with no GBIF records in Puerto Rico are kept by name (`absent`), so the page can show them.
-    ready = {"built": now(), "from": sens_files[-1].name, "lists": {}, "rows": {}}
+    ready = {"built": now(), "from": [sens_files[-1].name] + ([inv_files[-1].name] if INV else []), "lists": {}, "rows": {}}
     for code in READY_LISTS:
         on = [(k, v) for k, v in SENS.items() if any(t["list"] == code for t in v["lists"])]
         ids = sorted((int(k) for k, _ in on if k in rows_by_key), key=lambda i: -rows_by_key[str(i)][4])
@@ -373,6 +379,14 @@ else:
         ready["lists"][code] = {"ids": ids, "absent": absent}
         for i in ids:
             ready["rows"][str(i)] = rows_by_key[str(i)]
+    if INV:
+        on = INV["species"]
+        ids = sorted((int(k) for k in on if k in rows_by_key), key=lambda i: -rows_by_key[str(i)][4])
+        absent = sorted({v["name"] for k, v in on.items() if k not in rows_by_key} | set(INV["listed_without_species"]))
+        ready["lists"][INVASIVE_LIST] = {"ids": ids, "absent": absent}
+        for i in ids:
+            ready["rows"][str(i)] = rows_by_key[str(i)]
+        print(f"{now()} 🌵 ready list {INVASIVE_LIST}: {len(ids)} species with records, {len(absent)} without: {absent}")
     (tmpdir / "lists.json").write_text(json.dumps(ready, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (tmpdir / "words.json").write_text(json.dumps(sorted(vocab.items()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # Swap the new folder in whole, so the site never sees a half-written index.

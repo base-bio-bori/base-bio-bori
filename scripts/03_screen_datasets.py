@@ -109,6 +109,10 @@ SOCIAL_SUBJECTS = {"Social Sciences", "Arts and Humanities", "Law", "Business an
 # the original publisher repository first, aggregators last.
 # The Forest Service archive and Neotoma are the original publishers of theirs. Other DataCite repositories («datacite»)
 # come last, so a dataset already in the catalog keeps its home and its entry_id (2026-12-17).
+# Neotoma's API gives no licence per dataset; its Data Use and Embargo Policy (v.2025, approved by the Neotoma
+# Leadership Council 2025-03-27, https://www.neotomadb.org/data/data-use-and-embargo-policy, read 2026-12-18) puts
+# all its data under CC BY 4.0, citing Neotoma, the constituent database and the original investigators.
+NEOTOMA_LICENCE = "CC-BY-4.0"
 HOME_PRIORITY = ["pangaea", "dryad", "zenodo", "figshare", "mendeley", "usfs_rda", "neotoma", "dataverse", "dataone", "gbif", "obis", "datacite"]
 
 # %% 📁 Paths (anchored to the project root)
@@ -710,6 +714,8 @@ for g, grp in df[df["group_decision"] == "included"].groupby("group"):
         licences, licence_source = [lic04[home.source_id]], "home metadata (step 04)"
     elif not licences and (other := sorted(x for x in grp["source_id"] if x in lic04)):   # else another copy's metadata (same dataset)
         licences, licence_source = [lic04[other[0]]], "copy metadata (step 04)"
+    elif not licences and home.repo == "neotoma":   # Neotoma: one licence for all its data, from its policy
+        licences, licence_source = [NEOTOMA_LICENCE], "repository policy (Neotoma Data Use and Embargo Policy v.2025)"
     entry_key = home.doi if has(home.doi) else \
         f"{home.repo}:{home.neon_key if has(home.neon_key) else home.edi_key if has(home.edi_key) else home.source_id}"
     entries.append({
@@ -819,7 +825,21 @@ write_atomic(DERIVED_DIR / "phase4_queue.csv", df[df["group_decision"] == "phase
 # Borderline queue: undecided groups, plus included entries whose title matches another entry's.
 bl = df[df["group_decision"] == "borderline"].drop_duplicates("group").assign(why=lambda d: d["place_reason"].where(d["place"] == "borderline", d["topic_reason"]))
 dup = df[(df["group_decision"] == "included") & df["title_norm"].isin(dup_titles)].drop_duplicates("group").assign(why="identical title to another entry: same dataset?")
-borderline = pd.concat([bl, dup])[["repo", "source_id", "doi", "title", "why", "place", "topic", "url"]]
+# «context»: the abstract around its first «Puerto Rico» (else its start), so a ruling can be made without opening
+# every landing page; «publisher» says who holds it.
+def pr_context(text: str, width: int = 400) -> str:
+    text = re.sub(r"\s+", " ", text or "").strip()
+    i = text.lower().find("puerto rico")
+    start = max(0, i - width // 2) if i >= 0 else 0
+    return ("…" if start else "") + text[start:start + width] + ("…" if len(text) > start + width else "")
+# «same_title_as»: for an identical-title row, the other entries with that title (repo + DOI or id), to compare.
+ref = lambda d: d["repo"] + " " + d["doi"].fillna("").where(d["doi"].fillna("") != "", d["source_id"])
+_same = inc_titles[inc_titles["title_norm"].isin(dup_titles)].assign(ref=ref).groupby("title_norm")["ref"].agg(list).to_dict()
+dup = dup.assign(ref=ref)
+dup = dup.assign(same_title_as=[" | ".join(x for x in _same.get(t, []) if x != me) for t, me in zip(dup["title_norm"], dup["ref"])])
+borderline = (pd.concat([bl, dup])
+              .assign(context=lambda d: d["abstract"].map(pr_context), publisher=lambda d: d["member_node"])
+              [["repo", "source_id", "doi", "title", "why", "place", "topic", "publisher", "same_title_as", "context", "url"]])
 write_atomic(OUT_BORDERLINE, borderline.to_csv(index=False))
 
 # Audit sample: random included entries and random other decisions, for a person to check the rules.

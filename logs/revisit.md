@@ -89,7 +89,7 @@ the outcome and strike it here.
 - ~~**Privacidad page:** say that species searches send the words typed to api.gbif.org.~~ Done in the privacy rewrite (DECISIONS 2026-12-06 13:01).
 - ~~**Search several species from a list**~~ Done 2026-12-17 (DECISIONS 22:58). Follow-ups done 23:30: ready-made lists
   (ESA, DRNA Regulation 6766, Wildlife Action Plan 2025 draft), file upload, up to 1,000 lines, a genus as a line.
-  Still open: **an invasive-species list.** No official one covers Puerto Rico: GRIIS has no Puerto Rico checklist in
+  ~~Still open: an invasive-species list.~~ Done 2026-12-18 (DECISIONS 10:23): DRNA Regulation 6765 Appendix 2A + 2024 orders and Rojas-Sandoval & Acevedo-Rodríguez 2015; could add Zimmerman et al. 2021 (El Yunque) and fish/marine sources later. Earlier note: No official one covers Puerto Rico: GRIIS has no Puerto Rico checklist in
   GBIF, and US-RIIS covers the contiguous states, Alaska and Hawaii only. Add one when an official source exists
   (or when the project decides to assemble one from published sources, with each name's source cited). Original request: paste or upload a species list (scientific
   or common names) and get the datasets holding any or all of them, with the per-species counts, and the
@@ -102,3 +102,5 @@ the outcome and strike it here.
   alone search dataset text. Open questions: what a genus or family (*Eleutherodactylus*, «coquís») should
   show; whether a name that is both (a common name used for a group) should offer both views side by
   side; how the page says which view it is in.
+
+- **Borderline rulings (2026-12-18):** confirm or change the drafts in `logs/phase2/2026-12-18_borderline_draft_rulings.csv` (column `your_ruling`), then they go into `catalog/overrides.yaml`. «Same dataset» rulings need a merge action in step 03 first.

@@ -159,7 +159,9 @@ swapped in at once. Counts only; no record or coordinate is copied.
 
 - `lists.json`: the ready-made lists of the «several species» panel: `{"built", "from": step-08 file,
   "lists": {code: {"ids": [species ids, most records first], "absent": [names on the list with no GBIF records in
-  Puerto Rico]}}, "rows": {id: name-file row}}`, for `ESA`, `DRNA-6766` and `PRSWAP-2025` (step 11's `READY_LISTS`).
+  Puerto Rico]}}, "rows": {id: name-file row}}`, for `ESA`, `DRNA-6766` and `PRSWAP-2025` (step 11's `READY_LISTS`), and
+  `INVASORAS` (invasive species of Puerto Rico, step 08 list B: DRNA Regulation 6765 Appendix 2A with the 2024 orders,
+  and Rojas-Sandoval & Acevedo-Rodríguez 2015 for plants; not a sensitivity list). `from` names the step-08 files.
   2026-12-17 build: ESA 88 (0 absent), DRNA-6766 129 (5 absent), PRSWAP-2025 338 (13 absent). An absent name is
   listed, never dropped: no records in GBIF is not the same as not present.
 
