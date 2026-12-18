@@ -33,9 +33,9 @@
 #           D:\basebiobori_data\raw\sensitive_lists\<SOURCE_DATE>\prswap_2025_draft.pdf           (DRNA)
 #           D:\basebiobori_data\derived\gbif_species\species_<date>.json   (step 07; the newest is used, to expand genera
 #                                                                           and to count listed species with PR records)
-# Outputs : D:\basebiobori_data\derived\sensitive_lists\sensitive_<RUN_LABEL>.json   {GBIF species key: lists} (step 10 reads it)
+# Outputs : D:\basebiobori_data\derived\sensitive_lists\sensitive_<RUN_LABEL>.json   {GBIF species key: lists} (step 11 reads it)
 #           D:\basebiobori_data\derived\sensitive_lists\sensitive_<RUN_LABEL>_names.csv   every listed name and its GBIF match, to review
-# Run     : uv run scripts/08_build_sensitive_list.py   (a few minutes; after step 07, before step 10)
+# Run     : uv run scripts/08_build_sensitive_list.py   (a few minutes; after step 07, before step 11)
 # =============================================================================
 
 # %% ⚙️ Settings

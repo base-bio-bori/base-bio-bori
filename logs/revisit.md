@@ -43,8 +43,9 @@ the outcome and strike it here.
 
 ## Search (long term; see DECISIONS for the short-term version)
 - ~~Species index for Puerto Rico~~ and ~~per-species maps~~: built 2026-12-06 (steps 07, 08; DECISIONS). Still open:
-  - **Puerto Rican common names** from real sources (DRNA lists, field guides; the project lead chooses
-    them): GBIF gives a Spanish name for only 5,000 of 23,239 species, and «pájaro carpintero» finds nothing.
+  - ~~**Puerto Rican common names**~~: step 10, 2026-12-17 (DECISIONS 20:55). Still open: Regulation 6766's name column
+    (Spanish and English mixed); a Puerto Rican bird list (e.g. the Sociedad Ornitológica Puertorriqueña's) and fish
+    and invertebrate names, which the chosen documents don't cover; 11 unmatched transcribed names.
   - ~~**ESA and DRNA Regulation 6766 sensitive lists** on top of IUCN CR/EN/VU.~~ Done 2026-12-17 (step 08; DECISIONS 19:27).
   - **Sensitive lists to watch:** DRNA's final Wildlife Action Plan (replaces the 2025 draft), a revised Regulation 6766,
     and PRSWAP «Bispirina brunnea» (unmatched: ask DRNA which species it is). Rerun step 08 when one changes.

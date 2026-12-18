@@ -1,7 +1,7 @@
 # site/data — files served by the site
 
 Small, derived, display-only files. Rebuild the map layers with `uv run scripts/01_prepare_boundaries.py`
-and the catalog and grid files with `uv run scripts/10_build_site_data.py` (after steps 03, 06, 07, 08 and 09).
+and the catalog and grid files with `uv run scripts/11_build_site_data.py` (after steps 03, 06, 07, 08, 09 and 10).
 
 | File | Contents | Features | CRS |
 |---|---|---|---|
@@ -41,7 +41,7 @@ and the catalog and grid files with `uv run scripts/10_build_site_data.py` (afte
 
 ## `catalog.json`
 A derived copy of the catalog, for display. The source of truth is `catalog/datasets.jsonl`
-(data dictionary in `catalog/README.md`). Written by `scripts/10_build_site_data.py`.
+(data dictionary in `catalog/README.md`). Written by `scripts/11_build_site_data.py`.
 
 Layout: `{"built": "<YYYY-MM-DD HH:MM:SS AST>", "rules_version": "…", "fields": [...], "entries": [[...], ...]}`.
 Each entry is an array in the order of `fields` (about half the size of objects).
@@ -70,7 +70,7 @@ Each entry is an array in the order of `fields` (about half the size of objects)
 
 ## `grid.json`
 The GBIF record grid (step 06) with each cell's GBIF datasets pointed at rows of `catalog.json`.
-Written by `scripts/10_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
+Written by `scripts/11_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
 (see the README there for the method and caveats).
 
 Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups", "group_records", "fields", "cells": [[...], ...],
@@ -81,7 +81,7 @@ or on a step-08 list (665 species in the 2026-12-17 build). So:
 - each cell's `total` and `groups` leave out their records (from the species index, step 07). A cell left with no
   records is dropped (90 cells in the 2026-12-17 build);
 - GBIF datasets with ≥ 25 % of their Puerto Rico species records from sensitive species (`SENSITIVE_DATASET_SHARE` in
-  step 10; 190 datasets) are not in the cells' `entries` at all: they are in `blocks`, by 0.1° block (≈ 10 km);
+  step 11; 190 datasets) are not in the cells' `entries` at all: they are in `blocks`, by 0.1° block (≈ 10 km);
 - `group_records`: records per group over the whole grid **including** sensitive species (they say nothing about where).
   Use these for island-wide totals; summing the cells gives less.
 Datasets under 25 % (eBird is ≈ 21 %) stay in the cells with all their records: a cell's count for a dataset with many
@@ -117,14 +117,14 @@ and «bird» also finds `pájaro*`.
 - Add terms freely; keep each group to one meaning, or a search will bring in unrelated datasets.
 
 ## `species/`
-Written by `scripts/10_build_site_data.py` from `D:\basebiobori_data\derived\gbif_species\species_<date>.json`
+Written by `scripts/11_build_site_data.py` from `D:\basebiobori_data\derived\gbif_species\species_<date>.json`
 (step 07) and `D:\basebiobori_data\derived\sensitive_lists\sensitive_<date>.json` (step 08). Rebuilt whole and
 swapped in at once. Counts only; no record or coordinate is copied.
 - `meta.json`: build time, source files (`index_from`, `sensitive_from`), number of species, `name_prefix_len` (3),
   `skip_words`, `buckets` (128), `grid_deg`, `sensitive_block_deg` (0.1) and the field names of the name files.
 - `names/n_<xxx>.json`: every species with a word starting with `xxx` in its scientific, Spanish or English
   name (lowercase, no accents). Rows `[id, scientific name, [Spanish names], [English names], pr_records,
-  group, rank, iucn, [lists]]`, most records first. A species is in several files (one per first-three-letters of each
+  group, rank, iucn, [lists], [more]]`, most records first. A species is in several files (one per first-three-letters of each
   name word). Filler words (`skip_words`: de, del, la, of, the…) get no file; the site never looks one up. The `n_` prefix is there because `aux`, `con`, `nul` and `prn` are reserved file names on Windows. `id` is the species' place in this build (most records first); it changes between builds,
   so links use the GBIF key and the name.
   - `pr_records`: GBIF records with country = PR, summed over the catalog's GBIF datasets.
@@ -133,7 +133,13 @@ swapped in at once. Counts only; no record or coordinate is copied.
     or not known to GBIF (not "least concern").
   - `lists`: the conservation lists naming the species (step 08): `ESA`, `FWS-SOC`, `DRNA-6766`, `PRSWAP-2025`;
     `[]` = none of them (it may still be sensitive through its IUCN category).
-  - Spanish and English names: GBIF vernacular names, up to 6 per language; `[]` = none in GBIF.
+  - Spanish and English names: GBIF's vernacular names (up to 6 per language, step 07) plus step 10's (Puerto Rican
+    documents and iNaturalist), in the order the site shows them: names from a Puerto Rican source first (DRNA, Little &
+    Woodbury 1980, iNaturalist names tagged Puerto Rico), then GBIF's, then iNaturalist's other names. Names differing
+    only in accents or capitals are one name (the accented spelling is kept). `[]` = no name from any source.
+  - `more`: `[[lang, name, source], …]` for each name that isn't GBIF's alone; `source` is `DRNA 2007`, `DRNA 2008`,
+    `Little y Woodbury 1980`, `iNaturalist (Puerto Rico)` or `iNaturalist`. A name with no entry here is GBIF's.
+    `meta.json` `names_from` names the step-10 file used.
 - `sp/<n>.json`: details by `id % 128`: `{"<id>": {"k": GBIF taxon key, "d": [[catalog row, records], …],
   "c": [grid cell index, …]}}`. Catalog rows are positions in `catalog.json` `entries`; cell indexes are
   positions in `grid.json` `cells` (as written, after empty cells are dropped).
@@ -143,7 +149,7 @@ swapped in at once. Counts only; no record or coordinate is copied.
   - A species with records in Puerto Rico but none with coordinates in the grid has `"c": []`.
 
 ## `vacios.json`
-Written by `scripts/10_build_site_data.py` (section 5) from the record grid (step 06, including its raw file of
+Written by `scripts/11_build_site_data.py` (section 5) from the record grid (step 06, including its raw file of
 every cell asked), the record years (step 09) and the species index (step 07). Counts only.
 - `zone_cells`: cells of ≈ 2 km (0.02°) touching the Puerto Rico zone that GBIF was asked about; `cells_with_records`.
 - `empty`: `[w, s]` south-west corners (EPSG:4326, degrees) of the cells asked that have **no** GBIF record with
@@ -155,5 +161,5 @@ every cell asked), the record years (step 09) and the species index (step 07). C
 - `groups`: per taxon group (order of `grid.json` `groups`): `records` (with coordinates in the grid), `species`
   (species index), `species_es` (with a Spanish GBIF name), `species_iucn` (IUCN category other than NE / unknown),
   `threatened` (CR, EN, VU), `datasets` (catalog entries tagged with the group).
-- `grid_from`, `years_from`, `species_from`: the source files. The years must come from the same grid (step 10
+- `grid_from`, `years_from`, `species_from`: the source files. The years must come from the same grid (step 11
   stops otherwise).

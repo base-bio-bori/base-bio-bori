@@ -8,7 +8,7 @@
 # ]
 # ///
 # =============================================================================
-# 11_build_logo.py
+# 12_build_logo.py
 # Purpose : Draw the base bio bori logo: the true coastline of Puerto Rico's main island, filled with
 #           ≈ 4 km cells coloured by the real number of GBIF records in each (darker = more), cut at
 #           the coast, with the coastline in dark orange; and the name, «base bio» bold, «bori» light.
@@ -18,13 +18,13 @@
 #             - horizontal: name centred on the island, ascenders at 55 % of its height, 0.8 × x-height away;
 #             - clear space around any version: one x-height of the name.
 # Inputs  : site/data/pr_costa.geojson (US Census 2024 coastline, step 01)
-#           site/data/grid.json (GBIF record counts per 0.02° cell, step 10)
+#           site/data/grid.json (GBIF record counts per 0.02° cell, step 11)
 #           site/fonts/ibm-plex-sans-latin-600-normal.woff2, ...-300-normal.woff2
 # Outputs : site/img/logo-apilado.svg, logo-apilado-oscuro.svg (stacked; light and dark backgrounds)
 #           site/img/logo-horizontal.svg, logo-horizontal-oscuro.svg (site header)
 #           site/img/icono.svg (favicon and social), icono-180.png (Apple touch), icono-512.png
 #           site/favicon.ico (16, 32, 48 px; browsers and crawlers ask for it at the site root)
-# Run     : uv run scripts/11_build_logo.py
+# Run     : uv run scripts/12_build_logo.py
 #           Not part of the routine reruns: the colours follow the record counts, so rerunning after a new
 #           grid changes the logo a little. Rerun on purpose, look at the result, then commit.
 # =============================================================================
