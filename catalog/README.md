@@ -47,6 +47,10 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 | `override` | text | The human ruling applied, if any | `null` = rules only |
 | `rules_version`, `source_snapshot` | text | Which rules and which harvest produced the entry | never missing |
 
+Every pull request that changes this file is checked against this dictionary by
+`.github/scripts/check_catalog.py` (GitHub Actions, «Check catalog»). Change the check's allowed values in the
+same pull request as the dictionary.
+
 ## How entries are made (Phase 2)
 1. **Harvest:** `scripts/02_harvest_repositories.py` saves the raw search results of DataONE,
    Harvard Dataverse, Zenodo, Dryad and PANGAEA. It also saves the GBIF and OBIS dataset

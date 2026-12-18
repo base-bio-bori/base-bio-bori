@@ -1,0 +1,34 @@
+# Check catalog/datasets.jsonl against its data dictionary (catalog/README.md) on every
+# pull request that changes the catalog or the check, so a broken catalog can't be merged.
+# The check is .github/scripts/check_catalog.py: standard library only, no installs.
+name: Check catalog
+
+on:
+  pull_request:
+    paths:
+      - "catalog/**"
+      - ".github/scripts/check_catalog.py"
+      - ".github/workflows/check-catalog.yml"
+  push:
+    branches: [main]
+    paths:
+      - "catalog/**"
+      - ".github/scripts/check_catalog.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read   # read the repository, nothing else
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check catalog/datasets.jsonl
+        run: python .github/scripts/check_catalog.py

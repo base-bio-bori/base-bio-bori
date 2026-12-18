@@ -50,6 +50,10 @@ NAME_SKIP_WORDS = ["de", "del", "la", "las", "los", "el", "y", "of", "the", "and
 SP_BUCKETS = 128               # per-species details (datasets, cells) in this many files, by species id
 SENSITIVE_BLOCK_DEG = 0.1      # sensitive species (IUCN CR/EN/VU, or on any list of step 08): cells shown as 0.1° blocks (≈ 10 km),
                                # never ≈ 2 km (AGENTS.md rule 3)
+SENSITIVE_DATASET_SHARE = 0.25  # a GBIF dataset with at least this share of its Puerto Rico species records from sensitive
+                               # species is placed on the grid only by 0.1° blocks: at 2 km its cells would show where those
+                               # species are. 0.25 takes in the reef monitoring compilations (≈ 24–35 %), not eBird (≈ 21 %),
+                               # whose cells say nothing about any one species (DECISIONS 2026-12-17)
 # Vacíos y metas (section 5):
 RECENT_FROM_YEAR = 2018        # «recent» = recorded in 2018 or later: the first full year after Hurricane María (20 Sept 2017)
 
@@ -167,33 +171,76 @@ print(f"{now()} 🌐 {len(rows):,} entries → {OUT} ({OUT.stat().st_size / 1024
 # %% 3. Record grid: point each cell's GBIF datasets at catalog rows
 # =============================================================================
 grids = sorted(GRID_DIR.glob("grid_*.json"))
-grid_cells_ws = []   # (w, s) of each grid cell, in grid order; section 4 uses it
+grid_cells_ws = []   # (w, s) of each raw grid cell, in raw order; section 4 uses it
+raw_to_cell = {}     # raw grid cell index → position in grid.json (cells left empty are dropped)
 if not grids:
     print(f"{now()} ⚠️ no record grid in {GRID_DIR}: run step 06 first. grid.json not written")
 else:
     g = json.loads(grids[-1].read_text(encoding="utf-8"))
     ds = g["datasets"]
+    # Sensitive species (IUCN CR/EN/VU or on a step-08 list) must not show at 2 km here either (AGENTS.md rule 3):
+    #   a. their records are taken out of each cell's group counts and total (they stay in the totals per group,
+    #      which say nothing about where: `group_records`);
+    #   b. datasets made mostly of them (SENSITIVE_DATASET_SHARE) leave the 2 km cells for 0.1° blocks;
+    #   c. a cell left with nothing is dropped, so its position says nothing either.
+    # The grid has no per-dataset-per-species counts, so (b) works by dataset share, not record by record.
+    gi_ = {grp: i for i, grp in enumerate(g["groups"])}
+    sens_keys = {k for k, sp in SPX["species"].items() if sp["sensitive"] or k in SENS} if SPX else set()
+    sens_grp, sens_tot = {}, {}            # raw cell index → sensitive records per group / in all
+    for k in sens_keys:
+        sp = SPX["species"][k]
+        for ci, n in sp["cells"].items():
+            ci = int(ci)
+            sens_tot[ci] = sens_tot.get(ci, 0) + n
+            if sp["group"] in gi_:
+                sens_grp.setdefault(ci, [0] * len(g["groups"]))[gi_[sp["group"]]] += n
+    ds_sens, ds_all = {}, {}
+    for k, sp in (SPX["species"].items() if SPX else []):
+        for dk, n in sp["datasets"].items():
+            ds_all[dk] = ds_all.get(dk, 0) + n
+            if k in sens_keys:
+                ds_sens[dk] = ds_sens.get(dk, 0) + n
+    block_ds = {dk for dk, n in ds_all.items() if n and ds_sens.get(dk, 0) / n >= SENSITIVE_DATASET_SHARE}
     unmatched = {}
-    cells = []
-    for c in g["cells"]:
+    cells, blocks, cell_block, raw_to_cell = [], {}, [], {}
+    for i, c in enumerate(g["cells"]):
+        w, s = c["bounds"][0], c["bounds"][1]
+        grid_cells_ws.append((w, s))   # every raw cell, for the species blocks of section 4
+        bkey = (round(SENSITIVE_BLOCK_DEG * (w // SENSITIVE_BLOCK_DEG), 1), round(SENSITIVE_BLOCK_DEG * (s // SENSITIVE_BLOCK_DEG), 1))
         pairs, other = [], 0
         for di, n in c["datasets"]:
             row = gbif_to_row.get(ds[di])
             if row is None:   # a GBIF dataset not in the catalog (edge cells reach a little past the zone): kept in «other»
                 other += n; unmatched[ds[di]] = unmatched.get(ds[di], 0) + n
+            elif ds[di] in block_ds:
+                b = blocks.setdefault(bkey, {}); b[row] = b.get(row, 0) + n
             else:
                 pairs.append([row, n])
-        w, s = c["bounds"][0], c["bounds"][1]
-        cells.append([w, s, c["total"], c["groups"], pairs, other])
-        grid_cells_ws.append((w, s))
+        sg = sens_grp.get(i, [0] * len(g["groups"]))
+        groups_ = [max(0, a - b) for a, b in zip(c["groups"], sg)]   # never below zero: the two counts were asked apart
+        total_ = max(0, c["total"] - sens_tot.get(i, 0))
+        if total_ == 0 and not pairs and not other:
+            continue
+        raw_to_cell[i] = len(cells)
+        cells.append([w, s, total_, groups_, pairs, other])
+        cell_block.append(bkey)
+    block_list = sorted(blocks)
+    block_index = {b: j for j, b in enumerate(block_list)}
     out = {"built": now(), "grid_from": grids[-1].name, "gbif_asked_between": g["asked_between"],
            "grid_deg": g["grid_deg"], "crs": g["crs"], "groups": g["groups"],
-           "fields": ["w", "s", "total", "groups", "entries", "other"], "cells": cells}
+           "group_records": [sum(c["groups"][j] for c in g["cells"]) for j in range(len(g["groups"]))],
+           "fields": ["w", "s", "total", "groups", "entries", "other"], "cells": cells,
+           "block_deg": SENSITIVE_BLOCK_DEG, "blocks_fields": ["w", "s", "entries"],
+           "blocks": [[w, s, sorted([[r, n] for r, n in blocks[(w, s)].items()], key=lambda x: -x[1])] for w, s in block_list],
+           "cell_block": [block_index.get(b, -1) for b in cell_block]}
     tmp = OUT_GRID.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     os.replace(tmp, OUT_GRID)
     print(f"{now()} 🟧 {len(cells):,} cells → {OUT_GRID} ({OUT_GRID.stat().st_size / 1024:,.0f} KB); "
           f"{len(unmatched)} GBIF datasets not in the catalog ({sum(unmatched.values()):,} records, kept as «other»)")
+    print(f"{now()} 🛡️ grid without sensitive species at 2 km: {sum(sens_tot.values()):,} records taken out of cell counts; "
+          f"{len(g['cells']) - len(cells):,} cells dropped; {len(block_ds)} datasets (≥ {SENSITIVE_DATASET_SHARE:.0%} sensitive) "
+          f"in {len(block_list):,} blocks of {SENSITIVE_BLOCK_DEG}°")
 
 # %% 4. Species index → small files for the site
 # =============================================================================
@@ -240,7 +287,7 @@ else:
                 blocks.add((round(SENSITIVE_BLOCK_DEG * (w // SENSITIVE_BLOCK_DEG), 1), round(SENSITIVE_BLOCK_DEG * (s_ // SENSITIVE_BLOCK_DEG), 1)))
             det["b"] = sorted(blocks); n_blocks += 1
         else:
-            det["c"] = sorted(int(c) for c in sp["cells"])
+            det["c"] = sorted(raw_to_cell[int(c)] for c in sp["cells"] if int(c) in raw_to_cell)   # grid.json positions
         buckets.setdefault(i % SP_BUCKETS, {})[i] = det
     for pre, rows_ in names.items():
         (tmpdir / "names" / f"n_{pre}.json").write_text(json.dumps(rows_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -282,11 +329,12 @@ else:
     Y = json.loads(years_files[-1].read_text(encoding="utf-8"))
     assert Y["grid_from"] == grids[-1].name, f"years file is from {Y['grid_from']}, grid is {grids[-1].name}: rerun step 09"
     last, by_year, no_year = [], {}, 0
-    for c in g["cells"]:
+    for i, c in enumerate(g["cells"]):
         yc = Y["cells"][c["cell"]]
         ys = [int(y) for y in yc["years"]]
-        last.append(max(ys) if ys else None)
-        for y, n in yc["years"].items():
+        if i in raw_to_cell:   # per cell: only the cells grid.json keeps, in its order
+            last.append(max(ys) if ys else None)
+        for y, n in yc["years"].items():   # totals by year: every cell (they say nothing about where)
             by_year[int(y)] = by_year.get(int(y), 0) + n
         no_year += yc["no_year"]
     gi = {grp: i for i, grp in enumerate(g["groups"])}

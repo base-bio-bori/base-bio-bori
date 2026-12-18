@@ -24,7 +24,7 @@ BBB.load().then(([munisFC, coast, cat, grid]) => {
   for (const tx of TAXA) {
     const nsets = cat.entries.filter(r => r[ti].includes(tx)).length;
     const gi = grid.groups.indexOf(tx);
-    const nrec = grid.cells.reduce((s, c) => s + c[3][gi], 0);
+    const nrec = grid.group_records ? grid.group_records[gi] : grid.cells.reduce((s, c) => s + c[3][gi], 0);   // totals include sensitive species; cells don't
     const a = document.createElement('a'); a.href = EXPLORE + '#taxa=' + encodeURIComponent(tx);   // the filter keeps the Spanish value
     a.innerHTML = '<strong></strong><span></span>';
     const label = BBB.tag(tx);

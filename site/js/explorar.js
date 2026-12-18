@@ -52,8 +52,8 @@ const muniCells = new Map();   // geoid → Set of grid cell indexes (computed w
 let placeN = null;             // Map row → records in the selected cells (null = no place picked)
 let last = null;               // the groups as last rendered, for the CSV
 
-const LEGEND_SETS = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio',
-                      '<b>What you found</b><i class="found"></i>GBIF records from those datasets (≈ 2 km cells) <i class="site"></i>studies at a site');
+const LEGEND_SETS = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de esos conjuntos (celdas de ≈ 2 km; bloques de ≈ 10 km si son sobre todo de especies sensibles) <i class="site"></i>estudios en un sitio',
+                      '<b>What you found</b><i class="found"></i>GBIF records from those datasets (≈ 2 km cells; ≈ 10 km blocks if mostly sensitive species) <i class="site"></i>studies at a site');
 const LEGEND_SP = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie (celdas de ≈ 2 km) <i class="site"></i>estudios en un sitio',
                     '<b>What you found</b><i class="found"></i>GBIF records of the species (≈ 2 km cells) <i class="site"></i>studies at a site');
 const LEGEND_SP_BLOCK = t('<b>Lo que encontraste</b><i class="found"></i>registros en GBIF de la especie, en bloques de ≈ 10 km (especie sensible) <i class="site"></i>estudios en un sitio',
@@ -77,6 +77,7 @@ Promise.all([BBB.load(), BBB.getJSON('data/sinonimos.json')]).then(([[munisFC, c
   drawScale(); addEventListener('resize', drawScale);
   GRID = grid;
   for (const c of grid.cells) for (const [row] of c[4]) inGrid.add(row);
+  for (const b of grid.blocks || []) for (const [row] of b[2]) inGrid.add(row);   // datasets mostly of sensitive species: 0.1° blocks only
   loadCatalog(cat);
   readState();
   render();
@@ -198,7 +199,12 @@ function render() {
 
   // Records per entry inside the place (from the grid), once per render.
   const cells = selectedCells();
-  if (cells) { placeN = new Map(); for (const i of cells) for (const [row, n] of GRID.cells[i][4]) placeN.set(row, (placeN.get(row) || 0) + n); }
+  if (cells) {
+    placeN = new Map(); for (const i of cells) for (const [row, n] of GRID.cells[i][4]) placeN.set(row, (placeN.get(row) || 0) + n);
+    // Block datasets count when one of the place's cells lies in their block (their records are for the ≈ 10 km block).
+    const bl = new Set(); for (const i of cells) if ((GRID.cell_block || [])[i] >= 0) bl.add(GRID.cell_block[i]);
+    for (const j of bl) for (const [row, n] of GRID.blocks[j][2]) placeN.set(row, (placeN.get(row) || 0) + n);
+  }
   else placeN = null;
   const where = CAT.entries.map(groupOf);
 
@@ -274,6 +280,10 @@ function drawResults(groups) {
   else {
     const rows = new Set(groups.reg.map(e => e.row));
     if (rows.size) BBB.drawGrid(G.grid, GRID, c => c[4].some(([r]) => rows.has(r)) ? 1 : 0, 'cell found');
+    for (const [w, s, ent] of GRID.blocks || []) if (ent.some(([r]) => rows.has(r))) {   // never finer than 0.1° (AGENTS.md rule 3)
+      const [x1, y1] = px(w, s + GRID.block_deg), [x2, y2] = px(w + GRID.block_deg, s);
+      el('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1, class: 'cell found' }, G.grid);
+    }
   }
   for (const e of groups.est) {
     const [x, y] = px((e.bbox.w + e.bbox.e) / 2, (e.bbox.s + e.bbox.n) / 2);

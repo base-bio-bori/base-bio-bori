@@ -283,3 +283,12 @@ Append-only record of structural changes (created, archived, moved, renamed).
 ## 2026-12-17 19:58 AST — wrangler.jsonc added
 - New: `wrangler.jsonc` (Cloudflare Worker config: name, fixed compatibility date, observability, assets `site/`,
   `previews`). README: hosting note under «The website».
+
+## 2026-12-17 20:29 AST — Grid without sensitive species; catalog check; security headers
+- `scripts/10_build_site_data.py`: section 3 takes sensitive species out of the 2 km cells and writes `blocks`,
+  `cell_block` and `group_records` to `site/data/grid.json`; species details' `c` now index the cells as written.
+  Rebuilt `site/data/` (catalog.json unchanged in content; grid.json, species/, vacios.json).
+- `site/js/explorar.js` reads the blocks; `site/js/inicio.js` takes group totals from `group_records`.
+- New: `.github/scripts/check_catalog.py`, `.github/workflows/check-catalog.yml`, `site/_headers`, `SECURITY.md`.
+- Docs: README (security, checks), `catalog/README.md`, `site/data/README.md` (grid.json layout), About and Gaps pages
+  in both languages.

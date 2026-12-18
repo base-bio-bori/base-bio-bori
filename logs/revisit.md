@@ -5,9 +5,8 @@ set aside, and where its history is. When one is taken up, move it to `DECISIONS
 the outcome and strike it here.
 
 ## Site behaviour
-- **Grid cell size and sensitive species.** The record grid uses ≈ 2 km cells and broad groups.
-  Once the sensitive-species list exists, check whether some groups need coarser cells, and only
-  then consider showing individual points when a selection is small. See `DECISIONS.md` 18:33.
+- ~~**Grid cell size and sensitive species.**~~ Done 2026-12-17: sensitive species out of the 2 km cells, mostly-sensitive
+  datasets in 0.1° blocks (DECISIONS 20:29). Still open: showing individual points when a selection is small.
 - **Grid by dataset and group together.** Counts in the place are per dataset (all groups); the
   grid colours follow the chosen group. Per-dataset-per-group counts would need a larger file.
 - **Years filter on the grid.** Not built; GBIF facets by year per cell would double the requests.
@@ -34,8 +33,12 @@ the outcome and strike it here.
 - **Phase 2 second pass:** figshare, OSF, Mendeley Data.
 
 ## Tooling
-- **CI check** on pull requests: validate every line of `catalog/datasets.jsonl` (required
-  fields, allowed values) so a broken catalog can't be merged.
+- ~~**CI check** on pull requests~~: built 2026-12-17 (DECISIONS 20:29).
+- **Three catalog extents with south above north** (bbb-29b2357f97, bbb-c42cb509de, bbb-ca03a92ba6), as their
+  home repositories published them. The check warns. Decide whether step 03 swaps them, sets them to null, or
+  keeps them.
+- **HSTS** for basebiobori.org (Cloudflare zone setting; hard to undo quickly). Not set.
+- ~~GitHub private vulnerability reporting~~: turned on 2026-12-17 by the project lead's request. ~~Secret scanning~~ and push protection: turned on the same evening.
 - **A second owner for the GitHub organisation,** so the project doesn't depend on one account (DECISIONS 2026-12-17).
 
 ## Search (long term; see DECISIONS for the short-term version)

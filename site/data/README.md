@@ -73,7 +73,20 @@ The GBIF record grid (step 06) with each cell's GBIF datasets pointed at rows of
 Written by `scripts/10_build_site_data.py` from `D:\basebiobori_data\derived\gbif_grid\grid_<date>.json`
 (see the README there for the method and caveats).
 
-Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups", "fields", "cells": [[...], ...]}`.
+Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups", "group_records", "fields", "cells": [[...], ...],
+"block_deg", "blocks_fields", "blocks": [[...], ...], "cell_block": [...]}`.
+
+**Sensitive species are not in the 2 km cells** (AGENTS.md rule 3; DECISIONS 2026-12-17 20:29). Sensitive = IUCN CR/EN/VU
+or on a step-08 list (665 species in the 2026-12-17 build). So:
+- each cell's `total` and `groups` leave out their records (from the species index, step 07). A cell left with no
+  records is dropped (90 cells in the 2026-12-17 build);
+- GBIF datasets with ≥ 25 % of their Puerto Rico species records from sensitive species (`SENSITIVE_DATASET_SHARE` in
+  step 10; 190 datasets) are not in the cells' `entries` at all: they are in `blocks`, by 0.1° block (≈ 10 km);
+- `group_records`: records per group over the whole grid **including** sensitive species (they say nothing about where).
+  Use these for island-wide totals; summing the cells gives less.
+Datasets under 25 % (eBird is ≈ 21 %) stay in the cells with all their records: a cell's count for a dataset with many
+species doesn't say which species. A small dataset with one sensitive record among a few others still shows its cells;
+that residual risk is accepted (see DECISIONS).
 
 | Field (per cell) | Type | Meaning |
 |---|---|---|
@@ -82,6 +95,11 @@ Layout: `{"built", "grid_from", "gbif_asked_between", "grid_deg", "crs", "groups
 | `groups` | list | Counts by taxon group, in the order of `groups`. «Peces» is approximate (bony fish have no class in GBIF) |
 | `entries` | list | `[row in catalog.json, records]` for each catalog entry with records in the cell |
 | `other` | integer | Records from GBIF datasets not in the catalog (edge cells reach a little past the zone) |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `blocks` | list | `[w, s, entries]` per 0.1° block: south-west corner (degrees WGS84) and `[row in catalog.json, records]` for the mostly-sensitive datasets in it |
+| `cell_block` | list | For each cell (same order as `cells`), the index in `blocks` of the block holding it; `-1` = its block has no such datasets. Explorar uses it to count block datasets in a chosen place |
 
 Cells with no records are left out; every cell touching the zone was asked, so a missing cell means 0
 records with coordinates. **GBIF only:** records in other repositories are not in the grid.
@@ -118,7 +136,7 @@ swapped in at once. Counts only; no record or coordinate is copied.
   - Spanish and English names: GBIF vernacular names, up to 6 per language; `[]` = none in GBIF.
 - `sp/<n>.json`: details by `id % 128`: `{"<id>": {"k": GBIF taxon key, "d": [[catalog row, records], …],
   "c": [grid cell index, …]}}`. Catalog rows are positions in `catalog.json` `entries`; cell indexes are
-  positions in `grid.json` `cells`.
+  positions in `grid.json` `cells` (as written, after empty cells are dropped).
   - **Sensitive species (IUCN CR, EN, VU, or any entry in `lists`; 665 in the 2026-12-17 build):** no `c`;
     instead `"b": [[w, s], …]`, the south-west corners of the 0.1° blocks (≈ 10 km) holding their cells
     (AGENTS.md rule 3).

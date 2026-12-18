@@ -910,3 +910,54 @@ entry.
   change outside the repo).
 - Checked with `npx wrangler@4.176.0 deploy --dry-run`: reads the same 3,069 files as production. The preview step
   itself is tested by this pull request's own build.
+
+## 2026-12-17 20:29 AST — Record grid: sensitive species taken out of the 2 km cells
+- **Question (revisit «Grid cell size and sensitive species»):** each species' own map was already generalised to
+  0.1°, but the general grid still counted records per ≈ 2 km cell by broad group and by dataset. Could those
+  counts point at one of the 665 sensitive species?
+- **Measured (2026-12-05 grid and species index, 2026-12-17 sensitive list):**
+  - cell × group pairs where sensitive species made up ≥ 50 % of the group's records in the cell: aves 491,
+    anfibios y reptiles 666, corales 404, mamíferos 359, peces 259, plantas 131, invertebrados 65. In 1,517 pairs
+    *every* species of the group recorded in the cell was sensitive;
+  - 89 of 595 sensitive species with cells had ≥ 50 % of their cells «exposed» that way (all the bats, e.g.
+    *Stenoderma rufum* 27 of 28 cells; *Eleutherodactylus juanariveroi* 4 of 4);
+  - by dataset: 122 GBIF datasets have ≥ 50 % of their Puerto Rico records from sensitive species (e.g. a seabird
+    tracking dataset, 100 %), so their cells on the Explorar map showed where those species were.
+  So yes: coarser cells per group would not have been enough, because the dataset layer leaks on its own.
+- **Decision (step 10):** sensitive species' records are taken out of each cell's `total` and `groups`; cells left
+  empty are dropped (90); GBIF datasets with ≥ 25 % sensitive records (`SENSITIVE_DATASET_SHARE`, 190 datasets)
+  leave the cells for 0.1° blocks (176 blocks), the same size as the species maps. Island-wide totals per group
+  (homepage tiles) keep sensitive records (`group_records`), since a total says nothing about where.
+- **Why 25 %:** it takes in the reef monitoring compilations (24–35 % sensitive, mostly listed corals) and every
+  small specialised dataset, and leaves eBird (21 %; 1.9 million records of many bird species), whose cell
+  counts don't single out any species. Highest share left in the cells after the change: 23.9 %.
+- **Accepted residual risk:** a small dataset under 25 % with a sensitive record still shows its cells, and a cell's
+  count for it includes that record. Exact protection would need per-dataset-per-species counts per cell, which the
+  grid doesn't have (GBIF facets by dataset, not by dataset and species).
+- **Rejected:** coarser cells for some groups only (the dataset layer would still leak); dropping all datasets with
+  any sensitive record (eBird and the big reef programmes would vanish from the place filter).
+- Vacíos y metas: cell counts now exclude sensitive species (the page says so); totals by year still include them.
+- Checked locally: Explorar with «corales» and a place, homepage tiles, Vacíos; no console errors.
+
+## 2026-12-17 20:29 AST — Catalog check on pull requests; security headers; SECURITY.md
+- **Catalog check:** `.github/scripts/check_catalog.py` (standard library only) checks every line of
+  `catalog/datasets.jsonl` against `catalog/README.md`: all 40 fields present and no others, types, allowed values,
+  null only where the dictionary allows it, unique `entry_id`, DOI and URL shape, licence null ⇔ «no indicada»,
+  series fields together. Run by `.github/workflows/check-catalog.yml` on pull requests and pushes to main that touch
+  `catalog/`, with read-only permissions. Tested on a broken copy (6 kinds of error, all caught).
+  - It found 3 entries whose extent has south above north, as their home repositories published it
+    (bbb-29b2357f97, a Puerto Rico box with the latitudes swapped; bbb-c42cb509de and bbb-ca03a92ba6, global boxes
+    written s = 90, n = −90). Kept as published and reported as **warnings**, not failures: fixing them is a change
+    to the data in step 03, for the project lead to decide (revisit.md).
+- **Security headers** in `site/_headers` (Workers static assets read it; it is not served: `/_headers` → 404):
+  CSP with scripts from this site only, `connect-src` this site + `api.gbif.org`, no framing, no plugins; plus
+  `nosniff`, `strict-origin-when-cross-origin` referrer, a Permissions-Policy that turns off camera, microphone,
+  geolocation and payment, and COOP same-origin. `style-src` allows `'unsafe-inline'` because three scripts write
+  `style=""` attributes into small HTML pieces; styles can't run code. Checked with `wrangler dev`: headers on pages and
+  data files; all pages load with no console errors; GBIF fetch allowed, another host blocked, injected inline
+  script did not run.
+  - **Not added: HSTS.** Browsers remember it for its max-age, so a mistake can't be undone quickly; it belongs in
+    the Cloudflare zone settings, the project lead's call.
+- **SECURITY.md:** what to report (including a sensitive species' location shown too precisely), how (GitHub private
+  vulnerability reporting), reply within 10 working days (the time chosen 2026-12-17 for the project's replies).
+  Private vulnerability reporting was off; turned on at the project lead's request the same evening (GitHub API, confirmed `enabled: true`). Secret scanning and push protection (a push containing a known token type is blocked) turned on too, also at the project lead's request. Scanning for generic secrets (non-provider patterns: passwords, private keys without a known format) was requested too, but GitHub ignores it on this organisation's free plan: the API answers 200 and the setting stays `disabled`. It is part of GitHub's paid Secret Protection. Dependabot alerts and security updates turned on as well (project lead's request). They watch dependency manifests; today the repository has none that GitHub reads (scripts pin their packages inline, PEP 723), so expect few or no alerts, though the `actions/checkout` and `actions/setup-python` versions in the workflow are covered.
