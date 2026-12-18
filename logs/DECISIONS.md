@@ -1305,3 +1305,41 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   products. No layer is dropped for it, and no pixel check is run to confirm them. Each layer still states its
   coverage per island (yes / no / unconfirmed), so users can see it. Replaces «confirm Mona/Desecheo pixels» in the
   previous entry's next steps. The site's own maps and extents still always include every island.
+
+## 2026-12-18 14:24 AST — C-CAP and PR GAP licences settled; layers in their own catalog file; the Capas page
+- **C-CAP 2010: no licence stated.** NOAA's own records (InPort 48300 and its ISO file on data.noaa.gov) give only
+  «Access Constraints: None» and a disclaimer («not for use in litigation…»). data.gov shows CC0, but that label is
+  not in NOAA's record, so by the step-04 rule (only the home record counts; a disclaimer is not a licence) the
+  layer shows «no indicada», with a note that data.gov marks it CC0.
+- **PR GAP land cover: no licence stated.** Its only copy online is Earth Engine's (USGS/GAP/PR/2001). The catalog
+  marks it «proprietary» and links to generic USGS wording («Most USGS information resides in the public domain»),
+  but the map was made by the Forest Service (IITF; Gould et al. 2008), and no record from its makers states a
+  licence. Planetary Computer's «gap» collection is the national GAP/LANDFIRE map, not this one, so it is not
+  listed as access.
+- **Layers sit in `catalog/layers.yaml`, not in `datasets.jsonl`** (the brainstorm's G1 recommended the same
+  file). Reason: most dataset fields (GBIF counts, taxon groups, place_reason, home_repository, link checks by step
+  05) mean nothing for a hand-checked layer, and the layer fields (resolution, CRS, islands) mean nothing for a
+  dataset; forcing them into one file would fill each with nulls. It is still the catalog (CC0, in `catalog/`,
+  checked on every pull request), so most of G1's single source of truth is kept. The two layers that are also
+  datasets (RDS-2023-0004, RDS-2023-0045) are linked by DOI in `capas.json`. Not yet: layer links are not in the
+  step-05 link check.
+- **«Capas» is a menu item** (Explorar · Capas · Vacíos y metas · Acerca de), between Explorar and Vacíos. To keep
+  the five links on one line on phones down to 360 px, the phone menu is 13 px with 8 px gaps (measured on all 12
+  pages).
+- **Clip code for 5 layers only:** those whose files can be read remotely without downloading them whole (3DEP
+  1/3″, CUDEM 1/9″, CHELSA bio1, ESA WorldCover 2021, Hansen lossyear). R uses terra (`vrt` of `/vsicurl/` tiles,
+  `crop(…, mask = TRUE)`); Python uses rasterio `merge(bounds=…)` + `geometry_mask`. Layers that include the sea
+  (CUDEM) are cut to the area's bounding box, since municipio outlines stop at the coast. The generated code was run
+  as the page writes it, in both languages, on Culebra, for all five. Two things found doing so:
+  basebiobori.org answers Python's built-in downloader (`Python-urllib`) with HTTP 403, so the Python code reads
+  the municipio outlines with `requests` instead (R/GDAL, curl and requests are let through); and terra writes
+  byte layers as wider integers and drops their colour table unless told `datatype = "INT1U"`, so the R code says so
+  for byte layers.
+- **CUDEM 1/9″ stops at 65.25° W:** the bucket has no tiles east of it (65 files, listing not truncated), so the
+  eastern tip of Culebra and Culebrita, 1.8 of the municipio's 30.7 km², are not covered. Said in the layer's note;
+  Culebra stays «sí».
+- **Previews not made yet:** they need a download of each layer to draw it (and PRISM's copyright notice, URL and
+  date on its picture). Left for a separate step, with the downloads named first.
+- **Rejected:** a live map of each layer (third-party requests from the visitor's browser; decision F3 in the
+  brainstorm); clip code for vector layers or STAC collections (too varied for one template; their access links say
+  how).

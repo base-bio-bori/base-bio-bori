@@ -1,6 +1,6 @@
-# Check catalog/datasets.jsonl against its data dictionary (catalog/README.md) on every
+# Check catalog/datasets.jsonl and catalog/layers.yaml against their data dictionary (catalog/README.md) on every
 # pull request that changes the catalog or the check, so a broken catalog can't be merged.
-# The check is .github/scripts/check_catalog.py: standard library only, no installs.
+# The check is .github/scripts/check_catalog.py: standard library plus PyYAML (pinned) to read layers.yaml.
 name: Check catalog
 
 on:
@@ -30,5 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check catalog/datasets.jsonl
+      - name: Install PyYAML
+        run: python -m pip install pyyaml==6.0.4
+      - name: Check catalog/datasets.jsonl and catalog/layers.yaml
         run: python .github/scripts/check_catalog.py

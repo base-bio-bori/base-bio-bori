@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/icono-180.png">
+<link rel="canonical" href="https://basebiobori.org/capas/">
+<link rel="alternate" hreflang="es" href="https://basebiobori.org/capas/">
+<link rel="alternate" hreflang="en" href="https://basebiobori.org/en/layers/">
+<link rel="alternate" hreflang="x-default" href="https://basebiobori.org/capas/">
+<title>Capas — base bio bori</title>
+<meta name="description" content="Capas de todo el archipiélago de Puerto Rico (clima, relieve, mar, suelos, cobertura del terreno, bosques) con su fuente, su licencia y código para recortarlas.">
+<!--
+  Capas: the island-wide layers, one list grouped by theme. Data: data/capas.json (scripts/11_build_site_data.py,
+  from catalog/layers.yaml, kept by hand). Logic in ../js/capas.js. Like the rest of the site, it links: the
+  layers stay at their sources, and the clip code reads them from there.
+-->
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body><a class="skip" href="#main">Saltar al contenido</a><div class="wrap">
+
+<header>
+  <a class="name" href="../"><img src="../img/logo-horizontal.svg" alt="base bio bori" width="296" height="43"></a>
+  <nav><a href="../explorar/">Explorar</a><a class="on" href="./">Capas</a><a href="../vacios/">Vacíos y metas</a><a href="../acerca/">Acerca de</a><a class="en" href="../en/layers/" hreflang="en" lang="en">English</a></nav>
+</header>
+
+<main id="main">
+
+<section class="page-top">
+  <h1>Capas</h1>
+  <p class="lede">Mapas continuos de todo el archipiélago para acompañar los registros de especies: clima, relieve, mar, suelos, agua, cobertura del terreno y bosques. Cada capa enlaza a su fuente; algunas traen código para recortarlas a un municipio.</p>
+  <div class="chips capa-themes" id="themes" role="group" aria-label="Temas"></div>
+</section>
+
+<div id="list" class="capas" aria-live="polite"><p class="loading">Cargando las capas…</p></div>
+
+</main>
+
+<footer>
+  <p><b>Enlazamos, no alojamos.</b> Cada dato vive en su fuente original, con su DOI, su licencia y su autoría.</p>
+  <nav><a href="../acerca/#privacidad">Privacidad</a><a href="../acerca/#licencias">Licencias</a><a href="../acerca/#sensibles">Datos sensibles</a><a href="../accesibilidad/">Accesibilidad</a><a href="../acerca/#ia">API e IA</a><a href="https://github.com/base-bio-bori/base-bio-bori">GitHub</a></nav>
+</footer>
+
+</div>
+<script src="../js/map.js"></script>
+<script src="../js/capas.js"></script>
+</body>
+</html>
