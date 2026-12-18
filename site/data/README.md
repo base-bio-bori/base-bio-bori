@@ -134,11 +134,14 @@ swapped in at once. Counts only; no record or coordinate is copied.
   - `lists`: the conservation lists naming the species (step 08): `ESA`, `FWS-SOC`, `DRNA-6766`, `PRSWAP-2025`;
     `[]` = none of them (it may still be sensitive through its IUCN category).
   - Spanish and English names: GBIF's vernacular names (up to 6 per language, step 07) plus step 10's (Puerto Rican
-    documents and iNaturalist), in the order the site shows them: names from a Puerto Rican source first (DRNA, Little &
-    Woodbury 1980, iNaturalist names tagged Puerto Rico), then GBIF's, then iNaturalist's other names. Names differing
-    only in accents or capitals are one name (the accented spelling is kept). `[]` = no name from any source.
+    documents, eBird and iNaturalist), in the order the site shows them: names from a named source first (DRNA, Little &
+    Woodbury 1980, Sea Grant 2011, Dennis 2000, eBird, iNaturalist names tagged Puerto Rico), then GBIF's, then
+    iNaturalist's other names. Names differing only in accents or capitals are one name (the accented spelling is
+    kept). `[]` = no name from any source.
   - `more`: `[[lang, name, source], …]` for each name that isn't GBIF's alone; `source` is `DRNA 2007`, `DRNA 2008`,
-    `Little y Woodbury 1980`, `iNaturalist (Puerto Rico)` or `iNaturalist`. A name with no entry here is GBIF's.
+    `DRNA 2007 (crustáceos)`, `Little y Woodbury 1980`, `Sea Grant 2011`, `Dennis 2000 (Erdman 1983)`,
+    `eBird (Puerto Rico)`, `eBird`, `iNaturalist (Puerto Rico)` or `iNaturalist`. A name with no entry here is GBIF's.
+    Names from eBird are under eBird's terms (non-commercial use, credit eBird.org), not CC0.
     `meta.json` `names_from` names the step-10 file used.
 - `sp/<n>.json`: details by `id % 128`: `{"<id>": {"k": GBIF taxon key, "d": [[catalog row, records], …],
   "c": [grid cell index, …]}}`. Catalog rows are positions in `catalog.json` `entries`; cell indexes are
