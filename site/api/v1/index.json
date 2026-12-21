@@ -90,8 +90,8 @@
   },
   {
    "path": "/api/v1/layers.json",
-   "bytes": 32766,
-   "sha256": "492617f086f9c5f02fa0e7210196d268f289755a41c876d2fb14d399f2b3bea5"
+   "bytes": 32964,
+   "sha256": "313e51e6902c96798031cfa3d05d9367060be102bef2134eb11aa1fa5b4d2b1f"
   },
   {
    "path": "/api/v1/datasets.csv",
