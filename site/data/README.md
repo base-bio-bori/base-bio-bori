@@ -12,7 +12,7 @@ and the catalog and grid files with `uv run scripts/11_build_site_data.py` (afte
 | `grid.json` | GBIF records with coordinates per ≈ 2 km cell, by taxon group and by catalog entry (see below) | cells with records | EPSG:4326 |
 | `vacios.json` | The numbers behind Vacíos y metas: cells without records, last year per cell, records per year, numbers per group (see below) | one object | corners in EPSG:4326 |
 | `species/` | The species index, cut into small files so a search loads only a slice (see below) | 23,239 species (GBIF, 2026-12-05); 2,971 name files (median 2 KB, largest 211 KB), 128 detail files (≈ 26 KB), `lists.json`; 25.5 MB in all | cells as indexes into `grid.json`; blocks in EPSG:4326 |
-| `capas.json` | The island-wide layers for the Capas page: a copy of `catalog/layers.yaml` (see below) | 25 layers | — (clip code works in each layer's own CRS) |
+| `capas.json` | The island-wide layers for the Capas page: a copy of `catalog/layers.yaml` (see below) | 26 layers | — (clip code works in each layer's own CRS) |
 | `lugares.json` | Named places for the search box: barrios, protected areas and named natural features (see below) | 2,040 places | EPSG:4326 |
 
 ## Fields (`pr_municipios.geojson`)

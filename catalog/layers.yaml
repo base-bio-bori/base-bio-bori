@@ -440,6 +440,41 @@ layers:
     note_en: "2021 map."
   checked: 2026-12-18
 
+# Added 2026-12-21 (published 2026-12-18, after the 2026-12-18 candidate review). Coverage read from the 2025 LAIe map
+# at 100 m (Puerto Rico window only): Puerto Rico 97.6 % of land with a value, Mona 96.8 %, Vieques 93.9 %,
+# Culebra 88.0 %; Desecheo, Monito, Caja de Muertos and the smaller cays have no value in any year 2019–2025.
+- id: s2biophys-v03
+  theme: cobertura
+  title: "S2BIOPHYS: Global Annual Maps of Biophysical Vegetation Properties (LAIe, FAPAR, FCOVER) for 2019-2025"
+  about_es: "Índice de área foliar, fracción de luz absorbida por la vegetación y cobertura vegetal, un mapa por año, de Sentinel-2."
+  about_en: "Leaf area index, fraction of sunlight absorbed by vegetation and vegetation cover, one map a year, from Sentinel-2."
+  publisher: Specker et al. (ETH Zürich / WSL), Open-Earth-Monitor
+  doi: 10.5281/zenodo.19366930
+  url: https://doi.org/10.5281/zenodo.19366930
+  licence: CC-BY-4.0
+  licence_where: Zenodo record (the 1 km record and each 100 m record)
+  years: 2019 a 2025, uno por año
+  resolution: 20 m (Earth Engine); 100 m y 1 km (Zenodo)
+  crs: "EPSG:4326 (Zenodo); UTM (Earth Engine)"
+  scope: global
+  islands: {puerto_rico: si, vieques: si, culebra: si, mona: si, desecheo: "no", cayos: "no"}
+  access:
+    - {label: "Zenodo: 1 km, and links to the 42 records at 100 m (one per variable, year and statistic)", url: "https://doi.org/10.5281/zenodo.19366930"}
+    - {label: "Earth Engine: projects/ee-speckerfelix/assets/open-earth/{laie, fapar, fcover}_predictions-mlp_20m_v03", url: "https://ee-speckerfelix.projects.earthengine.app/view/global-trait-maps"}
+    - {label: "Article: Specker et al. 2026, One Earth, doi:10.1016/j.oneear.2026.101932", url: "https://doi.org/10.1016/j.oneear.2026.101932"}
+    - {label: "Python package gee-biophys (other dates and periods)", url: "https://pypi.org/project/gee-biophys/"}
+  code:
+    urls:
+      - https://zenodo.org/records/19367956/files/laie_rtm.mlp.v02_mean_100m_s_20250101_20251231_go_epsg.4326_v03.tif
+    mask: true
+    res_deg: 0.000898
+    dtype_bytes: 2
+    note_es: "LAIe de 2025 a 100 m. Valores ×1000 para LAIe y ×10000 para FAPAR y FCOVER; sin dato = −9999. Para otra variable o año, cambia el archivo por uno de los 42 registros de 100 m."
+    note_en: "LAIe for 2025 at 100 m. Values ×1000 for LAIe and ×10000 for FAPAR and FCOVER; nodata = −9999. For another variable or year, swap in a file from one of the 42 records at 100 m."
+  note_es: "Cada año muestra la vegetación cerca de su verdor máximo, no un promedio anual. Validado solo con datos de campo de EE. UU., Europa y Australia; hay huecos por nubes, por ejemplo en las cumbres de El Yunque en 2025. Sin datos en Desecheo, Monito, Caja de Muertos ni los cayos."
+  note_en: "Each year shows vegetation near its peak greenness, not a yearly mean. Validated only against field data from the US, Europe and Australia; clouds leave gaps, for example on El Yunque's summits in 2025. No data on Desecheo, Monito, Caja de Muertos or the cays."
+  checked: 2026-12-21
+
 # ── Bosques ────────────────────────────────────────────────────────────────────────────────────────────────────
 - id: helmer-forest-formations-2000
   theme: bosques
