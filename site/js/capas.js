@@ -179,6 +179,7 @@ function openCode(det, L) {
 // ── The picture: one variable of the layer over the archipelago, its legend in words and colours ─────────────
 // The legend is HTML, not part of the picture, so it reads in either language and at any size.
 function legendHTML(g) {
+  if (!g || (g.items && !g.items.length)) return '';   // satellite imagery: the picture is its own legend
   const lab = (es, enS) => esc(t(es, enS));
   if (g.kind === 'ramp') return `<p class="lg"><span class="lg-n">${esc(g.lo)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${g.stops.join(',')})"></span><span class="lg-n">${esc(g.hi)}</span> <span class="lg-u">${lab(g.unit_es, g.unit_en)}</span></p>`;
   if (g.kind === 'diverging') return `<p class="lg"><span class="lg-n">${esc(g.lo)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${[...g.sea].reverse().join(',')})"></span><span class="lg-n">${esc(g.mid)}</span><span class="lg-ramp" style="background:linear-gradient(90deg,${g.land.join(',')})"></span><span class="lg-n">${esc(g.hi)}</span> <span class="lg-u">${lab(g.unit_es, g.unit_en)}</span></p>`;

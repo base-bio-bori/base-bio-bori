@@ -27,7 +27,10 @@
 # Inputs  : D:\basebiobori_data\raw\layers\<layer id>\…  files downloaded in stage 1 (approved 2026-12-18)
 #           remote cloud files, of which only the overview or window needed is read: CHELSA, USGS 3DEP 1/3″,
 #                 NCEI CUDEM, ESA WorldCover, Hansen GFC, S2BIOPHYS (URLs from catalog/layers.yaml), NOAA C-CAP 2010
-#                 (Planetary Computer, anonymous token); class names of C-CAP and WorldCover from their STAC records
+#                 (Planetary Computer, anonymous token); class names of C-CAP and WorldCover from their STAC records;
+#                 Sentinel-2 L2A and Landsat 8–9 C2 L2 scenes of 2024–2025 (Planetary Computer STAC, anonymous token)
+#           D:\basebiobori_data\raw\layers\daymet-v4r1\zarr\  62 chunks of Daymet V4's Puerto Rico annual Zarr (2026-12-21)
+#           D:\basebiobori_data\raw\layers\usgs-3dep-1m\s3_1m_tiles.json  names of the 1 m tiles in USGS's public bucket
 #           D:\basebiobori_data\raw\padus_4_1\padus41_fee_pr.geojson  PAD-US 4.1 fee polygons (downloaded 2026-12-17)
 #           site/data/pr_costa.geojson, site/data/pr_municipios.geojson (step 01): coast outline and island masks
 # Outputs : D:\basebiobori_data\derived\layers\usgs_geology_ofr98-38_pal.gpkg  the four geology .e00 sheets as
@@ -53,6 +56,7 @@ from zoneinfo import ZoneInfo
 
 import geopandas as gpd
 import numpy as np
+import pyproj
 import pandas as pd
 import pyogrio
 import rasterio
@@ -140,6 +144,22 @@ GEBCO_DAP = "https://dap.ceda.ac.uk/thredds/dodsC/bodc/gebco/global/gebco_2026/i
 # 0–251, in time blocks 0 and 1 of the chunks (150 months each); 8 rainfall chunks ≈ 28 MB, plus the coordinates.
 WRF_ZARR = "https://usgs.osn.mghpcc.org/mdmf/gdp/pr_d03_monthly_meta.zarr/"
 WRF_VAR = "PRECIP_d03_monthly_CESM"   # rainfall, mm per month, WRF driven by the CESM global model
+# Daymet V4 annual totals for Puerto Rico on Planetary Computer (anonymous token; no Earthdata account). That copy is
+# V4 (1980–2020), not the V4 R1 of the catalog entry: the caption says so. One chunk per year, 231 × 364 cells of 1 km.
+DAYMET_ZARR = "https://daymeteuwest.blob.core.windows.net/daymet-zarr/annual/pr.zarr/"
+DAYMET_YEARS = range(1991, 2021)                      # the latest 30-year normal period the copy holds
+DAYMET_KEYS = ["x/0", "y/0"] + [f"{v}/{y - 1980}{'.0.0' if v == 'prcp' else ''}" for y in DAYMET_YEARS for v in ("time", "prcp")]
+# USGS 3DEP 1 m: the list of tiles over Puerto Rico, from the file names in USGS's public bucket (no elevation read).
+# A tile «x61y200» spans easting 610–620 km, northing 1,990–2,000 km (read from one tile's header, 2026-12-21);
+# NAD83 UTM 19N (EPSG:26919) for x ≥ 50, 20N (EPSG:26920) below (the newest project names the zone).
+S3_1M = "https://prd-tnm.s3.amazonaws.com/"
+S3_1M_PREFIX = "StagedProducts/Elevation/1m/Projects/"
+# Satellite composites (Landsat, Sentinel-2): per tile or path/row, the N clearest scenes of these years, read remotely
+# at the picture's size (GDAL reads only the overviews needed); the per-pixel median removes most clouds.
+COMPOSITE_YEARS = "2024-01-01/2025-12-31"
+COMPOSITE_N = 12                # clearest scenes per tile; 8 left gaps once clouds and shadows were masked
+LANDSAT_QA_BAD = 0b11111     # qa_pixel bits: fill, dilated cloud, cirrus, cloud, cloud shadow
+S2_SCL_BAD = [0, 1, 3, 8, 9, 10]  # SCL: no data, saturated, cloud shadow, cloud medium / high probability, cirrus
 WRF_KEYS = ["Time/0"] + [f"{v}/{y}.{x}" for v in ("XLAT", "XLONG") for y in (0, 1) for x in (0, 1)] \
     + [f"{WRF_VAR}/{t}.{y}.{x}" for t in (0, 1) for y in (0, 1) for x in (0, 1)]
 
@@ -194,7 +214,29 @@ for key in WRF_KEYS:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part"); tmp.write_bytes(r.content); os.replace(tmp, out)
     print(f"{now()} 💾 {out.name} ({len(r.content) / 1e6:,.2f} MB)", flush=True)
-print(f"{now()} ✅ downloads: {len(DOWNLOADS)} files, the GEBCO clip and {len(WRF_KEYS)} WRF chunks in {RAW_DIR}")
+daymet_tok = None
+for key in DAYMET_KEYS:   # added 2026-12-21, approved by the project lead (≈ 6 MB)
+    out = raw("daymet-v4r1", "zarr/" + key.replace("/", "__"))
+    if out.exists() and not OVERWRITE_DOWNLOADS:
+        continue
+    daymet_tok = daymet_tok or requests.get("https://planetarycomputer.microsoft.com/api/sas/v1/token/daymeteuwest/daymet-zarr", headers=UA, timeout=TIMEOUT).json()["token"]
+    r = requests.get(DAYMET_ZARR + key + "?" + daymet_tok, headers=UA, timeout=TIMEOUT); r.raise_for_status()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".part"); tmp.write_bytes(r.content); os.replace(tmp, out)
+tiles_json = raw("usgs-3dep-1m", "s3_1m_tiles.json")
+if not tiles_json.exists() or OVERWRITE_DOWNLOADS:
+    # The National Map API timed out on this query (2026-12-21); the same tiles are listed in USGS's public bucket
+    listing = lambda q: requests.get(S3_1M, headers=UA, timeout=TIMEOUT, params={"list-type": 2, "max-keys": 1000, **q}).text
+    projects = re.findall(r"<Prefix>(StagedProducts/Elevation/1m/Projects/PR_[^<]+/)</Prefix>", listing({"prefix": S3_1M_PREFIX + "PR_", "delimiter": "/"}))
+    tiles = {}
+    for pr_ in projects:
+        xml = listing({"prefix": pr_ + "TIFF/"})
+        assert "<IsTruncated>false" in xml, f"{pr_}: more than 1,000 files"
+        tiles[pr_.split("/")[-2]] = re.findall(r"<Key>[^<]*/([^/<]+\.tif)</Key>", xml)
+    tiles_json.parent.mkdir(parents=True, exist_ok=True)
+    tmp = tiles_json.with_suffix(".part"); tmp.write_text(json.dumps(tiles, indent=1), encoding="utf-8"); os.replace(tmp, tiles_json)
+print(f"{now()} ✅ downloads: {len(DOWNLOADS)} files, the GEBCO clip, {len(WRF_KEYS)} WRF and {len(DAYMET_KEYS)} Daymet chunks, "
+      f"the 3DEP 1 m tile names in {RAW_DIR}")
 
 # %% 2️⃣ Geology sheets → one GeoPackage (once)
 # =============================================================================
@@ -246,14 +288,15 @@ GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_
 
 # %% 4️⃣ Readers and painters (each returns or takes arrays on the picture grid)
 # =============================================================================
-def warp(path: str, resampling: Resampling, nodata=None, scale: int = 1, **open_kw) -> np.ma.MaskedArray:
-    """Warp band 1 of a raster onto the picture grid (× scale). GDAL reads only the overview or window it needs."""
+def warp(path: str, resampling: Resampling, nodata=None, scale: int = 1, bands=1, **open_kw) -> np.ma.MaskedArray:
+    """Warp band 1 (or the bands given) of a raster onto the picture grid (× scale). GDAL reads only the overview or
+    window it needs."""
     t = from_bounds(EXT["w"], EXT["s"], EXT["e"], EXT["n"], PIC_W * scale, PIC_H * scale)
     with rasterio.open(path, **open_kw) as src:
         nd = src.nodata if nodata is None else nodata
         with WarpedVRT(src, crs="EPSG:4326", transform=t, width=PIC_W * scale, height=PIC_H * scale,
                        resampling=resampling, src_nodata=nd, nodata=nd) as v:
-            a = v.read(1, masked=True)
+            a = v.read(bands, masked=True)
     if nd is None:                        # no nodata in the file: everything outside the source is 0 after warping
         a = np.ma.masked_equal(a, 0)
     return a
@@ -718,12 +761,139 @@ def s2biophys_v03():
     return finish("s2biophys-v03", ramp(a, 0, hi, SEQ)), ("Índice de área foliar efectivo en 2025", "Effective leaf area index in 2025"), \
         legend_ramp(SEQ, 0, hi, "m²/m²", "m²/m²", clip=(False, True)), {}
 
+
+def daymet_v4r1():
+    import numcodecs
+    blosc = numcodecs.Blosc()
+    def chunk(key, shape, dtype="<f4"):
+        return np.frombuffer(blosc.decode(raw("daymet-v4r1", "zarr/" + key.replace("/", "__")).read_bytes()), dtype=dtype).reshape(shape)
+    x, y = chunk("x/0", (364,)), chunk("y/0", (231,))
+    for yr in DAYMET_YEARS:   # time is «days since 1980-07-01 12:00»; chunk i must be year 1980 + i
+        assert (datetime(1980, 7, 1) + pd.Timedelta(days=int(chunk(f"time/{yr - 1980}", (1,), "<i8")[0]))).year == yr
+    pr = np.stack([chunk(f"prcp/{yr - 1980}.0.0", (231, 364)) for yr in DAYMET_YEARS])
+    annual = pr.mean(axis=0)            # NaN (the sea) stays NaN; no land cell lacks a year (checked below)
+    n_gap = int((np.isnan(pr).any(axis=0) & ~np.isnan(pr).all(axis=0)).sum())
+    # Daymet's own Lambert conformal conic (from the store's grid_mapping attributes): nearest 1 km cell per pixel
+    lcc = pyproj.CRS.from_cf({"grid_mapping_name": "lambert_conformal_conic", "standard_parallel": [25.0, 60.0],
+                              "longitude_of_central_meridian": -100.0, "latitude_of_projection_origin": 42.5,
+                              "false_easting": 0.0, "false_northing": 0.0, "semi_major_axis": 6378137.0, "inverse_flattening": 298.257223563})
+    cols, rows = np.meshgrid(np.arange(PIC_W) + 0.5, np.arange(PIC_H) + 0.5)
+    px_lon = EXT["w"] + cols * (EXT["e"] - EXT["w"]) / PIC_W; px_lat = EXT["n"] - rows * (EXT["n"] - EXT["s"]) / PIC_H
+    X, Y = pyproj.Transformer.from_crs(4326, lcc, always_xy=True).transform(px_lon, px_lat)
+    ix = np.rint((X - x[0]) / (x[1] - x[0])).astype(int); iy = np.rint((Y - y[0]) / (y[1] - y[0])).astype(int)
+    inside = (ix >= 0) & (ix < x.size) & (iy >= 0) & (iy < y.size)
+    a = np.full((PIC_H, PIC_W), np.nan, np.float32)
+    a[inside] = annual[iy[inside], ix[inside]]
+    a = np.ma.masked_array(a, np.isnan(a) | ~land)
+    print(f"{now()} 🌧️  Daymet: {len(DAYMET_YEARS)} years; land cells missing a year: {n_gap}; "
+          f"annual mean {np.nanmin(annual):,.0f}–{np.nanmax(annual):,.0f} mm")
+    lo, hi = np.percentile(landvals(a), [2, 98])
+    return finish("daymet-v4r1", ramp(a, lo, hi, SEQ)), ("Lluvia anual media, 1991–2020 (Daymet V4)", "Mean annual rainfall, 1991–2020 (Daymet V4)"), \
+        legend_ramp(SEQ, lo, hi, "mm", "mm", clip=(True, True)), \
+        {"credit_es": "Imagen hecha con la copia de Daymet V4 en Planetary Computer (1980–2020), no con V4 R1.",
+         "credit_en": "Picture made from the Daymet V4 copy on Planetary Computer (1980–2020), not V4 R1."}
+
+
+def usgs_3dep_1m():
+    # Where a 1 m DEM exists, from the tile names (each a 10 km square), not the elevation itself: at this size 1 m
+    # relief would look like the 1/3″ picture. A tile can reach past the lidar's edge, so coverage is approximate.
+    tiles = json.loads(raw("usgs-3dep-1m", "s3_1m_tiles.json").read_text(encoding="utf-8"))
+    cells = set()
+    for names in tiles.values():
+        for n in names:
+            x, y = map(int, re.search(r"_x(\d+)y(\d+)_", n).groups())
+            cells.add((26919 if x >= 50 else 26920, x, y))
+    boxes, lines = [], []
+    for epsg, side in ((26919, shapely.box(-70, 17, -66, 19)), (26920, shapely.box(-66, 17, -63, 19))):
+        sq = gpd.GeoSeries([shapely.box(x * 1e4, (y - 1) * 1e4, (x + 1) * 1e4, y * 1e4) for e, x, y in cells if e == epsg], crs=epsg).to_crs(4326)
+        boxes += list(sq)
+        lines += list(sq.boundary.intersection(side))   # both zones tile the land near 66° W: draw each grid on its own side
+    has = rasterize(((g, 1) for g in boxes), out_shape=land.shape, transform=T).astype(bool) & land
+    print(f"{now()} 🛰️  3DEP 1 m: {len(cells)} distinct 10 km tiles in {len(tiles)} lidar projects ({', '.join(sorted(tiles))})")
+    rgba = np.zeros((*land.shape, 4), np.uint8); rgba[has] = (*hex2rgb(SEQ[4]), 255)
+    # Every island is covered, so a plain fill says little: the 10 km tile grid is drawn on top (land only shows it)
+    grid = gpd.GeoSeries(lines, crs=4326).intersection(coast.union_all())
+    return finish("usgs-3dep-1m", rgba, vectors=lambda d: draw_lines(d, grid, (255, 255, 255, 255), 0.8)), \
+        ("Teselas de elevación a 1 m (cuadros de 10 km)", "1 m elevation tiles (10 km squares)"), \
+        legend_classes([(SEQ[4], "Hay modelo de 1 m", "1 m model available"), ("#ECECEC", "No hay", "None")]), {}
+
+
+def stac_search(collection: str, query: dict) -> list:
+    body = {"collections": [collection], "bbox": [EXT["w"], EXT["s"], EXT["e"], EXT["n"]], "datetime": COMPOSITE_YEARS,
+            "query": query, "limit": 1000}
+    items = requests.post("https://planetarycomputer.microsoft.com/api/stac/v1/search", headers=UA, timeout=TIMEOUT, json=body).json()["features"]
+    assert len(items) < 1000, "more than one page of scenes: narrow the search"
+    return items
+
+
+def composite(groups: dict, read) -> np.ma.MaskedArray:
+    """groups: tile → scenes. For each tile, the per-pixel median of its COMPOSITE_N clearest scenes (read(scene) →
+    3 × H × W masked array); then the tiles mosaicked. Kept per tile so memory stays small."""
+    tiles = []
+    for tile, scenes in sorted(groups.items()):
+        best = sorted(scenes, key=lambda f: f["properties"]["eo:cloud_cover"])[:COMPOSITE_N]
+        stack = np.ma.stack([read(f) for f in best])
+        tiles.append(np.ma.median(stack, axis=0))
+        print(f"{now()} 🛰️  {tile}: median of {len(best)} scenes (cloud {best[0]['properties']['eo:cloud_cover']:.1f}–"
+              f"{best[-1]['properties']['eo:cloud_cover']:.1f} %)", flush=True)
+    out = tiles[0]
+    for t in tiles[1:]:           # first tile with a value wins, band by band
+        out = np.ma.where(np.ma.getmaskarray(out), t, out)
+    return out
+
+
+def rgb_picture(rgb: np.ma.MaskedArray, lo: float, hi: float, gamma: float) -> np.ndarray:
+    """True colour: each band stretched lo → hi, then a gamma lift; pixels with any band missing stay uncovered."""
+    v = np.clip((rgb.filled(0).astype(np.float32) - lo) / (hi - lo), 0, 1) ** (1 / gamma)
+    rgba = np.zeros((*land.shape, 4), np.uint8)
+    rgba[..., :3] = np.moveaxis((v * 255).round().astype(np.uint8), 0, -1)
+    rgba[..., 3] = np.where(np.ma.getmaskarray(rgb).any(axis=0), 0, 255)
+    return rgba
+
+
+def sentinel_2_l2a():
+    tok = requests.get("https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-2-l2a", headers=UA, timeout=TIMEOUT).json()["token"]
+    # Mostly-full scenes only: a scene from an orbit that grazes a tile is cloud-free but nearly empty (first try:
+    # one tile came out blank)
+    items = stac_search("sentinel-2-l2a", {"eo:cloud_cover": {"lt": 10}, "s2:nodata_pixel_percentage": {"lt": 20}})
+    groups = {}
+    for f in items:
+        groups.setdefault(f["properties"]["s2:mgrs_tile"], []).append(f)
+    def read(f):   # «visual» is ESA's true-colour image (8-bit, nodata 0); its scene classification masks clouds
+        rgb = warp("/vsicurl/" + f["assets"]["visual"]["href"] + "?" + tok, Resampling.average, nodata=0, bands=(1, 2, 3))
+        scl = warp("/vsicurl/" + f["assets"]["SCL"]["href"] + "?" + tok, Resampling.mode, nodata=0)
+        bad = np.ma.getmaskarray(scl) | np.isin(scl.filled(0), S2_SCL_BAD)
+        return np.ma.masked_array(rgb.data, np.ma.getmaskarray(rgb) | bad[None])
+    rgb = composite(groups, read)
+    return finish("sentinel-2-l2a", rgb_picture(rgb, 0, 160, 1.3)), ("Color verdadero, mediana de 2024–2025", "True colour, 2024–2025 median"), legend_classes([]), \
+        {"credit_es": f"Contiene datos modificados de Copernicus Sentinel (2024–2025). Mediana de las {COMPOSITE_N} escenas más despejadas de cada tesela, sin nubes ni sombras (máscara SCL).",
+         "credit_en": f"Contains modified Copernicus Sentinel data (2024–2025). Median of the {COMPOSITE_N} clearest scenes of each tile, clouds and shadows masked (SCL)."}
+
+
+def landsat_c2_l2():
+    tok = requests.get("https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2", headers=UA, timeout=TIMEOUT).json()["token"]
+    items = stac_search("landsat-c2-l2", {"eo:cloud_cover": {"lt": 20}, "platform": {"in": ["landsat-8", "landsat-9"]}})
+    groups = {}
+    for f in items:
+        groups.setdefault(f"{f['properties']['landsat:wrs_path']}/{f['properties']['landsat:wrs_row']}", []).append(f)
+    def read(f):   # surface reflectance = DN × 0.0000275 − 0.2 (Collection 2 Level-2 scale); nodata 0
+        bands = [warp("/vsicurl/" + f["assets"][b]["href"] + "?" + tok, Resampling.average, nodata=0) for b in ("red", "green", "blue")]
+        qa = warp("/vsicurl/" + f["assets"]["qa_pixel"]["href"] + "?" + tok, Resampling.nearest, nodata=1)   # bit 0 = fill
+        bad = np.ma.getmaskarray(qa) | ((qa.filled(1).astype(np.uint16) & LANDSAT_QA_BAD) > 0)
+        rgb = np.ma.stack([b.astype(np.float32) * 0.0000275 - 0.2 for b in bands])
+        return np.ma.masked_array(rgb.data, np.ma.getmaskarray(rgb) | bad[None])
+    rgb = composite(groups, read)
+    return finish("landsat-c2-l2", rgb_picture(rgb, 0, 0.2, 1.3)), ("Color verdadero, mediana de 2024–2025 (Landsat 8–9)", "True colour, 2024–2025 median (Landsat 8–9)"), legend_classes([]), \
+        {"credit_es": f"Imágenes Landsat 8–9 cortesía del U.S. Geological Survey. Mediana de las {COMPOSITE_N} escenas más despejadas de cada órbita y fila, sin nubes ni sombras (banda QA).",
+         "credit_en": f"Landsat 8–9 imagery courtesy of the U.S. Geological Survey. Median of the {COMPOSITE_N} clearest scenes of each path and row, clouds and shadows masked (QA band)."}
+
 # catalog id → drawing (function names are the ids with «_» for «-»)
 DRAW = {fn.__name__.replace("_", "-"): fn for fn in [
     prism_pr_1963_1995, chelsa_v2_1, usgs_3dep_13, ncei_cudem_pr_ninth, esa_worldcover, noaa_ccap_pr_2010,
     helmer_forest_formations_2000, helmer_forest_age, helmer_forest_types_biomass, hansen_gfc_v1_13,
     nccos_benthic_pr_1999, usgs_karst_ofr2010_1104, usgs_geology_ofr98_38, usgs_wbd_21, usgs_nhd_pr, padus_4_1,
-    gebco_2026, usgs_wrf_pr_usvi, nrcs_ssurgo_pr, usfs_tcc_prusvi, s2biophys_v03]}
+    gebco_2026, usgs_wrf_pr_usvi, nrcs_ssurgo_pr, usfs_tcc_prusvi, s2biophys_v03, daymet_v4r1, usgs_3dep_1m,
+    sentinel_2_l2a, landsat_c2_l2]}
 missing = set(DRAW) - set(layers)
 assert not missing, f"no such layer in catalog/layers.yaml: {missing}"
 

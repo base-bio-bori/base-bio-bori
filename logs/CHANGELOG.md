@@ -469,3 +469,14 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - Layer counts 25 → 26 in `README.md`, `catalog/README.md`, `site/data/README.md`, `site/llms.txt`, step 15 header.
 - `D:\basebiobori_data\raw\s2biophys\laie_mean_100m_2025_pr_window.tif` (coverage check); listed in
   `D:\basebiobori_data\README.md`.
+
+## 2026-12-21 10:26 AST — Four more Capas pictures
+- `scripts/13_build_layer_previews.py`: new drawings `daymet_v4r1`, `usgs_3dep_1m`, `sentinel_2_l2a`,
+  `landsat_c2_l2` (helpers `stac_search`, `composite`, `rgb_picture`; `warp()` reads several bands); downloads
+  Daymet Zarr chunks and lists 1 m tile names from USGS's bucket. Header inputs updated.
+- New `site/img/capas/{daymet-v4r1,usgs-3dep-1m,sentinel-2-l2a,landsat-c2-l2}.webp`;
+  `site/data/capas_imagenes.json` (25 of 26). Imagery has an empty legend.
+- `site/js/capas.js`: `legendHTML` draws nothing for an empty legend.
+- Reran step 15 (`site/api/v1/layers.json` picture links, index, manifest).
+- `README.md` count 21 → 25 of 26; `D:\basebiobori_data\README.md` lists `raw/layers/daymet-v4r1/` and
+  `raw/layers/usgs-3dep-1m/`.

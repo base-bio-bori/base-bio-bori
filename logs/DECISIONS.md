@@ -1532,3 +1532,26 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   variables and years are a file swap, said in the code note.
 - **Caveats shown:** near-peak greenness, not a yearly mean; validated only with field data from the US, Europe and
   Australia; cloud gaps; no data on the small islands.
+
+## 2026-12-21 10:26 AST — Capas pictures for Daymet, 3DEP 1 m, Sentinel-2 and Landsat; PR GAP left without one
+Updates the 2026-12-18 list of layers still without a picture. The project lead approved the downloads
+(2026-12-21: "Yes, all of them") and chose to leave PR GAP without a picture.
+- **Daymet:** mean annual rainfall 1991–2020, from Daymet **V4** (1980–2020) annual Zarr on Planetary Computer,
+  62 small chunks (1.5 MB). The catalog entry is V4 R1, which Planetary Computer doesn't carry; at this size the two
+  versions look alike. The picture's credit says so. Every land cell has all 30 years; 841–3,498 mm a year.
+- **3DEP 1 m:** a coverage picture (10 km tile grid), not elevation: at 960 px, 1 m relief would look like the 1/3″
+  picture. Tile names come from USGS's public bucket (prd-tnm.s3.amazonaws.com, 10 lidar projects, 217 distinct
+  tiles). **Rejected:** The National Map products API, which timed out (504) on every page size tried. A tile
+  «x61y200» spans easting 610–620 km and northing 1,990–2,000 km (read from one tile's header); x ≥ 50 is UTM 19N,
+  below is 20N. The tiles reach every island, Mona and Desecheo included, but a tile can reach past the lidar's edge,
+  so coverage is approximate. Both zones tile the land near 66° W; each grid is drawn on its own side.
+- **Sentinel-2 and Landsat:** true-colour medians of 2024–2025 per tile (Sentinel-2 MGRS tile, Landsat path/row): the
+  12 clearest scenes (Sentinel-2 < 10 % cloud and < 20 % no-data; Landsat < 20 % cloud), clouds and shadows masked
+  with each product's own flags (Sentinel-2 SCL classes 0, 1, 3, 8, 9, 10; Landsat qa_pixel bits 0–4), then tiles
+  mosaicked. **Rejected:** a median of 8 scenes without masks (first try): one Sentinel-2 tile came out blank
+  (scenes from an orbit grazing the tile) and cloud remnants showed over the east. Every island has data.
+  No legend: the picture is the image. Credits name Copernicus and USGS.
+- **PR GAP:** no picture. The only public file found is the national GAP Land Cover v2.2 for Puerto Rico
+  (ScienceBase 527d09f1e4b0850ea0518313, gap2001lc_v2_2_PR.zip, 10.1 MB); the PRGAP item (560c3b2de4b058f706e5411e)
+  is metadata only. The project lead chose not to draw PR GAP from the national file.
+- 25 of the 26 layers have a picture.
