@@ -26,7 +26,7 @@
 #           site/api/v1/places/<place>.json one per municipio, barrio, protected area, named feature → datasets there;
 #           places/index/<letter>.json the names by first letter; datasets/<xx>.json, manifest.json (checksums)
 #           site/api/v1/gaps.json          what Vacíos y metas shows, plus a summary per municipio
-#           site/api/v1/layers.json        the 25 island-wide layers
+#           site/api/v1/layers.json        the island-wide layers (26 on 2026-12-21)
 #           (openapi.yaml in the same folder is hand-written: it describes these files)
 # Screen  : third-party text (title, keywords, authors, series) is cleaned (HTML tags and entities, control and
 #           invisible characters, length caps) and screened for text that reads like an instruction to an AI model.

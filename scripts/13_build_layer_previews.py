@@ -26,7 +26,7 @@
 #           Land a layer does not cover stays light grey, so coverage gaps show.
 # Inputs  : D:\basebiobori_data\raw\layers\<layer id>\…  files downloaded in stage 1 (approved 2026-12-18)
 #           remote cloud files, of which only the overview or window needed is read: CHELSA, USGS 3DEP 1/3″,
-#                 NCEI CUDEM, ESA WorldCover, Hansen GFC (URLs from catalog/layers.yaml), NOAA C-CAP 2010
+#                 NCEI CUDEM, ESA WorldCover, Hansen GFC, S2BIOPHYS (URLs from catalog/layers.yaml), NOAA C-CAP 2010
 #                 (Planetary Computer, anonymous token); class names of C-CAP and WorldCover from their STAC records
 #           D:\basebiobori_data\raw\padus_4_1\padus41_fee_pr.geojson  PAD-US 4.1 fee polygons (downloaded 2026-12-17)
 #           site/data/pr_costa.geojson, site/data/pr_municipios.geojson (step 01): coast outline and island masks
@@ -708,12 +708,22 @@ def usfs_tcc_prusvi():
         legend_ramp(SEQ, 0, 100, "%", "%"), {}
 
 
+
+def s2biophys_v03():
+    # 2025 effective leaf area index at 100 m: only the overview the picture needs is read from the 28 GB global COG.
+    # Stored ×1000, nodata −9999 (file tags; article). Desecheo, Monito and Caja de Muertos have no value: they stay grey.
+    a = warp("/vsicurl/" + url_of("s2biophys-v03")[0], Resampling.average, nodata=-9999)
+    a = np.ma.masked_array(a.data / 1000, np.ma.getmaskarray(a) | ~land)
+    hi = float(np.percentile(landvals(a), 98))
+    return finish("s2biophys-v03", ramp(a, 0, hi, SEQ)), ("Índice de área foliar efectivo en 2025", "Effective leaf area index in 2025"), \
+        legend_ramp(SEQ, 0, hi, "m²/m²", "m²/m²", clip=(False, True)), {}
+
 # catalog id → drawing (function names are the ids with «_» for «-»)
 DRAW = {fn.__name__.replace("_", "-"): fn for fn in [
     prism_pr_1963_1995, chelsa_v2_1, usgs_3dep_13, ncei_cudem_pr_ninth, esa_worldcover, noaa_ccap_pr_2010,
     helmer_forest_formations_2000, helmer_forest_age, helmer_forest_types_biomass, hansen_gfc_v1_13,
     nccos_benthic_pr_1999, usgs_karst_ofr2010_1104, usgs_geology_ofr98_38, usgs_wbd_21, usgs_nhd_pr, padus_4_1,
-    gebco_2026, usgs_wrf_pr_usvi, nrcs_ssurgo_pr, usfs_tcc_prusvi]}
+    gebco_2026, usgs_wrf_pr_usvi, nrcs_ssurgo_pr, usfs_tcc_prusvi, s2biophys_v03]}
 missing = set(DRAW) - set(layers)
 assert not missing, f"no such layer in catalog/layers.yaml: {missing}"
 

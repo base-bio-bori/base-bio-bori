@@ -8,7 +8,7 @@ Each linked dataset keeps its own licence; the catalog metadata itself is CC0.
 |---|---|---|
 | `datasets.jsonl` | One catalog entry per dataset (one JSON object per line) | `scripts/03_screen_datasets.py`; do not edit by hand |
 | `overrides.yaml` | Human rulings that win over the screening rules | people (from `logs/phase2/<date>_borderline.csv` and the audit sample) |
-| `layers.yaml` | The island-wide layers (climate, relief, sea, soils, geology, water, protected areas, land cover, forests, imagery): 25 checked by hand, 2026-12-18 | people (record: `logs/layers/2026-12-18_layer_candidates.csv`); checked by `.github/scripts/check_catalog.py` |
+| `layers.yaml` | The island-wide layers (climate, relief, sea, soils, geology, water, protected areas, land cover, forests, imagery): 26 checked by hand (25 on 2026-12-18, S2BIOPHYS on 2026-12-21) | people (record: `logs/layers/2026-12-18_layer_candidates.csv`); checked by `.github/scripts/check_catalog.py` |
 | `fotos.yaml` | The homepage photos: file, alt text (Spanish, English), credit, licence, optional species; the list's order is the ribbon's order. Only this list is CC0; **the photos are not** (each belongs to its photographer; see `licence`) | people; read by `scripts/14_build_photos.py`, which adds the municipio and year from each photo's own metadata |
 
 ## `datasets.jsonl`: data dictionary

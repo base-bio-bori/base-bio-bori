@@ -1516,3 +1516,19 @@ From the brainstorm (`logs/design/2026-12-18_layers_brainstorm.md`), chosen by t
   file no longer matched `manifest.json`. Step 15 now writes LF. Live API files were otherwise unaffected.
 - `actions/checkout` v4 → v7 and `actions/setup-python` v5 → v7 in both workflows (both run on node24; GitHub had
   warned that Node 20 actions are deprecated).
+
+## 2026-12-21 08:54 AST — S2BIOPHYS added to Capas (26th layer)
+- **What:** Specker et al. 2026 (One Earth, doi:10.1016/j.oneear.2026.101932): yearly global maps of effective leaf
+  area index (LAIe), FAPAR and FCOVER from Sentinel-2, 2019–2025, with uncertainty. 20 m on Earth Engine only;
+  100 m (42 Zenodo records, ≈ 28 GB each) and 1 km (doi:10.5281/zenodo.19366930) as Cloud-Optimized GeoTIFFs.
+  CC BY 4.0 on every Zenodo record. Published 2026-12-18, after the layer candidates were reviewed. Asked for by
+  the project lead.
+- **Coverage, checked** (project lead approved reading the Puerto Rico window, 1.6 MB, of the 2025 LAIe map): Puerto
+  Rico 97.6 % of land with a value, Mona 96.8 %, Vieques 93.9 %, Culebra 88.0 %. Desecheo, Monito, Caja de Muertos
+  and the smaller cays have no value in any year 2019–2025 (probably tiles not processed; the article doesn't say).
+  About 12 % of El Yunque's summits have no 2025 value (clouds).
+- **Theme:** `cobertura` (Land cover), not `bosques`: the maps describe all vegetation, not only forest.
+- **Picture and clip code:** the 2025 LAIe map at 100 m, read remotely (only the overview or window needed). Other
+  variables and years are a file swap, said in the code note.
+- **Caveats shown:** near-peak greenness, not a yearly mean; validated only with field data from the US, Europe and
+  Australia; cloud gaps; no data on the small islands.

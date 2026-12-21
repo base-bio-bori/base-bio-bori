@@ -31,7 +31,7 @@ This file is for AI assistants and scripts. Read it before using the files below
 - **"Tell me about dataset bbb-xxxxxxxxxx"**: open https://basebiobori.org/api/v1/datasets/<the 2 characters after "bbb-">.json (bbb-bd8bfca05c → bd.json) and find the record with that `id` among the few in the file. Each record has title, DOI, URL, licence, years, taxon groups, link status and a suggested `citation`.
 - **"Which species are threatened / invasive?"**: https://basebiobori.org/api/v1/species_lists.json. ESA, DRNA-6766 and PRSWAP-2025 are conservation lists; INVASORAS is invasive species, not a sensitivity list.
 - **"Where are the gaps?"**: https://basebiobori.org/api/v1/gaps.json. Use the ≈ 2 km cells with and without GBIF records, records per year, per taxon group, and per municipio. No record means nobody published one, not that nothing lives there.
-- **"Climate, elevation, land cover, soils… for the island?"**: https://basebiobori.org/api/v1/layers.json. These are 25 island-wide layers, with resolution, years, licence, which islands they cover, and where to get them. Some include R and Python code to clip them.
+- **"Climate, elevation, land cover, soils… for the island?"**: https://basebiobori.org/api/v1/layers.json. These are 26 island-wide layers, with resolution, years, licence, which islands they cover, and where to get them. Some include R and Python code to clip them.
 - **Everything at once (for code)**: https://basebiobori.org/api/v1/datasets.csv or datasets.json. For species and places, loop over the split files named in https://basebiobori.org/api/v1/index.json.
 
 ## Files

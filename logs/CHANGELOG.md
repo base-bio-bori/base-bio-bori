@@ -459,3 +459,13 @@ Append-only record of structural changes (created, archived, moved, renamed).
 - `scripts/15_build_api.py`: `datasets.csv` written with LF.
 - `.github/workflows/check-catalog.yml`, `check-site.yml`: checkout@v7, setup-python@v7.
 - `site/data/README.md`: protected-area note.
+
+## 2026-12-21 08:54 AST — Capas: S2BIOPHYS layer
+- `catalog/layers.yaml`: new layer `s2biophys-v03` (theme cobertura), after ESA WorldCover.
+- `scripts/13_build_layer_previews.py`: new drawing `s2biophys_v03` → `site/img/capas/s2biophys-v03.webp`,
+  `site/data/capas_imagenes.json` (21 of 26 layers have a picture).
+- Reran step 11 (`site/data/capas.json`; other site data only changed build time, restored) and step 15
+  (`site/api/v1/layers.json`, index, manifest).
+- Layer counts 25 → 26 in `README.md`, `catalog/README.md`, `site/data/README.md`, `site/llms.txt`, step 15 header.
+- `D:\basebiobori_data\raw\s2biophys\laie_mean_100m_2025_pr_window.tif` (coverage check); listed in
+  `D:\basebiobori_data\README.md`.
